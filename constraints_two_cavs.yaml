@@ -1,0 +1,36 @@
+application:
+  name: "two_cavs_fusion"
+  description: "Constraints for two-CAV cooperative perception with global fusion"
+
+sq_constraints:
+  # Sensor sampling tasks - require physical sensors
+  camera_sampler:
+    - component: camera
+      required: true
+  
+  lidar_sampler:
+    - component: lidar
+      required: true
+  
+  # Processing tasks - require GPU acceleration
+  process_camera:
+    - component: gpu
+      required: true
+  
+  process_lidar:
+    - component: gpu
+      required: true
+  
+  # Fusion tasks - require GPU for computationally intensive operations
+  local_fusion:
+    - component: gpu
+      required: true
+  
+  global_fusion:
+    - component: gpu
+      required: true
+  
+  # Output task - requires storage
+  write_to_file:
+    - component: nvme
+      required: false  # Can use any storage

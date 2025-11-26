@@ -1,0 +1,75 @@
+# Deployment Configuration for Multi-Vehicle Coordination Application
+# Application: example_3_two_cavs_fusion_stream.py
+
+application:
+  name: "multi_vehicle_coordination"
+  description: "Two connected autonomous vehicles with sensor sharing"
+
+# Device instances for this deployment
+devices:
+  # Vehicle 1 sensors and compute
+  - id: cav1_sensors
+    type: raspberry_pi_4
+    location: "vehicle_1"
+    components:
+      camera: true
+      lidar: true
+      gpio: true
+  
+  - id: cav1_compute
+    type: jetson_nano
+    location: "vehicle_1"
+    components:
+      gpu: true
+      camera: true
+  
+  # Vehicle 2 sensors and compute
+  - id: cav2_sensors
+    type: raspberry_pi_4
+    location: "vehicle_2"
+    components:
+      camera: true
+      lidar: true
+      gpio: true
+  
+  - id: cav2_compute
+    type: jetson_nano
+    location: "vehicle_2"
+    components:
+      gpu: true
+      camera: true
+  
+  # Central coordination server
+  - id: coordination_server
+    type: server_x86
+    location: "infrastructure"
+    components:
+      gpu: true
+      high_bandwidth: true
+
+# Network connections
+network:
+  # Vehicle 1 internal (fast local)
+  - link: [cav1_sensors, cav1_compute]
+    type: ethernet_1g
+    description: "Vehicle 1 internal network"
+  
+  # Vehicle 2 internal (fast local)
+  - link: [cav2_sensors, cav2_compute]
+    type: ethernet_1g
+    description: "Vehicle 2 internal network"
+  
+  # Vehicle 1 to coordination server (V2I - 5G)
+  - link: [cav1_compute, coordination_server]
+    type: cellular_5g
+    description: "Vehicle-to-Infrastructure link"
+  
+  # Vehicle 2 to coordination server (V2I - 5G)
+  - link: [cav2_compute, coordination_server]
+    type: cellular_5g
+    description: "Vehicle-to-Infrastructure link"
+  
+  # Vehicle-to-Vehicle communication (V2V - 5G)
+  - link: [cav1_compute, cav2_compute]
+    type: cellular_5g
+    description: "Vehicle-to-Vehicle direct link"

@@ -1,0 +1,31 @@
+# Deployment Configuration
+# Maps actual device instances to types and defines network connections
+
+application:
+  name: "streaming_merge_deployment"
+  description: "Example deployment for streaming_merge.py"
+
+# Device instances for this deployment
+devices:
+  - id: pi_kitchen
+    type: raspberry_pi_4      # From device_types.yaml
+    location: "kitchen"
+  
+  - id: pi_bedroom
+    type: raspberry_pi_4
+    location: "bedroom"
+  
+  - id: server_main
+    type: server_x86          # From device_types.yaml
+    location: "server_room"
+
+# Network connections
+network:
+  - link: [pi_kitchen, pi_bedroom]
+    type: wifi_good           # From network_types.yaml
+  
+  - link: [pi_kitchen, server_main]
+    type: ethernet_1g
+  
+  - link: [pi_bedroom, server_main]
+    type: wifi_typical

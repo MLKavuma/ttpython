@@ -1,0 +1,29 @@
+# Hardware Constraints for Camera Pipeline Application
+# Application: example_1_camera_sq.py
+#
+# Specifies which SQs require specific hardware components.
+# Used by QPF to ensure valid placements during optimization.
+
+application:
+  name: "camera_pipeline"
+  description: "Single camera capture and object detection"
+
+# SQ-level hardware constraints
+sq_constraints:
+  # camera_sampler requires physical camera hardware
+  camera_sampler:
+    - component: camera
+      required: true
+  
+  # process_camera requires GPU for YOLO object detection
+  process_camera:
+    - component: gpu
+      required: true
+  
+  # write_to_file has no hardware requirements
+  # (can run on any device)
+
+# Notes:
+# - Constraints are matched against device 'components' in deployment.yaml
+# - Devices must have matching components or SQ placement will be rejected
+# - QPF uses these constraints to filter invalid placements before optimization

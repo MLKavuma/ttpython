@@ -1,0 +1,18 @@
+================================================================================
+TTPYTHON BASELINE vs QPF COMPARISON RESULTS
+================================================================================
+
+Original Makespan: 0.070000 seconds
+QPF Makespan:      0.070000 seconds
+Improvement:       0.0%
+Speedup:           1.00x
+
+Original Mapping:
+  camera_sampler-0               → edge_simple
+  process_camera-1               → edge_simple
+  write_to_file-2                → edge_simple
+
+QPF Mapping:
+  camera_sampler-0               → edge_advanced
+  process_camera-1               → edge_advanced
+  write_to_file-2                → edge_advanced

@@ -1,0 +1,31 @@
+# Deployment Configuration for Camera Pipeline Application
+# Application: example_1_camera_sq.py
+
+application:
+  name: "camera_pipeline_deployment"
+  description: "Single camera capture and object detection pipeline"
+
+# Device instances for this deployment
+devices:
+  # Camera capture device (edge)
+  - id: camera_device
+    type: raspberry_pi_4
+    location: "front_entrance"
+    components:
+      camera: true
+      gpio: true
+  
+  # Processing server (compute)
+  - id: processing_server
+    type: server_x86
+    location: "server_room"
+    components:
+      gpu: true
+      nvme: true
+
+# Network connections between devices
+network:
+  # Camera device to processing server via Ethernet (fast, reliable)
+  - link: [camera_device, processing_server]
+    type: ethernet_1g
+    description: "Direct wired connection for video stream"

@@ -1,0 +1,93 @@
+# Multi-Application Deployment Configuration
+# Applications: example_1_camera_sq.py + example_2_camera_lidar_fusion_stream.py
+#
+# Deployment Scenario: Edge devices with different capabilities + shared compute server
+# - edge_simple: Camera-only device (for camera app: camera_sampler)
+# - edge_advanced: Camera+Lidar device (for fusion app: camera_sampler + lidar_sampler)
+# - shared_compute: High-performance GPU server (CONTENTION POINT - both apps want this!)
+#
+# This deployment supports BOTH applications:
+# 1. Camera app (example_1): Uses edge_simple for capture, shared_compute for processing
+# 2. Fusion app (example_2): Uses edge_advanced for sensors, shared_compute for processing
+
+application:
+  name: "multi_app_deployment"
+  description: "Camera app + Fusion app competing for shared GPU resources"
+
+# Device instances for this deployment
+devices:
+  # Simple edge device - Camera only
+  - id: edge_simple
+    type: jetson_nano
+    location: "vehicle_simple"
+    components:
+      camera: true
+      gpio: true
+      # Supports: camera_sampler from camera app
+      # Cannot run: GPU-intensive processing (no gpu component)
+  
+  # Advanced edge device - Camera + Lidar + GPU
+  - id: edge_advanced
+    type: jetson_xavier
+    location: "vehicle_advanced"
+    components:
+      camera: true
+      lidar: true
+      gpu: true
+      gpio: true
+      # Supports: All sensors + some local GPU processing
+      # Can run fusion app's sensor capture AND processing locally
+  
+  # Shared processing server - High-performance GPU (CRITICAL RESOURCE)
+  - id: shared_compute
+    type: server_x86
+    location: "roadside_unit"
+    components:
+      gpu: true
+      nvme: true
+      network: true
+      # CONTENTION HOTSPOT: Both apps want this GPU!
+      # - Camera app: process_camera (YOLO detection)
+      # - Fusion app: process_camera, process_lidar, local_fusion, global_fusion
+      #
+      # Greedy Priority coordination decides who gets it!
+
+# Network connections between devices
+network:
+  # Simple edge to shared compute
+  - link: [edge_simple, shared_compute]
+    type: wireless_5g
+    description: "Camera app offload link"
+  
+  # Advanced edge to shared compute
+  - link: [edge_advanced, shared_compute]
+    type: wireless_5g
+    description: "Fusion app offload link"
+  
+  # Direct link between edges (for V2V scenarios)
+  - link: [edge_simple, edge_advanced]
+    type: wireless_5g
+    description: "Vehicle-to-vehicle link"
+
+# Expected Coordination Behavior:
+# --------------------------------
+# With Greedy Priority (camera_app priority=1, fusion_app priority=2):
+#
+# Camera App (High Priority - processes first):
+#   - camera_sampler → edge_simple (requires camera)
+#   - process_camera → shared_compute (requires gpu - GETS IT FIRST)
+#   - write_to_file → shared_compute (no constraints - stays with process_camera)
+#
+# Fusion App (Lower Priority - gets remaining resources):
+#   - camera_sampler → edge_advanced (requires camera - only option left)
+#   - lidar_sampler → edge_advanced (requires lidar - only option)
+#   - process_camera → edge_advanced (shared_compute taken, uses local GPU)
+#   - process_lidar → edge_advanced (local GPU)
+#   - local_fusion → edge_advanced (local GPU)
+#   - global_fusion → edge_advanced (forced to use local, shared_compute taken)
+#   - write_to_file → edge_advanced
+#
+# Result: Camera app gets optimal placement with high-perf GPU.
+#         Fusion app runs entirely on local edge device (degraded performance).
+#
+# This demonstrates priority-based resource allocation!

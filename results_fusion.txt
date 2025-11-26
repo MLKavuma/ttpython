@@ -1,0 +1,56 @@
+================================================================================
+TTPYTHON BASELINE vs QPF COMPARISON RESULTS
+================================================================================
+
+Original Makespan: 0.281546 seconds
+QPF Makespan:      0.191546 seconds
+Improvement:       32.0%
+Speedup:           1.47x
+
+Original Mapping:
+  ADD-5                          → shared_compute
+  CONST-0                        → edge_advanced
+  CONST-14                       → edge_advanced
+  CONST-2                        → edge_simple
+  CONST-3                        → edge_simple
+  CONST-8                        → edge_simple
+  COPY_TTTIME-7                  → edge_advanced
+  MULT-4                         → edge_simple
+  READ_TTCLOCK-1                 → shared_compute
+  VALUES_TO_TTTIME-6             → shared_compute
+  camera_sampler-15              → edge_advanced
+  camera_sampler-9               → edge_advanced
+  global_fusion-20               → edge_simple
+  lidar_sampler-10               → edge_advanced
+  lidar_sampler-16               → edge_advanced
+  local_fusion-13                → edge_simple
+  local_fusion-19                → edge_advanced
+  process_camera-11              → edge_advanced
+  process_camera-17              → edge_advanced
+  process_lidar-12               → edge_advanced
+  process_lidar-18               → edge_advanced
+  write_to_file-21               → edge_simple
+
+QPF Mapping:
+  ADD-5                          → edge_simple
+  CONST-0                        → edge_simple
+  CONST-14                       → shared_compute
+  CONST-2                        → edge_advanced
+  CONST-3                        → edge_advanced
+  CONST-8                        → edge_simple
+  COPY_TTTIME-7                  → edge_simple
+  MULT-4                         → edge_simple
+  READ_TTCLOCK-1                 → edge_advanced
+  VALUES_TO_TTTIME-6             → edge_simple
+  camera_sampler-15              → edge_simple
+  camera_sampler-9               → edge_advanced
+  global_fusion-20               → edge_advanced
+  lidar_sampler-10               → edge_advanced
+  lidar_sampler-16               → edge_advanced
+  local_fusion-13                → edge_advanced
+  local_fusion-19                → edge_advanced
+  process_camera-11              → shared_compute
+  process_camera-17              → shared_compute
+  process_lidar-12               → edge_advanced
+  process_lidar-18               → shared_compute
+  write_to_file-21               → edge_advanced

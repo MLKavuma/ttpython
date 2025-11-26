@@ -1,0 +1,52 @@
+# Hardware Constraints for Camera-Lidar Fusion Application
+# Application: example_2_camera_lidar_fusion_stream.py
+#
+# Specifies which SQs require specific hardware components.
+# Used by QPF to ensure valid placements during optimization.
+
+application:
+  name: "camera_lidar_fusion"
+  description: "Multi-CAV sensor fusion with camera and lidar"
+
+# SQ-level hardware constraints
+# Note: Constraints apply to ALL instances of a function
+# (e.g., both camera_sampler-15 and camera_sampler-21)
+sq_constraints:
+  # Camera samplers require physical camera hardware
+  camera_sampler:
+    - component: camera
+      required: true
+  
+  # Lidar samplers require physical lidar hardware
+  lidar_sampler:
+    - component: lidar
+      required: true
+  
+  # Camera processing requires GPU for YOLO object detection
+  process_camera:
+    - component: gpu
+      required: true
+  
+  # Lidar processing requires GPU for point cloud processing
+  process_lidar:
+    - component: gpu
+      required: true
+  
+  # Local fusion (per-CAV) requires GPU for sensor fusion
+  local_fusion:
+    - component: gpu
+      required: true
+  
+  # Global fusion (cross-CAV) requires GPU for global sensor fusion
+  global_fusion:
+    - component: gpu
+      required: true
+  
+  # write_to_file has no hardware requirements
+  # (can run on any device)
+
+# Notes:
+# - STREAMify'd SQs (camera_sampler, lidar_sampler) have same constraints as SQify'd
+# - Both CAV 0 and CAV 1 instances get the same constraints
+# - Constraints are matched against device 'components' in deployment YAML
+# - QPF uses these to filter invalid placements before optimization

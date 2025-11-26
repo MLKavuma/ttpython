@@ -1,0 +1,49 @@
+# Deployment Configuration for Camera+Lidar Fusion Application
+# Application: example_2_camera_lidar_fusion_stream.py
+
+application:
+  name: "sensor_fusion_deployment"
+  description: "Camera and Lidar sensor fusion for perception"
+
+# Device instances for this deployment
+devices:
+  # Camera sensor device
+  - id: camera_sensor
+    type: raspberry_pi_4
+    location: "vehicle_front"
+    components:
+      camera: true
+      gpio: true
+  
+  # Lidar sensor device
+  - id: lidar_sensor
+    type: raspberry_pi_4
+    location: "vehicle_top"
+    components:
+      lidar: true
+      gpio: true
+  
+  # Fusion processing unit
+  - id: fusion_compute
+    type: server_x86
+    location: "vehicle_compute"
+    components:
+      gpu: true
+      high_memory: true
+
+# Network connections
+network:
+  # Camera to fusion compute (high bandwidth for images)
+  - link: [camera_sensor, fusion_compute]
+    type: ethernet_1g
+    description: "Image data stream"
+  
+  # Lidar to fusion compute (high bandwidth for point clouds)
+  - link: [lidar_sensor, fusion_compute]
+    type: ethernet_1g
+    description: "Lidar point cloud stream"
+  
+  # Camera and Lidar on same network segment (WiFi mesh)
+  - link: [camera_sensor, lidar_sensor]
+    type: wifi_good
+    description: "Inter-sensor communication"
