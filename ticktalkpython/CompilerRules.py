@@ -314,6 +314,11 @@ class TTGraphCompilationVisitor(ast.NodeVisitor):
                                      [arg.arg for arg in node.args.args], sqs,
                                      self.context.clock_dictionary,
                                      self.flattened_constraints)
+                
+                # Derive multitenancy metadata
+                self.graph.hyperperiod = self._compute_hyperperiod(self.graph)
+                logger.debug(f"Graph {self.graph.graph_name}: hyperperiod={self.graph.hyperperiod}ms")
+                
                 self.block_info_stack.pop()
                 return CompilationArtifact(sqs, self.context, [])
 
@@ -815,6 +820,16 @@ class TTGraphCompilationVisitor(ast.NodeVisitor):
             will_ret = self.scrape_kwarg("TTWillContinue", node)
             time_deadline = self.scrape_kwarg("TTTimeDeadline", node)
 
+            # NEW: Extract static deadline budget from AST
+            deadline_budget_us = self._extract_deadline_budget(time_deadline)
+            has_planb = planB is not None
+            deadline_type = 'soft' if has_planb else 'hard'
+            
+            if deadline_budget_us is not None:
+                logger.info(f"Extracted deadline budget: {deadline_budget_us} microseconds ({deadline_type})")
+            else:
+                logger.warning(f"Could not extract static deadline budget from expression at line {node.lineno}")
+
             # need to relax ast.Constant for backwards compatibility of ast
             # generation
             if type(will_ret.value) is not bool:
@@ -852,6 +867,11 @@ class TTGraphCompilationVisitor(ast.NodeVisitor):
                 firing_rule=TTFiringRuleType.Deadline,
                 num_opps=2)
 
+            # NEW: Store deadline metadata on the SQ
+            deadline_sq.deadline_budget_us = deadline_budget_us
+            deadline_sq.deadline_type = deadline_type
+            deadline_sq.has_planb = has_planb
+
             planB_visitor = TTEnvVisitor(planB)
             planB_shadow_env = ShadowEnv(planB_visitor.get_env(),
                                          self.context.trigger_var,
@@ -870,15 +890,6 @@ class TTGraphCompilationVisitor(ast.NodeVisitor):
                 planB, [self.context.trigger_var],
                 planB_shadow_env.get_renamed_env_list(), [deadline_opp],
                 self.context)
-
-            # TODO: allow relaxation of this later
-            # May want to do analysis of local scoping of Plan B?
-            # we can guarantee that data generation does come from local SQs
-            # only
-            # if 0 < free_var_len:
-            #     raise TTCompilerError(
-            #         'cannot compile Plan B that is not guaranteed '
-            #         'to be called at the specified deadline')
 
             created_sqs = data_artifact.sqs + time_control_artifact.sqs + [
                 deadline_sq
@@ -1103,8 +1114,80 @@ class TTGraphCompilationVisitor(ast.NodeVisitor):
         raise TTSyntaxError(
             f'Top level expressions must be assigned to variable or returned.',
             node.lineno, self.source_line(node.lineno), self.pathname)
+    
+    def _extract_deadline_budget(self, deadline_expr):
+        """
+        Extract static deadline budget from TTTimeDeadline expression.
+        
+        Recognizes patterns like:
+        - READ_TTCLOCK(...) + <constant>  → returns <constant>
+        - <variable> + <constant>         → returns <constant>
+        - <constant>                      → returns <constant>
+        
+        :param deadline_expr: AST node for the TTTimeDeadline value
+        :return: Deadline budget in microseconds, or None if not statically extractable
+        """
+        # Pattern 1: BinOp with Add - e.g., READ_TTCLOCK(x) + 1500000
+        if isinstance(deadline_expr, ast.BinOp):
+            if isinstance(deadline_expr.op, ast.Add):
+                # Check right operand for constant
+                right = deadline_expr.right
+                if isinstance(right, ast.Num):
+                    return right.n
+                elif isinstance(right, ast.Constant) and isinstance(right.value, (int, float)):
+                    return int(right.value)
+                
+                # Check left operand for constant (commutative)
+                left = deadline_expr.left
+                if isinstance(left, ast.Num):
+                    return left.n
+                elif isinstance(left, ast.Constant) and isinstance(left.value, (int, float)):
+                    return int(left.value)
+            
+            elif isinstance(deadline_expr.op, ast.Sub):
+                # Pattern: some_time - <constant> (deadline before reference point)
+                right = deadline_expr.right
+                if isinstance(right, ast.Num):
+                    return -right.n  # Negative indicates "before" the reference
+                elif isinstance(right, ast.Constant) and isinstance(right.value, (int, float)):
+                    return -int(right.value)
+        
+        # Pattern 2: Direct constant - e.g., TTTimeDeadline=5000000
+        if isinstance(deadline_expr, ast.Num):
+            return deadline_expr.n
+        elif isinstance(deadline_expr, ast.Constant) and isinstance(deadline_expr.value, (int, float)):
+            return int(deadline_expr.value)
+        
+        # Pattern 3: Name referencing a constant (would need symbol table lookup)
+        # For now, return None - could be enhanced later
+        
+        return None
 
     def generic_visit(self, node) -> CompilationArtifact:
         raise TTSyntaxError(
             f'This structure ({type(node)}) is not currently supported in TTPython',
             node.lineno, self.source_line(node.lineno), self.pathname)
+      
+    def _compute_hyperperiod(self, graph):
+        """
+        Compute hyperperiod (LCM of all SQ periods) for scheduling.
+        Returns period in milliseconds.
+        """
+        from math import gcd
+        from functools import reduce
+        
+        periods = []
+        for sq in graph.sqs:
+            if hasattr(sq, 'firing_rule') and sq.firing_rule:
+                if hasattr(sq.firing_rule, 'period') and sq.firing_rule.period:
+                    period_ms = sq.firing_rule.period
+                    if isinstance(period_ms, (int, float)):
+                        periods.append(int(period_ms))
+        
+        if not periods:
+            return 100  # Default 100ms
+        
+        def lcm(a, b):
+            return abs(a * b) // gcd(a, b)
+        
+        return reduce(lcm, periods)

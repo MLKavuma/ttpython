@@ -74,6 +74,17 @@ class PlacementNode:
         self.execution_time = self._get_execution_time(sq, device)
         self.energy_cost = self._get_energy_cost(sq, device)
         self.memory_required = sq.memory_required if hasattr(sq, 'memory_required') else None
+        
+        # Resource requirements for capacity-aware placement
+        if hasattr(sq, 'resource_requirements'):
+            self.resource_requirements = sq.resource_requirements
+        else:
+            # Default resource requirements if not inferred
+            self.resource_requirements = {
+                'compute_slots': 1,
+                'memory_mb': 64,
+                'exclusive': False,
+            }
     
     def _get_execution_time(self, sq, device):
         """

@@ -58,6 +58,26 @@ class TTGraph:
         self.trigger_port_name = trigger_port_name
         self.source_vars: Dict[str, Any] = source_vars
         self.flattened_constraints = constraints
+        # Deadline requirements (populated by _embed_deadline_requirements)
+        self.deadline_requirements = None
+
+        # Multitenancy: Hyperperiod for time-slicing schedules
+        self.hyperperiod = None  # LCM of all SQ periods in milliseconds
+
+        # Deployment specification: resolved device instances from compilation.
+        # Populated by Compiler when deployment YAML is provided at compile time.
+        # Travels with the graph pickle so RuntimeManager reads it directly,
+        # eliminating the need to load a separate deployment YAML at runtime.
+        # Format: {device_id: {'type': str, 'cpu_speed': float, 'memory_size': int,
+        #          'memory_mb': int, 'cpu_cores': int, 'compute_slots': int,
+        #          'has_gpu': bool, 'power_active': float, 'power_idle': float,
+        #          'components': dict, 'location': str}}
+        self.deployment_spec = {}
+
+        # Network topology: resolved link specs from compilation.
+        # Format: {(device_a, device_b): {'latency': float, 'bandwidth': float}}
+        # Bidirectional — both (a,b) and (b,a) stored.
+        self.network_spec = {}
 
     # returns a map of input port to sq with its port num for each sq
     def get_ipp_to_sq_dict(self) -> DefaultDict[str, Set[Tuple['TTSQ', int]]]:

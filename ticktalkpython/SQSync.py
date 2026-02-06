@@ -113,6 +113,16 @@ class TTSQSync:
         self.unfired_deadlines = {}
         self.has_delayed = False
 
+        # Deadline metrics callback (set by runtime)
+        self.deadline_metrics_callback = None
+        
+        # Local deadline statistics (for batch reporting)
+        self.deadline_stats = {
+            'checks': 0,
+            'misses': 0,
+            'latencies': [],  # List of (actual_us, budget_us, met)
+        }
+
         # TODO: may want to make this into a dictionary of token-storages based
         # on the application context
         self.token_store = TTSQInputTokenStorage(n_input_ports,
@@ -630,18 +640,29 @@ class TTSQSync:
         # check if it's a data token or a control token
         if port_n < len(self.token_store.ports):  # data token
             # 1. attempt to match with control token
-            # very similar code to basic_firing_rule, coalesce
-            # differences are in the cleaning the ports, since we don't
-            # want to deep clean control tokens
-
             time_overlap, readied_tokens = self.token_store.match_token(
                 input_token, input_token.tag.p,
                 self.token_store.ports + self.token_store.control_ports)
 
             if time_overlap and readied_tokens:
-                # TODO: this scenario is almost the same as the control token
-                # matching, antipattern!
                 if len(readied_tokens) == self.n_input_ports + 1:
+                    # Data arrived - check if it met the deadline
+                    control_token = readied_tokens[-1]
+                    deadline_end_tick = control_token.value if control_token.value else time_overlap.stop_tick
+                    
+                    # Calculate latency metrics
+                    data_arrival_time = curr_time
+                    deadline_met = data_arrival_time <= deadline_end_tick
+                    actual_latency_us = data_arrival_time - time_overlap.start_tick
+                    budget_us = deadline_end_tick - time_overlap.start_tick if deadline_end_tick else None
+                    
+                    # Record metrics
+                    self._record_deadline_result(
+                        met=deadline_met,
+                        actual_latency_us=actual_latency_us,
+                        budget_us=budget_us
+                    )
+                    
                     # remove the readied tokens from their ports
                     self.clean_ports(readied_tokens,
                                     input_token,
@@ -649,13 +670,11 @@ class TTSQSync:
                                     remove_sticky=False,
                                     tracking_zombie=True)
 
-                    logger.debug('Data came on time for SQ %s', self.sq_name)
+                    logger.debug('Data arrived for deadline SQ %s (met=%s, latency=%dus)', 
+                                self.sq_name, deadline_met, actual_latency_us)
                     return self.create_execution_context(readied_tokens[:-1], time_overlap), None
 
                 else:
-                    # if there is a mismatch in the returned tokens and expected
-                    # number of ports, just add that token. In reality, this should
-                    # never be the case
                     logger.warning(
                         'number of tokens does not match number of input ports (%d) for SQ %s!',
                         self.n_input_ports, self.sq_name)
@@ -664,8 +683,6 @@ class TTSQSync:
                     return None, None
 
             else:
-                # if we couldn't find a match, just add the token to the port it
-                # is tagged for, and return None
                 self.token_store.insert_token(input_token, input_token.tag.p)
                 return None, None
 
@@ -683,66 +700,67 @@ class TTSQSync:
                     self.token_store.ports + self.token_store.control_ports)
 
                 if time_overlap and readied_tokens:
-                    # TODO: we want to just discard the deadline token as its
-                    # job is done. The readied tokens should be deadline token
-                    # + all the data ports
                     if len(readied_tokens) == self.n_input_ports + 1:
-                        # remove the readied tokens from their ports
-                        # this only affects the data port as never added ctrl
-                        # port
+                        # Data arrived on time!
+                        actual_latency_us = curr_time - time_overlap.start_tick
+                        budget_us = deadline_end_tick - time_overlap.start_tick
+                        
+                        # Record success metrics
+                        self._record_deadline_result(
+                            met=True,
+                            actual_latency_us=actual_latency_us,
+                            budget_us=budget_us
+                        )
+                        
                         self.clean_ports(readied_tokens,
                                         input_token,
                                         time_overlap,
                                         remove_sticky=False,
                                         tracking_zombie=False)
 
-                        logger.debug('Data came on time for SQ %s', self.sq_name)
+                        logger.debug('Data came on time for SQ %s (latency=%dus, budget=%dus)', 
+                                    self.sq_name, actual_latency_us, budget_us)
                         return self.create_execution_context(readied_tokens[:-1], time_overlap), None
 
                     else:
-                        # if there is a mismatch in the returned tokens and expected
-                        # number of ports, just add that token. In reality, this should
-                        # never be the case
                         logger.warning(
                             'number of tokens does not match number of input ports (%d) for SQ %s!',
                             self.n_input_ports, self.sq_name)
                         logger.warning(readied_tokens)
-                        # this will break because needs offset from the tag
                         self.token_store.insert_token_control_port(input_token, input_token.tag.p)
                         return None, None
 
                 # 2. data has not come in, sleep until wakeup
-                # set end tick to when it will need to wake up
                 input_token.time.stop_tick = deadline_end_tick
-
-                # NOTE: no need to worry about data coming in before control
-                # token is inserted. This is running on the same thread in the
-                # process.
-                # insert the token into the control port
                 self.token_store.insert_token_control_port(
                     input_token, port_n - self.n_input_ports)
 
                 logger.debug(f"new deadline token: {input_token}")
                 return None, input_token
 
-            else:  # deadline has reached
-                logger.debug(f"checking deadline")
+            else:  # deadline has reached - DEADLINE MISS!
+                logger.debug(f"checking deadline - MISSED!")
 
-                # Data may have consumed this time token
-                # check if its zombie (already consumed)
                 if self.token_store.is_zombie_control_token(input_token):
                     logger.debug('control token has already been consumed')
                     self.token_store.remove_zombie_control_token(input_token)
                     return None, None
 
-                # Case 2: corresponding data token has not come in
-                # execute PlanB: supply a None token to the Deadline SQ
-                # because it is a control token, we need to modify the port it should go to
-                logger.debug(f"executing Plan B!!")
+                # Calculate miss metrics
+                actual_latency_us = curr_time - input_token.time.start_tick
+                budget_us = deadline_end_tick - input_token.time.start_tick
+                
+                # Record miss metrics
+                self._record_deadline_result(
+                    met=False,
+                    actual_latency_us=actual_latency_us,
+                    budget_us=budget_us
+                )
+                
+                logger.warning('DEADLINE MISS for SQ %s: latency=%dus exceeded budget=%dus (executing PlanB)',
+                              self.sq_name, actual_latency_us, budget_us)
 
-                # TODO: force clean data ports before this time?
-                # NOTE: still attempts to clean if control token arrives with
-                # the deadline already passed
+                # Clean data ports
                 readied_tokens = [input_token]
                 self.clean_ports(readied_tokens,
                                  None,
@@ -750,10 +768,70 @@ class TTSQSync:
                                  remove_sticky=False,
                                  tracking_zombie=True)
 
+                # Execute PlanB with None token
                 input_token.value = None
+                return self.create_execution_context(readied_tokens, input_token.time), None
 
-                return self.create_execution_context(readied_tokens,
-                                                     input_token.time), None
+    def _record_deadline_result(self, met: bool, actual_latency_us: int, budget_us: int = None):
+        """
+        Record deadline check result for metrics collection.
+        
+        :param met: True if deadline was met, False if missed
+        :param actual_latency_us: Actual end-to-end latency in microseconds
+        :param budget_us: Deadline budget in microseconds (if known)
+        """
+        self.deadline_stats['checks'] += 1
+        
+        if not met:
+            self.deadline_stats['misses'] += 1
+        
+        self.deadline_stats['latencies'].append({
+            'actual_us': actual_latency_us,
+            'budget_us': budget_us,
+            'met': met,
+        })
+        
+        # If callback is registered, notify immediately
+        if self.deadline_metrics_callback:
+            try:
+                self.deadline_metrics_callback(
+                    sq_name=self.sq_name,
+                    met=met,
+                    actual_latency_us=actual_latency_us,
+                    budget_us=budget_us
+                )
+            except Exception as e:
+                logger.warning(f"Deadline metrics callback failed: {e}")
+    
+    def get_deadline_statistics(self):
+        """
+        Get accumulated deadline statistics for this SQ.
+        
+        :return: Dictionary with deadline metrics
+        """
+        stats = self.deadline_stats.copy()
+        
+        latencies = [l['actual_us'] for l in stats['latencies']]
+        if latencies:
+            latencies_sorted = sorted(latencies)
+            n = len(latencies_sorted)
+            stats['latency_min_us'] = latencies_sorted[0]
+            stats['latency_max_us'] = latencies_sorted[-1]
+            stats['latency_avg_us'] = sum(latencies) / n
+            stats['latency_p50_us'] = latencies_sorted[int(n * 0.50)]
+            stats['latency_p95_us'] = latencies_sorted[min(int(n * 0.95), n - 1)]
+            stats['latency_p99_us'] = latencies_sorted[min(int(n * 0.99), n - 1)]
+            stats['miss_rate'] = stats['misses'] / stats['checks'] if stats['checks'] > 0 else 0.0
+        
+        return stats
+    
+    def set_deadline_metrics_callback(self, callback):
+        """
+        Set callback function for real-time deadline metrics reporting.
+        
+        :param callback: Function(sq_name, met, actual_latency_us, budget_us)
+        """
+        self.deadline_metrics_callback = callback
 
     def clean_ports(self,
                     readied_tokens,

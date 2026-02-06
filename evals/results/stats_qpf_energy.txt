@@ -1,0 +1,17 @@
+============================================================
+TTPython Evaluation Results
+============================================================
+
+Application: eval_stats.py
+Deployment: deployment_stats.yaml
+Objective: qpf_energy
+Trials: 1
+Mode: simulation
+
+--- Metrics Summary ---
+Makespan: 181.12 ms
+Energy: 1.5628 J
+Deadline Compliance: 100.0%
+
+--- Per-Trial Data ---
+Trial 1: makespan=181.12ms, energy=1.5628J

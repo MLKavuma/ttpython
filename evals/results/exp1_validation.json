@@ -1,0 +1,59 @@
+{
+  "strategy_validation": {
+    "experiment_name": "strategy_validation",
+    "description": "Verifies each strategy implements documented behavior",
+    "timestamp": "2025-12-15T19:56:24.747139",
+    "app_path": "evals/workloads/eval_3cav_fusion.py",
+    "deployment_path": "evals/deployments/deployment_3cav.yaml",
+    "num_trials": 4,
+    "base_seed": 42,
+    "results_by_strategy": {
+      "qpf": [
+        {
+          "validation": {
+            "validated": true,
+            "in_top_3_ratio": 1.0,
+            "in_top_3": 1,
+            "total_checked": 1
+          }
+        }
+      ],
+      "static": [
+        {
+          "validation": {
+            "validated": true,
+            "unique_results": 1,
+            "num_runs": 5
+          }
+        }
+      ],
+      "random": [
+        {
+          "validation": {
+            "validated": true,
+            "unique_results": 5,
+            "num_runs": 5
+          }
+        }
+      ],
+      "trivial": [
+        {
+          "validation": {
+            "validated": true,
+            "num_target_devices": 0,
+            "num_orphaned": 0
+          }
+        }
+      ]
+    },
+    "summary": {
+      "validation_results": {
+        "qpf_validated": true,
+        "static_validated": true,
+        "random_validated": true,
+        "trivial_validated": true,
+        "all_validated": true
+      }
+    }
+  }
+}

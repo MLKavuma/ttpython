@@ -1,0 +1,235 @@
+# RIoTBench Task Profiles - Option B: Scaled to Raspberry Pi 4 Baseline
+#
+# Derived from: RIoTBench paper, Section 7.3, Figure 5a
+# Original hardware: Intel Xeon E5-2660 @ 2.2GHz (Azure D1 VM)
+# Scaled to: Raspberry Pi 4 (cpu_speed = 1.0 baseline)
+#
+# Scaling methodology:
+#   - Paper measurements on Xeon server (similar to server_x86, cpu_speed = 3.0)
+#   - RPi4 base_time = Xeon_time * 3.0 (since RPi4 is 3x slower)
+#   - DeviceProfile.calculate_execution_time() will then scale from this baseline
+#
+# Usage with TTPython:
+#   actual_time = base_time_sec / device.cpu_speed
+#   Example: bloom_filter on jetson_nano (cpu_speed=1.2)
+#            = 0.000044 / 1.2 = 0.000037 sec = 0.037ms
+
+reference_device:
+  name: "raspberry_pi_4"
+  cpu_speed: 1.0
+  description: "Baseline device for TTPython placement calculations"
+
+scaling_source:
+  original_hardware: "Intel Xeon E5-2660 @ 2.2GHz"
+  assumed_cpu_speed: 3.0
+  scaling_factor: 3.0
+  reference: "RIoTBench paper Section 7.3; device_types.yaml server_x86"
+
+task_profiles:
+  # ========== Parse Tasks ==========
+  # Xeon times multiplied by 3.0 for RPi4 baseline
+  
+  annotate:
+    description: "Add metadata annotations to messages"
+    base_time_sec: 0.000044       # 0.044ms (Xeon: 0.015ms × 3)
+    paper_code: ANN
+    paper_throughput: 68000
+    
+  csv_to_senml:
+    description: "Convert CSV to SenML format"
+    base_time_sec: 0.0006         # 0.6ms (Xeon: 0.2ms × 3)
+    paper_code: C2S
+    paper_throughput: 5000
+    
+  senml_parse:
+    description: "Parse SenML-format messages"
+    base_time_sec: 0.0003         # 0.3ms (Xeon: 0.1ms × 3)
+    paper_code: SML
+    paper_throughput: 10000
+    
+  xml_parse:
+    description: "Parse XML-format messages"
+    base_time_sec: 0.0097         # 9.7ms (Xeon: 3.23ms × 3)
+    paper_code: XML
+    paper_throughput: 310
+
+  # ========== Filter Tasks ==========
+  
+  bloom_filter:
+    description: "Probabilistic membership check"
+    base_time_sec: 0.000044       # 0.044ms
+    paper_code: BLF
+    paper_throughput: 68000
+    
+  range_filter:
+    description: "Filter values based on range bounds"
+    base_time_sec: 0.000044       # 0.044ms
+    paper_code: RGF
+    paper_throughput: 68000
+
+  # ========== Statistical Analytics Tasks ==========
+  
+  accumulator:
+    description: "Buffer messages for windowed operations"
+    base_time_sec: 0.000044       # 0.044ms
+    paper_code: ACC
+    paper_throughput: 68000
+    
+  average:
+    description: "Compute average over count window"
+    base_time_sec: 0.0006         # 0.6ms
+    paper_code: AVG
+    paper_throughput: 5000
+    
+  distinct_approx_count:
+    description: "HyperLogLog distinct count estimation"
+    base_time_sec: 0.000044       # 0.044ms
+    paper_code: DAC
+    paper_throughput: 68000
+    
+  kalman_filter:
+    description: "Kalman filter signal smoothing"
+    base_time_sec: 0.000044       # 0.044ms
+    paper_code: KAL
+    paper_throughput: 68000
+    
+  second_order_moment:
+    description: "Compute variance and standard deviation"
+    base_time_sec: 0.0006         # 0.6ms
+    paper_code: SOM
+    paper_throughput: 5000
+    
+  simple_linear_regression:
+    description: "Sliding window linear regression"
+    base_time_sec: 0.001          # 1.0ms
+    paper_code: SLR
+    paper_throughput: 3000
+
+  # ========== Predictive Analytics Tasks ==========
+  
+  decision_tree_classify:
+    description: "Decision tree classification inference"
+    base_time_sec: 0.001          # 1.0ms
+    paper_code: DTC
+    paper_throughput: 3000
+    
+  decision_tree_train:
+    description: "Train decision tree classifier (WEKA)"
+    base_time_sec: 0.06           # 60ms (Xeon: 20ms × 3)
+    paper_code: DTT
+    paper_throughput: 50
+    
+  interpolation:
+    description: "Interpolate missing sensor values"
+    base_time_sec: 0.0006         # 0.6ms
+    paper_code: INP
+    paper_throughput: 5000
+    
+  linear_regression:
+    description: "Linear regression prediction"
+    base_time_sec: 0.001          # 1.0ms
+    paper_code: MLR
+    paper_throughput: 3000
+    
+  linear_regression_train:
+    description: "Train linear regression model (WEKA)"
+    base_time_sec: 0.043          # 43ms (Xeon: 14.3ms × 3)
+    paper_code: MLT
+    paper_throughput: 70
+    
+  block_window_average:
+    description: "Block window averaging"
+    base_time_sec: 0.0006         # 0.6ms (same as average)
+    paper_code: AVG
+    paper_throughput: 5000
+    
+  error_estimation:
+    description: "Prediction error estimation"
+    base_time_sec: 0.001          # 1.0ms
+    paper_code: N/A
+    paper_throughput: 3000
+
+  # ========== IO Tasks ==========
+  
+  azure_blob_download:
+    description: "Download from blob storage (network-bound)"
+    base_time_sec: 0.03           # 30ms (Xeon: 10ms × 3)
+    paper_code: ABD
+    paper_throughput: 100
+    note: "Network-bound, less affected by CPU speed"
+    
+  azure_blob_upload:
+    description: "Upload to blob storage (network-bound)"
+    base_time_sec: 0.03           # 30ms
+    paper_code: ABU
+    paper_throughput: 100
+    note: "Network-bound, less affected by CPU speed"
+    
+  azure_table_insert:
+    description: "Insert into Azure Table storage"
+    base_time_sec: 0.006          # 6ms
+    paper_code: ATI
+    paper_throughput: 500
+    
+  azure_table_lookup:
+    description: "Lookup from Azure Table storage"
+    base_time_sec: 0.006          # 6ms
+    paper_code: ATL
+    paper_throughput: 500
+    
+  azure_table_range:
+    description: "Table storage range query (scans full table)"
+    base_time_sec: 180.0          # 180 seconds (Xeon: 60s × 3)
+    paper_code: ATR
+    paper_throughput: 0.0167
+    note: "Highly variable - depends on table size"
+    
+  mqtt_publish:
+    description: "Publish to MQTT broker"
+    base_time_sec: 0.001          # 1.0ms
+    paper_code: MQP
+    paper_throughput: 3000
+    
+  mqtt_subscribe:
+    description: "MQTT subscription handling"
+    base_time_sec: 0.003          # 3ms
+    paper_code: MQS
+    paper_throughput: 1000
+
+  # ========== Visualization Tasks ==========
+  
+  multiline_plot:
+    description: "Generate plot using charting library"
+    base_time_sec: 0.12           # 120ms (Xeon: 40ms × 3)
+    paper_code: PLT
+    paper_throughput: 25
+
+  # ========== Compound/Alias Tasks ==========
+  # These map our TTPython task names to the paper's measurements
+  
+  join:
+    description: "Join/aggregate by message ID"
+    base_time_sec: 0.0006         # Similar to accumulator operations
+    paper_code: ACC
+    paper_throughput: 5000
+    
+  parse_project:
+    description: "Parse and project sensor fields"
+    base_time_sec: 0.0003         # Same as senml_parse
+    paper_code: SML
+    paper_throughput: 10000
+    
+  annotate_dt_class:
+    description: "Annotate samples with class labels for DT training"
+    base_time_sec: 0.001          # Similar to annotation + classification prep
+    paper_code: ANN
+    paper_throughput: 3000
+    
+  # Alias: apps may use 'annotation' instead of 'annotate'
+  annotation:
+    description: "Add metadata annotations to messages (alias for annotate)"
+    base_time_sec: 0.000044       # Same as annotate
+    paper_code: ANN
+    paper_throughput: 68000
+
+default_base_time_sec: 0.001      # 1ms conservative default for unknown tasks

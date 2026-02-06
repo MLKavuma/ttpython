@@ -32,6 +32,7 @@ from typing import Dict, List, Set, Tuple
 from collections import defaultdict, deque
 import networkx as nx
 from . import DebugLogger
+from . import PlacementUtils
 
 logger = DebugLogger.get_logger('ObjectiveCalculator')
 
@@ -45,9 +46,6 @@ class ObjectiveCalculator:
     and energy consumption.
     """
     
-    # Default data size for communication (1KB)
-    ESTIMATED_DATA_SIZE = 1024
-    
     def calculate_makespan(self, mapping: Dict[str, str], unified_graph) -> float:
         """
         Calculate makespan using critical path analysis with device queuing.
@@ -60,6 +58,17 @@ class ObjectiveCalculator:
             return 0.0
     
         logger.debug(f"Calculating makespan for {len(mapping)} SQs")
+
+        # Filter out unavailable devices from calculations
+        if hasattr(self, 'device_states'):
+            available_mapping = {
+                sq: device for sq, device in mapping.items()
+                if self._is_device_available(device)
+            }
+            if len(available_mapping) != len(mapping):
+                logger.warning(f"Filtered {len(mapping) - len(available_mapping)} "
+                                f"SQs with unavailable devices")
+                mapping = available_mapping
     
         # Get application - handle both dict and object formats
         app_id = next(iter(unified_graph.applications.keys()))
@@ -110,8 +119,9 @@ class ObjectiveCalculator:
                 pred_device = mapping.get(pred_name, 'default')  # ← FIXED: Use pred_name
             
                 if pred_device != target_device:
+                    data_size = self._get_communication_data_size_from_graph(pred_name, sq_name, unified_graph)
                     comm_time = self._get_communication_time(
-                        pred_device, target_device, self.ESTIMATED_DATA_SIZE
+                        pred_device, target_device, data_size
                     )
                     ready_time = max(ready_time, pred_finish + comm_time)
                 else:
@@ -201,6 +211,18 @@ class ObjectiveCalculator:
             return 0.0
     
         logger.debug(f"Calculating energy for mapping with {len(mapping)} SQs")
+
+        # Filter out unavailable devices from calculations
+        if hasattr(self, 'device_states'):
+            available_mapping = {
+                sq: device for sq, device in mapping.items()
+                if self._is_device_available(device)
+            }
+
+            if len(available_mapping) != len(mapping):
+                logger.warning(f"Filtered {len(mapping) - len(available_mapping)} "
+                                f"SQs with unavailable devices")
+                mapping = available_mapping
     
         # Get application
         app_id = next(iter(unified_graph.applications.keys()))
@@ -250,8 +272,9 @@ class ObjectiveCalculator:
                     # Only count cross-device communication
                     if src_device != dst_device:
                         # Calculate communication energy
+                        data_size = self._get_communication_data_size_from_graph(sq.sq_name, dest_sq.sq_name, unified_graph)
                         comm_time = self._get_communication_time(
-                            src_device, dst_device, self.ESTIMATED_DATA_SIZE
+                            src_device, dst_device, data_size
                         )
                     
                         # Energy = (power_tx + power_rx) × time
@@ -281,6 +304,32 @@ class ObjectiveCalculator:
     
         return total_energy
     
+    def _get_communication_data_size_from_graph(self, src_sq_name, dst_sq_name, unified_graph):
+        """Get communication data size from embedded graph analysis."""
+        
+        # Try to get from embedded communication analysis
+        for app_id, app_data in unified_graph.applications.items():
+            graph = app_data['graph'] if isinstance(app_data, dict) else app_data.graph
+            
+            # Check if graph has embedded communication data sizes
+            if hasattr(graph, 'communication_data_sizes'):
+                # Find the data flow between these SQs
+                for sq in graph.sqs:
+                    if sq.sq_name == src_sq_name and hasattr(sq, 'opps'):
+                        for opp in sq.opps:
+                            # Check if this output goes to the destination SQ
+                            if hasattr(opp, 'estimated_data_size'):
+                                # Verify this output is consumed by dst_sq_name
+                                ipp_to_sq = graph.get_ipp_to_sq_dict()
+                                if opp.data_name in ipp_to_sq:
+                                    for dest_sq, port_num in ipp_to_sq[opp.data_name]:
+                                        if dest_sq.sq_name == dst_sq_name:
+                                            return opp.estimated_data_size
+        
+        # Fallback to reasonable default
+        logger.debug(f"No embedded data size found for {src_sq_name} -> {dst_sq_name}, using 1KB fallback")
+        return 1024  # 1KB fallback
+    
     def calculate_deadline_slack(self, mapping: Dict[str, str], unified_graph,
                                   deadline: float) -> float:
         """
@@ -305,3 +354,245 @@ class ObjectiveCalculator:
                           f"(MISS - exceeds deadline by {-slack:.6f}s)")
         
         return slack
+    
+    def _is_device_available(self, device_name):
+        """Check if device is available for calculations."""
+        if hasattr(self, 'device_states'):
+            state = self.device_states.get(device_name, 'ACTIVE')
+            return state in ['ACTIVE', 'AVAILABLE', 'REJOINING']
+        return True  # Default to available if no state tracking
+
+    def set_device_states(self, device_states):
+        """Set device states for state-aware calculations."""
+        self.device_states = device_states
+
+    def calculate_migration_impact(self, current_mapping, proposed_migration, unified_graph):
+        """Calculate performance impact of proposed task migration."""
+        # Create mapping with proposed migration
+        new_mapping = current_mapping.copy()
+        new_mapping[proposed_migration['sq_name']] = proposed_migration['target_device']
+    
+        # Calculate current and new performance
+        current_makespan = self.calculate_makespan(current_mapping, unified_graph)
+        new_makespan = self.calculate_makespan(new_mapping, unified_graph)
+    
+        # Calculate improvement
+        if current_makespan > 0:
+            improvement = ((current_makespan - new_makespan) / current_makespan) * 100
+        else:
+            improvement = 0.0
+    
+        return {
+            'makespan_improvement': improvement,
+            'current_makespan': current_makespan,
+            'new_makespan': new_makespan,
+            'beneficial': improvement >= 10.0  # 10% threshold
+        }
+
+    def assess_system_stability_impact(self, current_mapping, device_loads):
+        """Assess if system can handle task migrations without instability."""
+        max_device_load = max(device_loads.values()) if device_loads else 0
+        avg_device_load = sum(device_loads.values()) / len(device_loads) if device_loads else 0
+    
+        # System is stable if max load < 80% and load is balanced
+        load_imbalance = max_device_load - avg_device_load
+    
+        return {
+            'stable': max_device_load < 0.8 and load_imbalance < 0.3,
+            'max_load': max_device_load,
+            'avg_load': avg_device_load,
+            'load_imbalance': load_imbalance
+        }
+    
+    def assess_new_device_impact(self, current_mapping, new_device_info, unified_graph):
+        """Assess overall system impact of adding new device."""
+        device_name = new_device_info.name
+        device_type = new_device_info.components.get('type', 'default')
+    
+        # Calculate current system performance
+        current_makespan = self.calculate_makespan(current_mapping, unified_graph)
+        current_energy = self.calculate_energy(current_mapping, unified_graph)
+    
+        # Simulate optimal task redistribution with new device
+        optimal_mapping = self._simulate_optimal_redistribution(
+            current_mapping, device_name, device_type, unified_graph
+        )
+    
+        # Calculate improved performance
+        new_makespan = self.calculate_makespan(optimal_mapping, unified_graph)
+        new_energy = self.calculate_energy(optimal_mapping, unified_graph)
+    
+        # Calculate improvements
+        makespan_improvement = ((current_makespan - new_makespan) / current_makespan) * 100 if current_makespan > 0 else 0
+        energy_improvement = ((current_energy - new_energy) / current_energy) * 100 if current_energy > 0 else 0
+    
+        return {
+            'makespan_improvement': makespan_improvement,
+            'energy_improvement': energy_improvement,
+            'beneficial': makespan_improvement >= 10.0,
+            'current_makespan': current_makespan,
+            'optimal_makespan': new_makespan,
+            'tasks_affected': len([k for k, v in optimal_mapping.items() if v != current_mapping.get(k)])
+        }
+
+    def _simulate_optimal_redistribution(self, current_mapping, new_device, new_device_type, unified_graph):
+        """Simulate optimal task redistribution including new device."""
+        optimal_mapping = current_mapping.copy()
+    
+        # Simple greedy redistribution simulation
+        improvements_made = True
+        while improvements_made:
+            improvements_made = False
+            best_benefit = 0
+            best_migration = None
+        
+            for sq_name, current_device in optimal_mapping.items():
+                # Skip if already on new device
+                if current_device == new_device:
+                    continue
+                    
+                # Check feasibility first, then calculate benefit
+                if not self._is_migration_feasible(sq_name, new_device, unified_graph):
+                    continue # Skip this migration if not feasible
+
+                # Calculate benefit of moving to new device
+                benefit = self._estimate_migration_benefit(sq_name, current_device, new_device_type, unified_graph)
+                
+                if benefit > best_benefit and benefit >= 10.0:
+                    best_benefit = benefit
+                    best_migration = sq_name
+            
+            if best_migration:
+                optimal_mapping[best_migration] = new_device
+                improvements_made = True
+        
+        return optimal_mapping
+    
+    def _estimate_migration_benefit(self, sq_name, current_device, target_device_type, unified_graph):
+        """Estimate migration benefit using DeviceProfile specifications and constraint validation."""
+        
+        # FIRST: Check if migration is even feasible
+        if not self._is_migration_feasible(sq_name, current_device, unified_graph):
+            logger.debug(f"Migration not feasible: {sq_name} -> {target_device_type}")
+            return 0.0  # No benefit if migration violates constraints
+        
+        try:
+            from .DeviceProfile import get_profile_manager
+            pm = get_profile_manager()
+            
+            # Get current device profile directly
+            current_profile = pm.get_profile(current_device)
+            current_cpu_speed = current_profile.cpu_speed
+            
+            # Get target device type specifications
+            target_specs = pm.device_types.get(target_device_type, {'cpu_speed': 1.0})
+            target_cpu_speed = target_specs.get('cpu_speed', 1.0)
+            
+            if current_cpu_speed <= 0:
+                return 5.0  # Default if invalid specs
+                
+            # Calculate speedup ratio
+            speedup_ratio = target_cpu_speed / current_cpu_speed
+            cpu_improvement_percent = (speedup_ratio - 1.0) * 100
+            
+            # Apply task-specific factors based on embedded criticality analysis
+            task_factor = self._get_task_computational_factor(sq_name, unified_graph)
+            final_improvement = cpu_improvement_percent * task_factor
+            
+            return max(final_improvement, 0.0)
+            
+        except Exception as e:
+            logger.warning(f"Could not load DeviceProfile for migration analysis: {e}")
+            return 5.0  # Default fallback
+
+    def _get_task_computational_factor(self, sq_name, unified_graph):
+        """Get computational factor from embedded task criticality analysis."""
+        
+        try:
+            # Find the SQ object with embedded criticality analysis
+            for app_id, app_data in unified_graph.applications.items():
+                graph = app_data['graph'] if isinstance(app_data, dict) else app_data.graph
+                
+                for sq in graph.sqs:
+                    if sq.sq_name == sq_name:
+                        # Use embedded criticality analysis
+                        if hasattr(sq, 'criticality'):
+                            if sq.criticality == 'essential':
+                                return 1.0  # Essential tasks are CPU-intensive
+                            elif sq.criticality == 'important':
+                                return 0.8  # Important tasks moderately CPU-intensive
+                            else:  # normal
+                                return 0.6  # Normal tasks less CPU-intensive
+                        
+                        # Fallback to structural analysis if available
+                        if hasattr(sq, 'dependency_metrics'):
+                            bottleneck_score = sq.dependency_metrics.get('bottleneck_score', 0.0)
+                            if bottleneck_score >= 4.0:
+                                return 1.0  # High bottleneck = CPU-intensive
+                            elif bottleneck_score >= 2.0:
+                                return 0.8  # Medium bottleneck
+                            else:
+                                return 0.6  # Low bottleneck
+        
+        except Exception as e:
+            logger.debug(f"Could not access embedded criticality for {sq_name}: {e}")
+        
+        return 0.7  # Default fallback
+    
+    def _find_sq_in_unified_graph(self, sq_name, unified_graph):
+        """Find SQ object by name in unified graph."""
+        for app_id, app_data in unified_graph.applications.items():
+            graph = app_data['graph'] if isinstance(app_data, dict) else app_data.graph
+            
+            for sq in graph.sqs:
+                if sq.sq_name == sq_name:
+                    return sq
+        return None
+
+    def _get_device_ensemble_info(self, device_name, unified_graph):
+        """Get ensemble info from unified graph - proper architectural approach."""
+        try:
+            # Access ensemble info through unified graph's ensemble registry
+            if hasattr(unified_graph, 'ensembles') and device_name in unified_graph.ensembles:
+                return unified_graph.ensembles[device_name]
+            
+            # Check if device_name is an alias or alternate reference
+            for ens_name, ens_info in unified_graph.ensembles.items():
+                if hasattr(ens_info, 'name') and ens_info.name == device_name:
+                    return ens_info
+            
+            logger.warning(f"Device '{device_name}' not found in unified graph ensembles. "
+                        f"Available: {list(unified_graph.ensembles.keys())}")
+            return None
+            
+        except Exception as e:
+            logger.warning(f"Could not access ensemble info for {device_name}: {e}")
+            return None
+
+    def _is_migration_feasible(self, sq_name, target_device, unified_graph):
+        """Check if SQ can be placed on target device using PlacementUtils."""
+        try:
+            # Get SQ object
+            sq = self._find_sq_in_unified_graph(sq_name, unified_graph)
+            if not sq:
+                logger.warning(f"Could not find SQ {sq_name} in unified graph")
+                return True  # Default to feasible if SQ not found
+            
+            # Get target device ensemble info from unified graph
+            target_ensemble_info = self._get_device_ensemble_info(target_device, unified_graph)
+            if not target_ensemble_info:
+                logger.debug(f"No ensemble info for {target_device}, assuming feasible")
+                return True  # Default to feasible if no ensemble info
+            
+            # Use PlacementUtils to check constraints
+            is_feasible = PlacementUtils.check_sq_constraints(sq, target_ensemble_info)
+            
+            if not is_feasible:
+                logger.debug(f"Migration not feasible: {sq_name} -> {target_device} "
+                            f"(constraints: {sq.constraints})")
+            
+            return is_feasible
+            
+        except Exception as e:
+            logger.warning(f"Error checking migration feasibility for {sq_name} -> {target_device}: {e}")
+            return True  # Default to feasible on error

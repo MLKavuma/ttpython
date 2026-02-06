@@ -1,0 +1,17 @@
+============================================================
+TTPython Evaluation Results
+============================================================
+
+Application: eval_6cav_fusion.py
+Deployment: deployment_6cav.yaml
+Objective: random
+Trials: 1
+Mode: simulation
+
+--- Metrics Summary ---
+Makespan: 600.11 ms
+Energy: 11.6408 J
+Deadline Compliance: 100.0%
+
+--- Per-Trial Data ---
+Trial 1: makespan=600.11ms, energy=11.6408J

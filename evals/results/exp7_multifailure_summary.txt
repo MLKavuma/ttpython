@@ -1,0 +1,23 @@
+======================================================================
+TTPython Runtime Adaptation Evaluation Summary
+Generated: 2025-12-15T19:57:33.468209
+======================================================================
+
+
+======================================================================
+EXPERIMENT: sequential_multi_failure
+======================================================================
+Description: Tracks CAS trajectory as failures accumulate
+Application: evals/workloads/eval_3cav_fusion.py
+Deployment: evals/deployments/deployment_3cav.yaml
+Total Trials: 5
+Base Seed: 42
+
+Summary:
+
+  qpf:
+    num_trials: 5
+    max_failures_tested: 3
+    avg_collapse_point: 3
+    min_collapse_point: 3
+    trials_without_collapse: 0

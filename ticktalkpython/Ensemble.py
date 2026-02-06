@@ -60,6 +60,7 @@ import multiprocess as mp
 import os
 import queue
 import pickle
+import threading
 
 from . import NetworkInterfaceUDP
 from .Component import TTComponent
@@ -147,7 +148,130 @@ class TTEnsemble():
         self.runtime_mgr_proc_handle = None
         self.net_mgr_proc = None
         self.runtime_mgr_proc = None
-        self.proc_pool = None
+        self.proc_pool = []
+
+        # ========== HEARTBEAT AND RUNTIME CONFIGURATION ==========
+        # Timing values are defaults, synchronized with RuntimeManager via DeviceWelcome
+        self.runtime_config = {
+            'heartbeat_interval': 2.0,    # Updated by RuntimeManager on join
+            'grace_period': 30.0,         # Updated by RuntimeManager on join
+            'stability_window': 300.0,    # Updated by RuntimeManager on join
+            'configured_by_runtime_manager': False
+        }
+        self.heartbeat_interval = self.runtime_config['heartbeat_interval']  # Convenience reference
+        self.last_heartbeat_time = 0.0
+        self.heartbeat_enabled = True
+        self.runtime_manager_address = None  # Set during network connection
+        self.runtime_manager_name = None     # Set during network connection
+
+    def _discover_hardware_capacity(self):
+        """
+        Discover hardware capacity of this device at runtime.
+        
+        Uses standard Python/OS methods to detect CPU cores and memory.
+        Works on Linux, macOS, and Windows (with psutil for memory).
+        
+        :return: Dict with hardware capacity metrics
+        :rtype: dict
+        """
+        # CPU cores - always available via os module
+        cpu_cores = os.cpu_count() or 1
+        
+        # Memory discovery - try multiple methods for cross-platform support
+        memory_bytes = None
+        
+        # Method 1: psutil (if installed) - most reliable cross-platform
+        try:
+            import psutil
+            memory_bytes = psutil.virtual_memory().total
+        except ImportError:
+            pass
+        
+        # Method 2: Linux /proc/meminfo
+        if memory_bytes is None:
+            try:
+                with open('/proc/meminfo', 'r') as f:
+                    for line in f:
+                        if line.startswith('MemTotal:'):
+                            # Format: "MemTotal:       16384000 kB"
+                            memory_kb = int(line.split()[1])
+                            memory_bytes = memory_kb * 1024
+                            break
+            except (FileNotFoundError, PermissionError, ValueError):
+                pass
+        
+        # Method 3: Unix sysconf
+        if memory_bytes is None:
+            try:
+                memory_bytes = os.sysconf('SC_PAGE_SIZE') * os.sysconf('SC_PHYS_PAGES')
+            except (AttributeError, ValueError):
+                pass
+        
+        # Fallback: conservative default (1GB)
+        if memory_bytes is None:
+            memory_bytes = 1024 * 1024 * 1024
+            logger.warning("Could not detect memory, using 1GB default")
+        
+        # Calculate compute slots (leave 1 core for system overhead)
+        compute_slots = max(1, cpu_cores - 1)
+        
+        capacity = {
+            'cpu_cores': cpu_cores,
+            'compute_slots': compute_slots,
+            'memory_bytes': memory_bytes,
+            'memory_mb': memory_bytes // (1024 * 1024),
+        }
+        
+        logger.info(f"Discovered hardware capacity: {cpu_cores} cores, "
+                   f"{capacity['memory_mb']}MB RAM, {compute_slots} compute slots")
+        
+        return capacity
+
+    def _build_components_info(self):
+        """
+        Build components info dict for TTEnsembleInfo.
+        
+        Combines hardware capacity discovery with component list.
+        This dict is passed to RuntimeManager for resource tracking.
+        
+        :return: Dict containing hardware capacity and component information
+        :rtype: dict
+        """
+        # Discover hardware capacity
+        hardware = self._discover_hardware_capacity()
+        
+        # Build unified components info dict
+        components_info = {
+            # Hardware capacity (for resource ledger)
+            'hardware_capacity': hardware,
+            'cpu_cores': hardware['cpu_cores'],
+            'compute_slots': hardware['compute_slots'],
+            'memory_mb': hardware['memory_mb'],
+            'memory_bytes': hardware['memory_bytes'],
+            
+            # Component information (for constraint checking)
+            'component_list': self.components,
+            'component_names': [c.name for c in self.components],
+            
+            # Device identification (from set_device_info or defaults)
+            'type': getattr(self, '_device_type', None) or 'unknown',
+            'mac_address': getattr(self, '_mac_address', None),
+            'serial_number': getattr(self, '_serial_number', None),
+        }
+        
+        return components_info
+
+    def set_device_info(self, device_type=None, mac_address=None, serial_number=None):
+        """
+        Set device identification info for RuntimeManager tracking.
+        
+        :param device_type: Device type from device_types.yaml (e.g., 'raspberry_pi_4')
+        :param mac_address: Network MAC address for unique identification
+        :param serial_number: Hardware serial number if available
+        """
+        self._device_type = device_type
+        self._mac_address = mac_address
+        self._serial_number = serial_number
 
     def connect_to_TickTalk_network(
             self,
@@ -181,21 +305,28 @@ class TTEnsemble():
         # better get this right, or we'll fail to join entirely
         runtime_manager_routing_table_entry = (runtime_manager_name,
                                                runtime_manager_address)
+        
+        # Store runtime manager info for heartbeat sending
+        self.runtime_manager_address = runtime_manager_address
+        self.runtime_manager_name = runtime_manager_name
+
         add_runtime_to_routing_table_msg = Message(
             NetMsg.AddRoutingTableEntry, runtime_manager_routing_table_entry,
             Recipient.ProcessNetwork)
-        self.net_mgr_proc.input_msg(add_runtime_to_routing_table_msg)
+        if self.net_mgr_proc and hasattr(self.net_mgr_proc, 'input_msg'):
+            self.net_mgr_proc.input_msg(add_runtime_to_routing_table_msg)
 
         # send a message to said runtime manager to join the network; must be
         # sent over the network, so encapsulte Message in TTNetworkMessage
-        self_info = TTEnsembleInfo(self.name, self.address, self.components)
+        self_info = TTEnsembleInfo(self.name, self.address, self._build_components_info())
         join_msg = Message(RuntimeMsg.JoinTickTalkSystem, self_info,
                            Recipient.ProcessRuntimeManager)
         network_msg_payload = (runtime_manager_name, join_msg)
         network_ipc_msg = Message(NetMsg.ForwardNetworkMessage,
                                   network_msg_payload,
                                   Recipient.ProcessNetwork)
-        self.net_mgr_proc.input_msg(network_ipc_msg)
+        if self.net_mgr_proc and hasattr(self.net_mgr_proc, 'input_msg'):
+            self.net_mgr_proc.input_msg(network_ipc_msg)
 
     def add_components(self, *components):
         '''
@@ -355,6 +486,7 @@ class TTEnsemble():
                 self.log_file_name,
                 self.output_func,
                 self.runtime_mgr_queue,
+                input_network_func=self.net_mgr_proc.input_msg if self.net_mgr_proc else None,
                 ensemble_name=self.name)
             self.runtime_mgr_proc_handle = self.sim.process(
                 self.runtime_mgr_proc.run_sim(self.sim))
@@ -365,7 +497,9 @@ class TTEnsemble():
         # them so they can hold onto a reference to their own process (mainly to
         # avoiding interrupting themselves and throwing RuntimeErrors)
         self.in_token_proc.setup_proc_intfc(
-            self.exec_proc.input_msg, sim_process=self.in_token_proc_handle)
+            self.exec_proc.input_msg,
+            input_network_func=self.net_mgr_proc.input_msg,
+            sim_process=self.in_token_proc_handle)
 
         # if this is a runtime manager, then setup that interface; that process
         # and the network manager directly communicate with each other
@@ -373,7 +507,8 @@ class TTEnsemble():
             self.net_mgr_proc.setup_proc_intfc(
                 self.in_token_proc.input_msg,
                 self.exec_proc.input_msg,
-                input_runtime_manager_func=self.runtime_mgr_proc.input_msg,
+                input_runtime_manager_func=self.runtime_mgr_proc.input_msg if self.runtime_mgr_proc else None,
+                ensemble_config_callback=self._apply_runtime_configuration,
                 sim_process=self.net_mgr_proc_handle)
             self.runtime_mgr_proc.setup_proc_intfc(
                 self.net_mgr_proc.input_msg,
@@ -382,6 +517,7 @@ class TTEnsemble():
             self.net_mgr_proc.setup_proc_intfc(
                 self.in_token_proc.input_msg,
                 self.exec_proc.input_msg,
+                ensemble_config_callback=self._apply_runtime_configuration,
                 sim_process=self.net_mgr_proc_handle)
 
     def setup_physical_processes(self,
@@ -463,8 +599,11 @@ class TTEnsemble():
 
         if self.is_runtime_mgr:
             self.runtime_mgr_proc = RuntimeManager.TTRuntimeManagerProcess(
-                self.log_file_name, self.output_func, self.runtime_mgr_queue,
-                self.name)
+                self.log_file_name, 
+                self.output_func, 
+                self.runtime_mgr_queue,
+                input_network_func=self.net_mgr_proc.input_msg if self.net_mgr_proc else None,
+                ensemble_name=self.name)
 
         # Create the actual processes for the CPU/OS
         self.in_token_proc_handle = mp.Process(
@@ -478,7 +617,8 @@ class TTEnsemble():
             args=[
                 network_ip, rx_network_port, tx_network_port,
                 self.in_token_proc.input_msg, self.exec_proc.input_msg,
-                self.runtime_mgr_proc.input_msg if self.runtime_mgr_proc else None
+                self.runtime_mgr_proc.input_msg if self.runtime_mgr_proc else None,
+                self._apply_runtime_configuration
             ])
 
         self.proc_pool = [
@@ -546,6 +686,21 @@ class TTEnsemble():
             # simulation environment (graph simulator))
             try:
                 self.logger.debug('Entering ensemble steady state (simulated)')
+
+                # ========== SIMULATED HEARTBEAT SETUP ==========
+                if not self.is_runtime_mgr:  # Don't send heartbeats from runtime manager to itself
+                    # Schedule periodic heartbeat events in simulation
+                    def heartbeat_process():
+                        while True:
+                            if self.sim:
+                                yield self.sim.timeout(self.heartbeat_interval)
+                            else:
+                                self.logger.warning("Simulation environment not available for heartbeat scheduling")
+                                return
+                            self._send_heartbeat_to_runtime_manager()
+                    
+                    self.sim.process(heartbeat_process())
+
                 # if any return, kill the other processes and destruct
                 yield simpy.AnyOf(self.sim, [
                     simpy.events.AnyOf(self.sim, self.proc_pool),
@@ -589,7 +744,14 @@ class TTEnsemble():
             try:
                 self.logger.debug('Entering ensemble steady state')
                 while True:
-                    for phys_proc in self.proc_pool:
+
+                    # ========== HEARTBEAT SENDING ==========
+                    current_time = time.time()
+                    if (current_time - self.last_heartbeat_time >= self.heartbeat_interval and 
+                        not self.is_runtime_mgr):  # Don't send heartbeats from runtime manager to itself
+                        self._send_heartbeat_to_runtime_manager()
+
+                    for phys_proc in (self.proc_pool or []):
                         # longish timeout on awaiting join (only happens if
                         # process returns) to ensure we don't add much load
                         # to the processor
@@ -619,7 +781,7 @@ class TTEnsemble():
             finally:
                 self.logger.warning('Exiting ensemble steady state')
                 self.logger.warning("Shutting down child processes")
-                for phys_proc in self.proc_pool:
+                for phys_proc in (self.proc_pool or []):
                     proc_name = {type(phys_proc.cls).__name__}
                     try:
                         if phys_proc.process.exitcode is None:
@@ -634,7 +796,7 @@ class TTEnsemble():
 
                 time.sleep(0.5)
 
-                for phys_proc in self.proc_pool:
+                for phys_proc in (self.proc_pool or []):
                     proc_name = {type(phys_proc.cls).__name__}
                     self.logger.debug(f'joining {proc_name}')
                     phys_proc.process.join(timeout=2)
@@ -653,4 +815,126 @@ class TTEnsemble():
     def receive_network_message(self, message):
         # this is really only used by the simulated environment since we
         # directly share ensemble references in lieu of a real network interface
-        self.net_mgr_proc.input_msg(message)
+        
+        # Intercept DeviceWelcome to configure heartbeat timing
+        if isinstance(message, Message) and message.msg_type == RuntimeMsg.DeviceWelcome:
+            self._apply_runtime_configuration(message.payload)
+            return  # Handled, don't forward
+        
+        if self.net_mgr_proc and hasattr(self.net_mgr_proc, 'input_msg'):
+            self.net_mgr_proc.input_msg(message)
+        else:
+            self.logger.warning("Network manager process not available for message routing")
+
+    def _apply_runtime_configuration(self, config_payload):
+        """
+        Apply timing configuration received from RuntimeManager.
+        
+        Called when DeviceWelcome message is received, synchronizing
+        this ensemble's heartbeat interval with RuntimeManager's expectations.
+        """
+        if not isinstance(config_payload, dict):
+            self.logger.warning(f"Invalid runtime config payload: {type(config_payload)}")
+            return
+        
+        # Update runtime configuration
+        if 'heartbeat_interval' in config_payload:
+            old_interval = self.runtime_config['heartbeat_interval']
+            new_interval = config_payload['heartbeat_interval']
+            self.runtime_config['heartbeat_interval'] = new_interval
+            self.heartbeat_interval = new_interval  # Update convenience reference
+            self.logger.info(f"Heartbeat interval synchronized: {old_interval}s → {new_interval}s")
+        
+        if 'grace_period' in config_payload:
+            self.runtime_config['grace_period'] = config_payload['grace_period']
+            self.logger.debug(f"Grace period set: {config_payload['grace_period']}s")
+        
+        if 'stability_window' in config_payload:
+            self.runtime_config['stability_window'] = config_payload['stability_window']
+            self.logger.debug(f"Stability window set: {config_payload['stability_window']}s")
+        
+        if 'timing_profile' in config_payload:
+            self.logger.info(f"Timing profile: {config_payload['timing_profile']}")
+        
+        self.runtime_config['configured_by_runtime_manager'] = True
+        self.logger.info(f"Runtime configuration synchronized with RuntimeManager")
+
+    def _send_heartbeat_to_runtime_manager(self):
+        """
+        Send heartbeat message to RuntimeManager.
+            
+        Integrates with existing network infrastructure to provide
+        device availability information to RuntimeManager.
+        """
+        if not self.heartbeat_enabled or not self.runtime_manager_address:
+            return
+                
+        current_time = time.time()
+            
+        # Create heartbeat message with device status
+        heartbeat_payload = {
+            'device_id': self.name,
+            'timestamp': current_time,
+            'status': 'active',
+            'process_count': len([p for p in (self.proc_pool or []) if p.process.is_alive()]),
+            'load': self._get_current_load(),
+            'memory_usage': self._get_memory_usage()
+        }
+            
+        heartbeat_msg = Message(
+            RuntimeMsg.DeviceHeartbeat,
+            heartbeat_payload,
+            Recipient.ProcessRuntimeManager
+        )
+            
+        try:
+            # Send via network manager to runtime manager
+            if self.net_mgr_proc and hasattr(self.net_mgr_proc, 'input_msg'):
+                # Create network message to forward to runtime manager
+                network_payload = (self.runtime_manager_name, [heartbeat_msg])
+                network_msg = Message(
+                    NetMsg.ForwardNetworkMessage,
+                    network_payload,
+                    Recipient.ProcessNetwork
+                )
+                    
+                self.net_mgr_proc.input_msg(network_msg)
+                self.last_heartbeat_time = current_time
+                self.logger.debug(f"Heartbeat sent to {self.runtime_manager_name}")
+                    
+        except Exception as e:
+            self.logger.warning(f"Failed to send heartbeat: {e}")
+
+    def configure_heartbeat(self, interval=None, enabled=None):
+            """
+            Configure heartbeat settings.
+            
+            :param interval: Heartbeat interval in seconds (default 2.0)
+            :param enabled: Enable/disable heartbeat sending
+            """
+            if interval is not None:
+                self.heartbeat_interval = interval
+                self.logger.info(f"Heartbeat interval set to {interval}s")
+                
+            if enabled is not None:
+                self.heartbeat_enabled = enabled
+                self.logger.info(f"Heartbeat {'enabled' if enabled else 'disabled'}")
+        
+    def _get_current_load(self):
+        """Get current system load metric."""
+        # Simple load estimation based on active processes
+        try:
+            active_processes = sum(1 for p in (self.proc_pool or []) if p.process.is_alive())
+            total_processes = len(self.proc_pool or [])
+            return active_processes / max(total_processes, 1)
+        except:
+            return 0.5  # Default moderate load
+        
+    def _get_memory_usage(self):
+        """Get current memory usage metric."""
+        # Placeholder for memory monitoring
+        try:
+            import psutil
+            return psutil.virtual_memory().percent / 100.0
+        except ImportError:
+            return 0.3  # Default conservative estimate

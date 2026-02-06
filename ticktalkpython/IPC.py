@@ -41,7 +41,8 @@ the actual processes to read these from the message and respond appropriately.
 '''
 
 from enum import Enum
-
+import time
+import json
 
 class SyncMsg(Enum):
     '''
@@ -134,20 +135,48 @@ class RuntimeMsg(Enum):
     used for setting up the system and graph, but plays little role in the
     interpretation of the graph (aside from creating initial input tokens)
     '''
+    
+    # ========== DATA LAYER (1-99) ==========
     LogOutputToken = 1
 
-    # Everything is effectively control for the runtime manager
+    # ========== GRAPH AND APPLICATION MANAGEMENT (100-109) ==========
     InstantiateAndMapGraph = 100
-    InstantiateAndMapMultipleGraphs = 101  # NEW LINE - Multi-application support
-    # PropagateNewRoutingEntry = 101
+    InstantiateAndMapMultipleGraphs = 101
     ExecuteGraphOnInputs = 102
-    # ensemble joining the system would send this to the runtime manager
-    # ensemble with its address and name
     JoinTickTalkSystem = 103
-    HandleDeviceFailure = 104  # NEW LINE - Runtime adaptation support
-    DeviceHeartbeat = 105
+    DeployApp = 104
+    TerminateApp = 105
+    InstantiateAndMapCombinedGraph = auto()  # Deploy CombinedGraph with multitenancy
 
-    # System layer
+    # ========== DEVICE HEALTH AND MONITORING (110-119) ==========
+    DeviceHeartbeat = 110
+    HandleDeviceFailure = 111
+    DeviceHealthQuery = 112
+    DeviceHealthResponse = 113
+    DeviceStatusUpdate = 114
+
+    # ========== DEVICE INTEGRATION AND LIFECYCLE (120-129) ==========
+    DeviceAnnounce = 120               # New device announces itself
+    DeviceWelcome = 121                # RuntimeManager welcomes new device
+    DeviceRejoining = 122              # Device announces it's rejoining
+    DeviceStabilityConfirmed = 123     # Device confirmed stable after rejoining
+    CapabilityQuery = 124              # Query device capabilities
+    CapabilityResponse = 125           # Device responds with capabilities
+
+    # ========== TASK MIGRATION AND OPTIMIZATION (130-139) ==========
+    MigrationAssessmentRequest = 130   # Request migration impact assessment
+    MigrationAssessmentResponse = 131  # Response with migration recommendations
+    TaskMigrationRequest = 132         # Request task migration
+    TaskMigrationConfirm = 133         # Confirm migration receipt
+    TaskMigrationComplete = 134        # Migration completed successfully
+
+    # ========== DEADLINE AND TIMING METRICS (140-149) ==========
+    DeadlineResult = 140               # Report deadline check outcome
+    DeadlineMetricsQuery = 141         # Request deadline statistics
+    DeadlineMetricsResponse = 142      # Return deadline statistics
+    DeadlinePathAnalysis = 143         # Request/report deadline path analysis
+
+    # ========== SYSTEM CONTROL (200+) ==========
     EndExecution = 200
 
     def is_data(self):
@@ -156,6 +185,91 @@ class RuntimeMsg(Enum):
     def is_control(self):
         return 100 <= self.value and self.value < 200
 
+    def is_system(self):
+        return self.value >= 200
+# ========== RUNTIME ADAPTATION MESSAGE FORMATS ==========
+# These work with the existing RuntimeMsg enum
+
+class HeartbeatMessage:
+    """Precise heartbeat format using existing RuntimeMsg.DeviceHeartbeat."""
+    
+    def __init__(self, device_unique_id, device_name, system_metrics=None):
+        self.msg_type = RuntimeMsg.DeviceHeartbeat  # Use your existing enum
+        self.timestamp = time.time()
+        self.device_unique_id = device_unique_id
+        self.device_name = device_name
+        self.sequence_id = int(self.timestamp * 1000) % 1000000
+        
+        self.system_metrics = system_metrics or {
+            'cpu_usage': 0.0,
+            'memory_usage': 0.0,
+            'active_tasks': 0,
+            'network_latency': 0.0
+        }
+        
+        self.message_id = f"HB_{device_unique_id[-8:]}_{self.sequence_id}"
+    
+    def to_bytes(self):
+        payload = {
+            'msg_type': self.msg_type.value,  # Convert enum to int
+            'timestamp': self.timestamp,
+            'device_unique_id': self.device_unique_id,
+            'device_name': self.device_name,
+            'sequence_id': self.sequence_id,
+            'system_metrics': self.system_metrics,
+            'message_id': self.message_id
+        }
+        return json.dumps(payload).encode('utf-8')
+
+class DeviceStatusUpdateMessage:
+    """State change notification using existing RuntimeMsg.DeviceStatusUpdate."""
+    
+    def __init__(self, device_unique_id, device_name, old_state, new_state, reason, affected_tasks=None):
+        self.msg_type = RuntimeMsg.DeviceStatusUpdate  # Use your existing enum
+        self.timestamp = time.time()
+        self.device_unique_id = device_unique_id
+        self.device_name = device_name
+        self.old_state = old_state
+        self.new_state = new_state
+        self.reason = reason
+        self.affected_tasks = affected_tasks or []
+        self.message_id = f"SC_{device_unique_id[-8:]}_{int(self.timestamp * 1000) % 1000000}"
+    
+    def to_bytes(self):
+        payload = {
+            'msg_type': self.msg_type.value,
+            'timestamp': self.timestamp,
+            'device_unique_id': self.device_unique_id,
+            'device_name': self.device_name,
+            'old_state': self.old_state,
+            'new_state': self.new_state,
+            'reason': self.reason,
+            'affected_tasks': self.affected_tasks,
+            'message_id': self.message_id
+        }
+        return json.dumps(payload).encode('utf-8')
+
+class DeviceRejoiningMessage:
+    """Rejoining notification using existing RuntimeMsg.DeviceRejoining."""
+    
+    def __init__(self, device_unique_id, device_name, downtime_duration):
+        self.msg_type = RuntimeMsg.DeviceRejoining  # Use your existing enum
+        self.timestamp = time.time()
+        self.device_unique_id = device_unique_id
+        self.device_name = device_name
+        self.downtime_duration = downtime_duration  # seconds offline
+        self.message_id = f"RJ_{device_unique_id[-8:]}_{int(self.timestamp * 1000) % 1000000}"
+    
+    def to_bytes(self):
+        payload = {
+            'msg_type': self.msg_type.value,
+            'timestamp': self.timestamp,
+            'device_unique_id': self.device_unique_id,
+            'device_name': self.device_name,
+            'downtime_duration': self.downtime_duration,
+            'message_id': self.message_id
+        }
+        return json.dumps(payload).encode('utf-8')
 
 class Recipient(Enum):
     '''

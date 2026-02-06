@@ -1,0 +1,279 @@
+======================================================================
+TTPython Runtime Adaptation Evaluation Summary
+Generated: 2025-12-18T12:23:04.896902
+======================================================================
+
+
+======================================================================
+EXPERIMENT: strategy_validation
+======================================================================
+Description: Verifies each strategy implements documented behavior
+Application: evals/workloads/eval_4cav_fusion.py
+Deployment: evals/deployments/deployment_4cav.yaml
+Total Trials: 4
+Base Seed: 42
+
+Summary:
+
+  validation_results:
+    qpf_validated: False
+    static_validated: True
+    random_validated: True
+    trivial_validated: True
+    all_validated: False
+
+======================================================================
+EXPERIMENT: constraint_preservation
+======================================================================
+Description: Verifies constraint checking per strategy
+Application: evals/workloads/eval_4cav_fusion.py
+Deployment: evals/deployments/deployment_4cav.yaml
+Total Trials: 40
+Base Seed: 42
+
+Summary:
+
+  qpf:
+    total_violations: 0
+    avg_violations: 0
+    max_violations: 0
+    zero_violation_trials: 10
+
+  static:
+    total_violations: 0
+    avg_violations: 0
+    max_violations: 0
+    zero_violation_trials: 10
+
+  random:
+    total_violations: 209
+    avg_violations: 20.9000
+    max_violations: 23
+    zero_violation_trials: 0
+
+  trivial:
+    total_violations: 200
+    avg_violations: 20
+    max_violations: 20
+    zero_violation_trials: 0
+
+======================================================================
+EXPERIMENT: degradation_cost
+======================================================================
+Description: Compares performance degradation (DR) across strategies
+Application: evals/workloads/eval_4cav_fusion.py
+Deployment: evals/deployments/deployment_4cav.yaml
+Total Trials: 40
+Base Seed: 42
+
+Summary:
+
+  qpf:
+    mean_dr: 0.9973
+    std_dr: 0.0307
+    min_dr: 0.9699
+    max_dr: 1.0760
+
+  static:
+    mean_dr: 1.0037
+    std_dr: 0.0249
+    min_dr: 0.9725
+    max_dr: 1.0459
+
+  random:
+    mean_dr: 1.0071
+    std_dr: 0.0588
+    min_dr: 0.8957
+    max_dr: 1.0876
+
+  trivial:
+    mean_dr: 1.0000
+    std_dr: 0.0000
+    min_dr: 1.0000
+    max_dr: 1.0000
+
+======================================================================
+EXPERIMENT: adaptation_quality
+======================================================================
+Description: Measures QPF adaptation quality vs optimal recomputation
+Application: evals/workloads/eval_4cav_fusion.py
+Deployment: evals/deployments/deployment_4cav.yaml
+Total Trials: 10
+Base Seed: 42
+
+Summary:
+
+  qpf:
+    mean_aq: 1.0538
+    std_aq: 0.0330
+    min_aq: 1.0000
+    max_aq: 1.1057
+    interpretation: AQ=1.0 is optimal; AQ=1.1 means 10% worse than optimal
+
+======================================================================
+EXPERIMENT: criticality_under_stress
+======================================================================
+Description: Tests CAS with capacity pressure
+Application: evals/workloads/eval_4cav_fusion.py
+Deployment: evals/deployments/deployment_4cav.yaml
+Total Trials: 40
+Base Seed: 42
+
+Summary:
+
+  qpf:
+    mean_cas: 0.8000
+    std_cas: 0.0000
+    min_cas: 0.8000
+    total_degraded: 60
+    avg_degraded: 6
+
+  static:
+    mean_cas: 0.8000
+    std_cas: 0.0000
+    min_cas: 0.8000
+    total_degraded: 60
+    avg_degraded: 6
+
+  random:
+    mean_cas: 1.0000
+    std_cas: 0.0000
+    min_cas: 1.0000
+    total_degraded: 0
+    avg_degraded: 0
+
+  trivial:
+    mean_cas: 1.0000
+    std_cas: 0.0000
+    min_cas: 1.0000
+    total_degraded: 0
+    avg_degraded: 0
+
+======================================================================
+EXPERIMENT: adaptation_overhead
+======================================================================
+Description: Measures end-to-end Python adaptation latency
+Application: evals/workloads/eval_4cav_fusion.py
+Deployment: evals/deployments/deployment_4cav.yaml
+Total Trials: 80
+Base Seed: 42
+
+Summary:
+
+  qpf:
+    mean_alat_ms: 0.5206
+    std_alat_ms: 0.2242
+    p50_alat_ms: 0.5330
+    p95_alat_ms: 0.9376
+    p99_alat_ms: 0.9376
+    max_alat_ms: 0.9376
+    compliance_pct: 100.0000
+
+  static:
+    mean_alat_ms: 0.6255
+    std_alat_ms: 0.2994
+    p50_alat_ms: 0.5741
+    p95_alat_ms: 1.2665
+    p99_alat_ms: 1.2665
+    max_alat_ms: 1.2665
+    compliance_pct: 100.0000
+
+  random:
+    mean_alat_ms: 0.6001
+    std_alat_ms: 0.1906
+    p50_alat_ms: 0.5397
+    p95_alat_ms: 0.9403
+    p99_alat_ms: 0.9403
+    max_alat_ms: 0.9403
+    compliance_pct: 100.0000
+
+  trivial:
+    mean_alat_ms: 2.3967
+    std_alat_ms: 0.1876
+    p50_alat_ms: 2.4575
+    p95_alat_ms: 2.5825
+    p99_alat_ms: 2.5825
+    max_alat_ms: 2.5825
+    compliance_pct: 100.0000
+
+======================================================================
+EXPERIMENT: sequential_multi_failure
+======================================================================
+Description: Tracks CAS trajectory as failures accumulate
+Application: evals/workloads/eval_4cav_fusion.py
+Deployment: evals/deployments/deployment_4cav.yaml
+Total Trials: 5
+Base Seed: 42
+
+Summary:
+
+  qpf:
+    num_trials: 5
+    max_failures_tested: 4
+    avg_collapse_point: 3.8000
+    min_collapse_point: 3
+    trials_without_collapse: 0
+
+======================================================================
+EXPERIMENT: search_efficiency
+======================================================================
+Description: Analyzes QPF search efficiency and convergence
+Application: evals/workloads/eval_4cav_fusion.py
+Deployment: evals/deployments/deployment_4cav.yaml
+Total Trials: 40
+Base Seed: 42
+
+Summary:
+
+  qpf_100_trials:
+    mean_quality_gain_pct: 8.6156
+    mean_improvements: 5.6000
+    mean_last_improvement: 41.9000
+    mean_trials_to_90_pct: 35.8000
+    mean_trials_to_95_pct: 41.9000
+    improvement_rate: 5.6000
+
+  qpf_500_trials:
+    mean_quality_gain_pct: 9.0296
+    mean_improvements: 6.4000
+    mean_last_improvement: 180.6000
+    mean_trials_to_90_pct: 86.2000
+    mean_trials_to_95_pct: 116.4000
+    improvement_rate: 1.2800
+
+  qpf_1000_trials:
+    mean_quality_gain_pct: 9.4873
+    mean_improvements: 7.1000
+    mean_last_improvement: 470.6000
+    mean_trials_to_90_pct: 335.4000
+    mean_trials_to_95_pct: 417.8000
+    improvement_rate: 0.7100
+
+  qpf_2000_trials:
+    mean_quality_gain_pct: 9.8536
+    mean_improvements: 7.6000
+    mean_last_improvement: 872.2000
+    mean_trials_to_90_pct: 572.1000
+    mean_trials_to_95_pct: 824.3000
+    improvement_rate: 0.3800
+
+======================================================================
+EXPERIMENT: relocation_analysis
+======================================================================
+Description: Analyzes task relocation patterns during adaptation
+Application: evals/workloads/eval_4cav_fusion.py
+Deployment: evals/deployments/deployment_4cav.yaml
+Total Trials: 20
+Base Seed: 42
+
+Summary:
+
+  qpf:
+    mean_avg_relocations: 1.7333
+    mean_success_rate: 0.2180
+    std_avg_relocations: 1.1418
+
+  static:
+    mean_avg_relocations: 2.8000
+    mean_success_rate: 0.3144
+    std_avg_relocations: 1.7156

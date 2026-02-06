@@ -123,6 +123,9 @@ class TTNetworkManager():
         # only enabled for devices NOT running the rtm manager
         self.output_func = None
 
+        # Callback to apply runtime configuration to parent Ensemble
+        self.ensemble_config_callback = None
+
     # only enable for devices NOT running the rtm manager
     def change_output_func(self, output_func):
         self.output_func = output_func
@@ -289,12 +292,13 @@ class TTNetworkManager():
                          input_token_func,
                          input_execute_func,
                          input_runtime_manager_func=None,
+                         ensemble_config_callback=None,
                          sim_process=None):
         '''
         Configure the interface to this process, meaning the callback functions
         for sending outputs to the other processes. This process needs a
         callback for each other runtime process, as it may receive inputs for
-        any other process through the
+        any other process through the network.
 
         :param input_token_func: A callback function for providing
             ``Message`` inputs to the ``TTInputTokenProcess``
@@ -312,16 +316,22 @@ class TTNetworkManager():
 
         :type input_runtime_manager_func: function
 
+        :param ensemble_config_callback: A callback function for applying
+            runtime configuration (e.g., from DeviceWelcome) to the parent
+            Ensemble. Defaults to None
+
+        :type ensemble_config_callback: function
+
         :param sim_process: A reference to the simulated process that this class
             runs inside of. Mainly used for interrupting the simulated variant on
-            input messages. dDefaults to None
+            input messages. Defaults to None
 
         :type sim_process: ``simpy.Process`` | None
         '''
         self.input_token_func = input_token_func
         self.input_execute_func = input_execute_func
         self.input_runtime_manager_func = input_runtime_manager_func
-
+        self.ensemble_config_callback = ensemble_config_callback
         self.sim_process = sim_process
 
     def get_next_input(self):
@@ -390,7 +400,8 @@ class TTNetworkManager():
                 tx_port,
                 input_token_func,
                 input_execute_func,
-                input_runtime_manager_func=None):
+                input_runtime_manager_func=None,
+                ensemble_config_callback=None):
         '''
         The main run loop for a runtime environment using physical processes,
         which can take advantage of multi-core processors.
@@ -416,7 +427,7 @@ class TTNetworkManager():
             self.logger.warning('ntwk manager handling unmapped opps with '
                                 f'{self.output_func}')
         self.setup_proc_intfc(input_token_func, input_execute_func,
-                              input_runtime_manager_func)
+                              input_runtime_manager_func, ensemble_config_callback)
 
         # yes, there are two network interfaces. This is not ideal. The UDP
         # stack was design to use a single port for sending traffic and
@@ -729,6 +740,11 @@ class TTNetworkManager():
             'Received an IPC message through the network interface: %s',
             ipc_msg)
 
+        # Intercept DeviceWelcome for ensemble configuration
+        if isinstance(ipc_msg.msg_type, RuntimeMsg) and ipc_msg.msg_type == RuntimeMsg.DeviceWelcome:
+            self._handle_device_welcome(ipc_msg.payload)
+            return
+
         if process_recipient == Recipient.ProcessNetwork:
             self.handle_IPC_message(ipc_msg)
 
@@ -749,6 +765,21 @@ class TTNetworkManager():
         else:
             self.logger.error('Unrecognized Recipient: %s', process_recipient)
             raise ValueError('Unrecognized Recipient: %s', process_recipient)
+
+    def _handle_device_welcome(self, config_payload):
+        """
+        Handle DeviceWelcome message by forwarding configuration to Ensemble.
+        
+        DeviceWelcome contains timing configuration that must be applied
+        to synchronize heartbeat intervals with RuntimeManager expectations.
+        """
+        self.logger.info(f"DeviceWelcome received with config: {config_payload}")
+        
+        # Forward to ensemble configuration callback if available
+        if hasattr(self, 'ensemble_config_callback') and self.ensemble_config_callback:
+            self.ensemble_config_callback(config_payload)
+        else:
+            self.logger.warning("No ensemble_config_callback set - cannot apply timing configuration")
 
     @staticmethod
     def generate_end_message():

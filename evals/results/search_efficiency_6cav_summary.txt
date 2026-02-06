@@ -1,0 +1,48 @@
+======================================================================
+TTPython Runtime Adaptation Evaluation Summary
+Generated: 2025-12-17T15:57:52.437394
+======================================================================
+
+
+======================================================================
+EXPERIMENT: search_efficiency
+======================================================================
+Description: Analyzes QPF search efficiency and convergence
+Application: evals/workloads/eval_6cav_fusion.py
+Deployment: evals/deployments/deployment_6cav.yaml
+Total Trials: 40
+Base Seed: 42
+
+Summary:
+
+  qpf_100_trials:
+    mean_quality_gain_pct: 7.5387
+    mean_improvements: 4.7000
+    mean_last_improvement: 56.9000
+    mean_trials_to_90_pct: 56.9000
+    mean_trials_to_95_pct: 56.9000
+    improvement_rate: 4.7000
+
+  qpf_500_trials:
+    mean_quality_gain_pct: 9.0009
+    mean_improvements: 5.6000
+    mean_last_improvement: 251.9000
+    mean_trials_to_90_pct: 251.9000
+    mean_trials_to_95_pct: 251.9000
+    improvement_rate: 1.1200
+
+  qpf_1000_trials:
+    mean_quality_gain_pct: 9.2811
+    mean_improvements: 6.1000
+    mean_last_improvement: 438.5000
+    mean_trials_to_90_pct: 265.5000
+    mean_trials_to_95_pct: 396.5000
+    improvement_rate: 0.6100
+
+  qpf_2000_trials:
+    mean_quality_gain_pct: 9.5098
+    mean_improvements: 6.6000
+    mean_last_improvement: 905.4000
+    mean_trials_to_90_pct: 487.8000
+    mean_trials_to_95_pct: 539.7000
+    improvement_rate: 0.3300

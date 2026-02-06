@@ -1,0 +1,51 @@
+# RIoTBench ETL Application Deployment
+#
+# Topology: Edge sensors → Fog preprocessing → Cloud storage
+#
+# ETL Pipeline:
+#   senml_spout → senml_parse → range_filter → bloom_filter → 
+#   interpolation → join_bolt → annotation → csv_to_senml → 
+#   mqtt_publish → etl_sink
+
+application:
+  name: eval_etl
+  description: "RIoTBench ETL pipeline - Extract-Transform-Load"
+
+devices:
+  - id: edge0
+    type: raspberry_pi_3
+    components:
+      sensor_interface: true
+    
+  - id: edge1
+    type: raspberry_pi_4
+    components:
+      compute: true
+      
+  - id: fog
+    type: jetson_nano
+    components:
+      compute: true
+      gpu: true
+      
+  - id: cloud
+    type: server_x86
+    components:
+      storage: true
+      mqtt_broker: true
+
+network:
+  - link: [edge0, edge1]
+    type: wifi_good
+    
+  - link: [edge0, fog]
+    type: wifi_good
+    
+  - link: [edge1, fog]
+    type: ethernet_1g
+    
+  - link: [edge1, cloud]
+    type: internet_local
+    
+  - link: [fog, cloud]
+    type: internet_local

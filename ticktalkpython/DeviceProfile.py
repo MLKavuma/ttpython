@@ -20,7 +20,7 @@
 '''
 DeviceProfile - Device performance and power characteristics.
 
-Phase 4B (Refactored): Uses 3-layer configuration system:
+Uses 3-layer configuration system:
 - device_types.yaml: Reusable hardware templates
 - deployment.yaml: Application-specific device instances
 - Resolves instance -> type -> specs

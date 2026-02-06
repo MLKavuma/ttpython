@@ -1,0 +1,53 @@
+{
+  "app_name": "eval_train.py",
+  "deployment_name": "deployment_train.yaml",
+  "objective": "random",
+  "num_trials": 1,
+  "avg_makespan_ms": 140.4032768,
+  "std_makespan_ms": 0.0,
+  "avg_energy_joules": 0.8300475120000002,
+  "std_energy_joules": 0.0,
+  "deadline_compliance_rate": 1.0,
+  "trials": [
+    {
+      "trial_id": 1,
+      "objective": "random",
+      "makespan_ms": 140.4032768,
+      "energy_joules": 0.8300475120000002,
+      "sq_execution_times": {},
+      "communication_times": {},
+      "deadlines_met": 0,
+      "deadlines_missed": 0,
+      "mapping": {
+        "CONST-0": "cloud1",
+        "READ_TTCLOCK-1": "cloud2",
+        "CONST-2": "cloud1",
+        "CONST-3": "cloud0",
+        "CONST-8": "cloud2",
+        "COPY_TTTIME-7": "cloud1",
+        "ADD-5": "cloud2",
+        "VALUES_TO_TTTIME-6": "cloud2",
+        "MULT-4": "cloud0",
+        "train_timer_spout-9": "cloud3",
+        "azure_table_range_query-10": "cloud3",
+        "annotate_dt_class-12": "cloud3",
+        "linear_regression_train-11": "cloud3",
+        "decision_tree_train-13": "cloud3",
+        "azure_blob_upload-14": "cloud3",
+        "mqtt_publish_train-15": "cloud3",
+        "train_sink-16": "cloud3"
+      },
+      "adaptation_events": 0,
+      "timestamp": "2025-12-24 15:44:06.470",
+      "recovery_latency_ms": 0.0,
+      "false_positives": 0,
+      "event_timeline": []
+    }
+  ],
+  "mode": "simulation",
+  "events_file": "",
+  "scenario": "",
+  "total_adaptation_events": 0,
+  "avg_recovery_latency_ms": 0.0,
+  "total_false_positives": 0
+}

@@ -1,0 +1,215 @@
+======================================================================
+TTPython Runtime Adaptation Evaluation Summary
+Generated: 2025-12-15T20:26:47.874590
+======================================================================
+
+
+======================================================================
+EXPERIMENT: strategy_validation
+======================================================================
+Description: Verifies each strategy implements documented behavior
+Application: evals/workloads/eval_6cav_fusion.py
+Deployment: evals/deployments/deployment_6cav.yaml
+Total Trials: 4
+Base Seed: 42
+
+Summary:
+
+  validation_results:
+    qpf_validated: True
+    static_validated: True
+    random_validated: True
+    trivial_validated: True
+    all_validated: True
+
+======================================================================
+EXPERIMENT: constraint_preservation
+======================================================================
+Description: Verifies constraint checking per strategy
+Application: evals/workloads/eval_6cav_fusion.py
+Deployment: evals/deployments/deployment_6cav.yaml
+Total Trials: 40
+Base Seed: 42
+
+Summary:
+
+  qpf:
+    total_violations: 0
+    avg_violations: 0
+    max_violations: 0
+    zero_violation_trials: 10
+
+  static:
+    total_violations: 0
+    avg_violations: 0
+    max_violations: 0
+    zero_violation_trials: 10
+
+  random:
+    total_violations: 328
+    avg_violations: 32.8000
+    max_violations: 36
+    zero_violation_trials: 0
+
+  trivial:
+    total_violations: 320
+    avg_violations: 32
+    max_violations: 32
+    zero_violation_trials: 0
+
+======================================================================
+EXPERIMENT: degradation_cost
+======================================================================
+Description: Compares performance degradation (DR) across strategies
+Application: evals/workloads/eval_6cav_fusion.py
+Deployment: evals/deployments/deployment_6cav.yaml
+Total Trials: 40
+Base Seed: 42
+
+Summary:
+
+  qpf:
+    mean_dr: 1.0096
+    std_dr: 0.0257
+    min_dr: 0.9706
+    max_dr: 1.0627
+
+  static:
+    mean_dr: 1.0046
+    std_dr: 0.0145
+    min_dr: 1.0000
+    max_dr: 1.0459
+
+  random:
+    mean_dr: 1.0045
+    std_dr: 0.0367
+    min_dr: 0.9499
+    max_dr: 1.0596
+
+  trivial:
+    mean_dr: 1.0000
+    std_dr: 0.0000
+    min_dr: 1.0000
+    max_dr: 1.0000
+
+======================================================================
+EXPERIMENT: adaptation_quality
+======================================================================
+Description: Measures QPF adaptation quality vs optimal recomputation
+Application: evals/workloads/eval_6cav_fusion.py
+Deployment: evals/deployments/deployment_6cav.yaml
+Total Trials: 10
+Base Seed: 42
+
+Summary:
+
+  qpf:
+    mean_aq: 1.0079
+    std_aq: 0.0358
+    min_aq: 0.9706
+    max_aq: 1.0903
+    interpretation: AQ=1.0 is optimal; AQ=1.1 means 10% worse than optimal
+
+======================================================================
+EXPERIMENT: criticality_under_stress
+======================================================================
+Description: Tests CAS with capacity pressure
+Application: evals/workloads/eval_6cav_fusion.py
+Deployment: evals/deployments/deployment_6cav.yaml
+Total Trials: 40
+Base Seed: 42
+
+Summary:
+
+  qpf:
+    mean_cas: 0.8571
+    std_cas: 0.0000
+    min_cas: 0.8571
+    total_degraded: 60
+    avg_degraded: 6
+
+  static:
+    mean_cas: 0.8571
+    std_cas: 0.0000
+    min_cas: 0.8571
+    total_degraded: 60
+    avg_degraded: 6
+
+  random:
+    mean_cas: 1.0000
+    std_cas: 0.0000
+    min_cas: 1.0000
+    total_degraded: 0
+    avg_degraded: 0
+
+  trivial:
+    mean_cas: 1.0000
+    std_cas: 0.0000
+    min_cas: 1.0000
+    total_degraded: 0
+    avg_degraded: 0
+
+======================================================================
+EXPERIMENT: adaptation_overhead
+======================================================================
+Description: Measures end-to-end Python adaptation latency
+Application: evals/workloads/eval_6cav_fusion.py
+Deployment: evals/deployments/deployment_6cav.yaml
+Total Trials: 80
+Base Seed: 42
+
+Summary:
+
+  qpf:
+    mean_alat_ms: 0.5866
+    std_alat_ms: 0.1836
+    p50_alat_ms: 0.6278
+    p95_alat_ms: 0.9589
+    p99_alat_ms: 0.9589
+    max_alat_ms: 0.9589
+    compliance_pct: 100.0000
+
+  static:
+    mean_alat_ms: 0.6614
+    std_alat_ms: 0.2640
+    p50_alat_ms: 0.6233
+    p95_alat_ms: 1.3042
+    p99_alat_ms: 1.3042
+    max_alat_ms: 1.3042
+    compliance_pct: 100.0000
+
+  random:
+    mean_alat_ms: 0.4965
+    std_alat_ms: 0.1776
+    p50_alat_ms: 0.4959
+    p95_alat_ms: 0.8766
+    p99_alat_ms: 0.8766
+    max_alat_ms: 0.8766
+    compliance_pct: 100.0000
+
+  trivial:
+    mean_alat_ms: 3.4687
+    std_alat_ms: 0.2447
+    p50_alat_ms: 3.4854
+    p95_alat_ms: 3.7240
+    p99_alat_ms: 3.7240
+    max_alat_ms: 3.7240
+    compliance_pct: 100.0000
+
+======================================================================
+EXPERIMENT: sequential_multi_failure
+======================================================================
+Description: Tracks CAS trajectory as failures accumulate
+Application: evals/workloads/eval_6cav_fusion.py
+Deployment: evals/deployments/deployment_6cav.yaml
+Total Trials: 5
+Base Seed: 42
+
+Summary:
+
+  qpf:
+    num_trials: 5
+    max_failures_tested: 6
+    avg_collapse_point: 4.8000
+    min_collapse_point: 4
+    trials_without_collapse: 0
