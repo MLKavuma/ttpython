@@ -1,0 +1,57 @@
+# RIoTBench TRAIN Application Deployment
+#
+# Topology: Cloud-heavy batch training pipeline
+#
+# TRAIN Pipeline:
+#   train_timer_spout -> azure_table_range_query -> [fork]
+#     Branch 1: linear_regression_train
+#     Branch 2: annotate_dt_class -> decision_tree_train
+#   Both branches -> azure_blob_upload -> mqtt_publish_train -> train_sink
+
+application:
+  name: eval_train
+  description: "RIoTBench TRAIN pipeline - Model Training"
+
+devices:
+  - id: cloud0
+    type: server_x86
+    components:
+      table_storage: true
+      scheduler: true
+
+  - id: cloud1
+    type: server_x86
+    components:
+      compute: true
+      high_memory: true
+
+  - id: cloud2
+    type: server_x86
+    components:
+      compute: true
+      high_memory: true
+
+  - id: cloud3
+    type: server_x86
+    components:
+      blob_storage: true
+      mqtt_broker: true
+
+network:
+  - link: [cloud0, cloud1]
+    type: ethernet_10g
+
+  - link: [cloud0, cloud2]
+    type: ethernet_10g
+
+  - link: [cloud1, cloud2]
+    type: ethernet_10g
+
+  - link: [cloud1, cloud3]
+    type: ethernet_10g
+
+  - link: [cloud2, cloud3]
+    type: ethernet_10g
+
+  - link: [cloud0, cloud3]
+    type: ethernet_10g

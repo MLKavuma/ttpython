@@ -70,7 +70,7 @@ def send_input_tokens(graph: Graph.TTGraph,
 
 
 def run_application_rtm(name,
-                        pickled_graph_file_path,
+                        pickled_graph_file_paths,  # Changed: now accepts list
                         ip,
                         port,
                         output_func,
@@ -78,7 +78,10 @@ def run_application_rtm(name,
                         logger,
                         timeout,
                         subscription_time,
-                        in_jupyter=False):
+                        in_jupyter=False,
+                        is_multi_app=False,        # New parameter
+                        priorities=None,           # New parameter (internal use only)
+                        app_ids=None):             # New parameter
     # Check for runtime adaptation flag
     runtime_adapter = None
     if '--enable-adaptation' in sys.argv:
@@ -99,17 +102,43 @@ def run_application_rtm(name,
         if in_jupyter:
             time.sleep(subscription_time)
         else:
-            timedinput.timedinput(
-                f'wait for {subscription_time} secs for devices '
-                'to connect... hit enter\n\n', subscription_time, ' ')
+            if is_multi_app:
+                timedinput.timedinput(
+                    f'wait for {subscription_time} secs for devices to connect...\n'
+                    f'Deploying {len(pickled_graph_file_paths)} applications: {app_ids}\n'
+                    f'hit enter\n\n', subscription_time, ' ')
+            else:
+                timedinput.timedinput(
+                    f'wait for {subscription_time} secs for devices '
+                    'to connect... hit enter\n\n', subscription_time, ' ')
 
-        graph, runtime_adapter = unpack_graph(pickled_graph_file_path, runtime_adapter)
-        instantiate_graph_msg = Message(RuntimeMsg.InstantiateAndMapGraph,
-                                        graph, Recipient.ProcessRuntimeManager)
-        rtm.send_to_runtime(instantiate_graph_msg)
+        if is_multi_app:
+            # Multi-app deployment
+            graphs = []
+            for file_path in pickled_graph_file_paths:
+                graph, runtime_adapter = unpack_graph(file_path, runtime_adapter)
+                graphs.append(graph)
+            
+            print(f"Deploying {len(graphs)} applications: {app_ids}")
+            instantiate_graphs_msg = Message(
+                RuntimeMsg.InstantiateAndMapMultipleGraphs,
+                (graphs, priorities, app_ids),  # priorities auto-generated
+                Recipient.ProcessRuntimeManager)
+            rtm.send_to_runtime(instantiate_graphs_msg)
+            
+            time.sleep(2)
+            # Send input tokens for each graph
+            for graph in graphs:
+                send_input_tokens(graph, logger, rtm)
+        else:
+            # Single-app deployment (original behavior)
+            graph, runtime_adapter = unpack_graph(pickled_graph_file_paths[0], runtime_adapter)
+            instantiate_graph_msg = Message(RuntimeMsg.InstantiateAndMapGraph,
+                                            graph, Recipient.ProcessRuntimeManager)
+            rtm.send_to_runtime(instantiate_graph_msg)
 
-        time.sleep(2)
-        send_input_tokens(graph, logger, rtm)
+            time.sleep(2)
+            send_input_tokens(graph, logger, rtm)
 
         if timeout <= 0:
             rtm.manager_ensemble.enter_steady_state()
@@ -125,10 +154,11 @@ def main():
     parser = argparse.ArgumentParser(
         description='instantiate the runtime manager for a TTPython program')
 
-    parser.add_argument('file',
+    parser.add_argument('files',
                         metavar='F',
                         type=str,
-                        help='the pickled dataflow graph to execute')
+                        nargs='+',
+                        help='the pickled dataflow graph(s) to execute (one or more .pickle files)')
     parser.add_argument(
         '--ip',
         default='127.0.0.1',
@@ -175,9 +205,16 @@ def main():
         '--jupyter_compat',
         action='store_true',
         help='set this argument if you use this in a Jupyter Notebook.')
+    parser.add_argument(
+        '--app-ids',
+        type=str,
+        nargs='*',
+        default=None,
+        help='application IDs for multiple apps. '
+             'Must match number of files if provided. Defaults to [app_0, app_1, ...]')
 
     args = parser.parse_args()
-    file_path = args.file
+    file_paths = args.files  # Changed from args.file to args.files
     ip = args.ip
     port = int(args.port)
     timeout = args.timeout
@@ -186,14 +223,16 @@ def main():
     debug_level = args.debug
     subscription_time = args.sub_time
     in_jupyter = args.jupyter_compat
+    app_ids = args.app_ids
 
     # get partially applied output function
     output_func_args = output_list[1:]
     output_func_name = output_list[0]
     applied_func = get_applied_output_func(output_func_name, output_func_args)
 
-    # remove .pickle file extension
-    name = file_path.split('/')[-1][:-7]
+    run_application_rtm(name, file_paths, ip, port, applied_func, log_file_name,
+                        logger, timeout, subscription_time, in_jupyter, 
+                        is_multi_app, priorities, app_ids)
 
     logger = DebugLogger.get_logger(name)
 

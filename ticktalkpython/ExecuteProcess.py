@@ -121,6 +121,12 @@ class TTExecuteProcess(ABC):
 
         self.engine = None
 
+        # Multitenancy: per-SQ allocation metadata keyed by sq_name.
+        # Values are dicts with 'mode' ('concurrent'|'timesliced'),
+        # 'core_slot' (int, for concurrent), 'offset'/'duration' (ms,
+        # for timesliced), or None if SQ has no multitenancy constraints.
+        self.allocation_metadata = {}
+
     def remove_sq(self, sq_name):
         '''
         Evict an SQ from the process; use the SQ's name to identify it
@@ -197,11 +203,20 @@ class TTExecuteProcess(ABC):
             self.submit_job(execution_context)
 
         elif msg_type == ExecuteMsg.InstantiateSQ:
-            if not isinstance(msg.payload, SQExecute.TTSQExecute):
-                # not acutally in use..
-                sq_execute = SQExecute.TTSQExecute.from_json(msg.payload)
+            # Unpack payload: RuntimeManager sends (sq_execute, allocation_metadata)
+            payload = msg.payload
+            alloc_meta = None
+            if isinstance(payload, tuple) and len(payload) == 2:
+                sq_execute_raw, alloc_meta = payload
             else:
-                sq_execute = msg.payload
+                # Backward compatibility: bare TTSQExecute (pre-multitenancy)
+                sq_execute_raw = payload
+
+            if not isinstance(sq_execute_raw, SQExecute.TTSQExecute):
+                # not acutally in use..
+                sq_execute = SQExecute.TTSQExecute.from_json(sq_execute_raw)
+            else:
+                sq_execute = sq_execute_raw
 
             # Message for SQ instantiation at the ExecutionProcess must be
             # of type SQExecute.TTSQExecute
@@ -217,6 +232,20 @@ class TTExecuteProcess(ABC):
 
             sq_execute.instantiate_at_runtime(self.clocks)
             self.sqs[sq_execute.sq_name] = sq_execute
+
+            # Register allocation with engine BEFORE add_sq, because
+            # add_sq spawns persistent processes that need core_slot
+            # at creation time
+            if alloc_meta is not None:
+                self.allocation_metadata[sq_execute.sq_name] = alloc_meta
+                if hasattr(self.engine, 'register_allocation'):
+                    self.engine.register_allocation(sq_execute.sq_name, alloc_meta)
+                self.logger.info(
+                    'SQ %s registered for %s multitenancy on %s',
+                    sq_execute.sq_name,
+                    alloc_meta.get('mode', 'unknown'),
+                    alloc_meta.get('device', 'unknown'))
+
             self.engine.add_sq(sq_execute)
 
         elif msg_type == ExecuteMsg.UpdateCode:
@@ -411,6 +440,21 @@ class TTEPSim(TTExecuteProcess):
             raise
 
     def submit_job(self, ex_ctx: TTExecutionContext):
+        alloc = self.allocation_metadata.get(ex_ctx.sq_name)
+
+        if alloc is not None:
+            mode = alloc.get('mode')
+            if mode == 'concurrent':
+                self.logger.debug(
+                    '[SIM] SQ %s would pin to core %d',
+                    ex_ctx.sq_name, alloc.get('core_slot', 0))
+            elif mode == 'timesliced':
+                self.logger.debug(
+                    '[SIM] SQ %s time slot [%s-%sms]',
+                    ex_ctx.sq_name,
+                    alloc.get('offset', 0),
+                    alloc.get('offset', 0) + alloc.get('duration', 0))
+
         engine_output = self.engine.submit_job(ex_ctx)
         self.send_tokens(engine_output)
 
@@ -486,4 +530,31 @@ class TTEPPhy(TTExecuteProcess):
             self.cleanup()
 
     def submit_job(self, ex_ctx: TTExecutionContext):
+        alloc = self.allocation_metadata.get(ex_ctx.sq_name)
+
+        if alloc is not None:
+            mode = alloc.get('mode')
+
+            if mode == 'concurrent':
+                # Core pinning is handled inside the Engine workers
+                self.logger.debug(
+                    'SQ %s dispatching to core %d via engine',
+                    ex_ctx.sq_name, alloc.get('core_slot', 0))
+
+            elif mode == 'timesliced':
+                # Wait until this SQ's time slot within the hyperperiod
+                import time
+                offset_ms = alloc.get('offset', 0)
+                duration_ms = alloc.get('duration', 0)
+                if self.root_clock is not None:
+                    current_ms = (self.root_clock.now() / 1000000.0) * 1000
+                    time_in_period = current_ms % (offset_ms + duration_ms + 1)
+                    if time_in_period < offset_ms:
+                        wait_s = (offset_ms - time_in_period) / 1000.0
+                        time.sleep(wait_s)
+                        self.logger.debug(
+                            'SQ %s waited %.2fms for time slot [%s-%sms]',
+                            ex_ctx.sq_name, wait_s * 1000,
+                            offset_ms, offset_ms + duration_ms)
+
         return self.engine.submit_job(ex_ctx)

@@ -1,0 +1,17 @@
+============================================================
+TTPython Evaluation Results
+============================================================
+
+Application: eval_6cav_fusion.py
+Deployment: deployment_6cav.yaml
+Objective: qpf_makespan
+Trials: 1
+Mode: simulation
+
+--- Metrics Summary ---
+Makespan: 331.91 ms
+Energy: 8.6758 J
+Deadline Compliance: 100.0%
+
+--- Per-Trial Data ---
+Trial 1: makespan=331.91ms, energy=8.6758J

@@ -1,0 +1,189 @@
+{
+  "sequential_multi_failure": {
+    "experiment_name": "sequential_multi_failure",
+    "description": "Tracks CAS trajectory as failures accumulate",
+    "timestamp": "2025-12-15T19:57:33.436304",
+    "app_path": "evals/workloads/eval_3cav_fusion.py",
+    "deployment_path": "evals/deployments/deployment_3cav.yaml",
+    "num_trials": 5,
+    "base_seed": 42,
+    "results_by_strategy": {
+      "qpf": [
+        {
+          "trial_id": 1,
+          "seed": 42,
+          "strategy": "qpf",
+          "snapshots": [
+            {
+              "failure_num": 1,
+              "failed_device": "cav1",
+              "cas": 0.75,
+              "dr": 1.0477129411869628,
+              "tasks_active": 22,
+              "latency_ms": 0.647332
+            },
+            {
+              "failure_num": 2,
+              "failed_device": "cav2",
+              "cas": 0.5,
+              "dr": 1.6811181009763354,
+              "tasks_active": 16,
+              "latency_ms": 0.628019
+            },
+            {
+              "failure_num": 3,
+              "failed_device": "cav0",
+              "cas": 0.25,
+              "dr": 2.346193518755178,
+              "tasks_active": 10,
+              "latency_ms": 0.751818
+            }
+          ],
+          "total_failures": 3,
+          "collapse_point": 3
+        },
+        {
+          "trial_id": 2,
+          "seed": 43,
+          "strategy": "qpf",
+          "snapshots": [
+            {
+              "failure_num": 1,
+              "failed_device": "rsu",
+              "cas": 0.9583333333333334,
+              "dr": 1.0,
+              "tasks_active": 26,
+              "latency_ms": 0.197816
+            },
+            {
+              "failure_num": 2,
+              "failed_device": "cav0",
+              "cas": 0.7083333333333334,
+              "dr": 1.0317287319718278,
+              "tasks_active": 20,
+              "latency_ms": 0.961968
+            },
+            {
+              "failure_num": 3,
+              "failed_device": "cav2",
+              "cas": 0.4583333333333333,
+              "dr": 1.647766190307923,
+              "tasks_active": 14,
+              "latency_ms": 0.925662
+            }
+          ],
+          "total_failures": 3,
+          "collapse_point": 3
+        },
+        {
+          "trial_id": 3,
+          "seed": 44,
+          "strategy": "qpf",
+          "snapshots": [
+            {
+              "failure_num": 1,
+              "failed_device": "cav0",
+              "cas": 0.75,
+              "dr": 1.0160460136150578,
+              "tasks_active": 22,
+              "latency_ms": 0.651734
+            },
+            {
+              "failure_num": 2,
+              "failed_device": "cav1",
+              "cas": 0.5,
+              "dr": 1.66547298224658,
+              "tasks_active": 16,
+              "latency_ms": 0.958346
+            },
+            {
+              "failure_num": 3,
+              "failed_device": "cav2",
+              "cas": 0.25,
+              "dr": 2.330894065170548,
+              "tasks_active": 10,
+              "latency_ms": 1.000706
+            }
+          ],
+          "total_failures": 3,
+          "collapse_point": 3
+        },
+        {
+          "trial_id": 4,
+          "seed": 45,
+          "strategy": "qpf",
+          "snapshots": [
+            {
+              "failure_num": 1,
+              "failed_device": "cav1",
+              "cas": 0.75,
+              "dr": 1.031937986822159,
+              "tasks_active": 22,
+              "latency_ms": 0.745793
+            },
+            {
+              "failure_num": 2,
+              "failed_device": "rsu",
+              "cas": 0.7083333333333334,
+              "dr": 1.031730378756991,
+              "tasks_active": 20,
+              "latency_ms": 0.335877
+            },
+            {
+              "failure_num": 3,
+              "failed_device": "cav0",
+              "cas": 0.4583333333333333,
+              "dr": 1.6792706793548169,
+              "tasks_active": 14,
+              "latency_ms": 0.471127
+            }
+          ],
+          "total_failures": 3,
+          "collapse_point": 3
+        },
+        {
+          "trial_id": 5,
+          "seed": 46,
+          "strategy": "qpf",
+          "snapshots": [
+            {
+              "failure_num": 1,
+              "failed_device": "cav0",
+              "cas": 0.75,
+              "dr": 1.0795595059657919,
+              "tasks_active": 22,
+              "latency_ms": 0.986328
+            },
+            {
+              "failure_num": 2,
+              "failed_device": "cav2",
+              "cas": 0.5,
+              "dr": 1.729227789231588,
+              "tasks_active": 16,
+              "latency_ms": 0.718086
+            },
+            {
+              "failure_num": 3,
+              "failed_device": "cav1",
+              "cas": 0.25,
+              "dr": 2.3948391149003188,
+              "tasks_active": 10,
+              "latency_ms": 0.883864
+            }
+          ],
+          "total_failures": 3,
+          "collapse_point": 3
+        }
+      ]
+    },
+    "summary": {
+      "qpf": {
+        "num_trials": 5,
+        "max_failures_tested": 3,
+        "avg_collapse_point": 3,
+        "min_collapse_point": 3,
+        "trials_without_collapse": 0
+      }
+    }
+  }
+}

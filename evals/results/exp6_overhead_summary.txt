@@ -1,0 +1,52 @@
+======================================================================
+TTPython Runtime Adaptation Evaluation Summary
+Generated: 2025-12-15T19:57:26.451454
+======================================================================
+
+
+======================================================================
+EXPERIMENT: adaptation_overhead
+======================================================================
+Description: Measures end-to-end Python adaptation latency
+Application: evals/workloads/eval_3cav_fusion.py
+Deployment: evals/deployments/deployment_3cav.yaml
+Total Trials: 80
+Base Seed: 42
+
+Summary:
+
+  qpf:
+    mean_alat_ms: 0.5691
+    std_alat_ms: 0.1945
+    p50_alat_ms: 0.6099
+    p95_alat_ms: 0.8889
+    p99_alat_ms: 0.8889
+    max_alat_ms: 0.8889
+    compliance_pct: 100.0000
+
+  static:
+    mean_alat_ms: 0.5939
+    std_alat_ms: 0.4128
+    p50_alat_ms: 0.5316
+    p95_alat_ms: 1.3850
+    p99_alat_ms: 1.3850
+    max_alat_ms: 1.3850
+    compliance_pct: 100.0000
+
+  random:
+    mean_alat_ms: 0.5841
+    std_alat_ms: 0.1859
+    p50_alat_ms: 0.5648
+    p95_alat_ms: 0.9379
+    p99_alat_ms: 0.9379
+    max_alat_ms: 0.9379
+    compliance_pct: 100.0000
+
+  trivial:
+    mean_alat_ms: 2.0016
+    std_alat_ms: 0.2540
+    p50_alat_ms: 2.0564
+    p95_alat_ms: 2.3462
+    p99_alat_ms: 2.3462
+    max_alat_ms: 2.3462
+    compliance_pct: 100.0000

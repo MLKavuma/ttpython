@@ -126,6 +126,28 @@ network_types:
     latency: 0.600              # 600ms (high latency)
     bandwidth: 1250000          # 10 Mbps
 
+    # ========== VEHICULAR COMMUNICATION (DSRC / C-V2X) ==========
+
+  dsrc_v2v:
+    description: "DSRC 802.11p Vehicle-to-Vehicle (typical urban)"
+    latency: 0.010              # 10 ms average (5–20 ms range)
+    bandwidth: 750000           # 6 Mbps effective throughput
+
+  dsrc_v2i:
+    description: "DSRC 802.11p Vehicle-to-Infrastructure (RSU)"
+    latency: 0.015              # 15 ms (slightly higher than V2V)
+    bandwidth: 1500000          # 12 Mbps (better backhaul on RSU side)
+
+  c_v2x_pc5:
+    description: "C-V2X Mode 4 (PC5 sidelink) – newer standard"
+    latency: 0.010
+    bandwidth: 3375000          # ~27 Mbps theoretical, ~20–30 Mbps real
+
+  c_v2x_uu:
+    description: "C-V2X via cellular Uu interface (through base station)"
+    latency: 0.020
+    bandwidth: 12500000         # 100 Mbps (same as good 5G)
+
 # ========== REFERENCE NOTES ==========
 #
 # Units:

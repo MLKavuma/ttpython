@@ -1,0 +1,17 @@
+============================================================
+TTPython Evaluation Results
+============================================================
+
+Application: eval_pred.py
+Deployment: deployment_pred.yaml
+Objective: static
+Trials: 1
+Mode: simulation
+
+--- Metrics Summary ---
+Makespan: 256.09 ms
+Energy: 2.0087 J
+Deadline Compliance: 100.0%
+
+--- Per-Trial Data ---
+Trial 1: makespan=256.09ms, energy=2.0087J

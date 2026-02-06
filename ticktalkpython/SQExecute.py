@@ -88,7 +88,7 @@ class TTSQExecute():
     '''
 
     def __init__(self, sq: SQ):
-        return self.raw_init(
+        self.raw_init(
                 sq.sq_name,
                 sq.interpreter,
                 sq.function_source,
@@ -98,6 +98,10 @@ class TTSQExecute():
                 execution_kwargs=sq.execution_kwargs,
                 is_sequential=sq.run_sequentially,
                 is_persistent=sq.is_persistent)
+        # Carry output port names to runtime for learned data size measurement.
+        # Maps token index in prep_tokens to the port's data_name, enabling
+        # the Engine to store per-port measurements keyed by (sq_name, opp_name).
+        self.opp_names = sq.get_opp_names()
 
     def raw_init(self,
                  sq_name,
@@ -124,6 +128,7 @@ class TTSQExecute():
         self.is_sequential = is_sequential
         self.is_conditional = is_conditional
         self.is_persistent = is_persistent
+        self.opp_names = []  # Default; overridden by __init__ when constructed from SQ
 
         if self.interpreter == SQ.TTInterpreter.Python3:
             self.inspect_function()

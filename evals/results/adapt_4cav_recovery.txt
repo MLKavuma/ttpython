@@ -1,0 +1,33 @@
+============================================================
+TTPython Evaluation Results
+============================================================
+
+Application: eval_4cav_fusion.py
+Deployment: deployment_4cav.yaml
+Objective: qpf_makespan
+Trials: 10
+Mode: real
+Events: scenario_2_recovery.yaml
+Scenario: failure_then_recovery
+
+--- Metrics Summary ---
+Avg Makespan: 467.90 ms (±0.00)
+Avg Energy: 8.5996 J (±0.0000)
+Deadline Compliance: 100.0%
+
+--- Adaptation Metrics ---
+Total Adaptation Events: 10
+Avg Recovery Latency: 0.30 ms
+Total False Positives: 0
+
+--- Per-Trial Data ---
+Trial 1: makespan=467.90ms, energy=8.5996J, adaptations=1, recovery=0.25ms
+Trial 2: makespan=467.90ms, energy=8.5996J, adaptations=1, recovery=0.17ms
+Trial 3: makespan=467.90ms, energy=8.5996J, adaptations=1, recovery=0.13ms
+Trial 4: makespan=467.90ms, energy=8.5996J, adaptations=1, recovery=0.12ms
+Trial 5: makespan=467.90ms, energy=8.5996J, adaptations=1, recovery=0.41ms
+Trial 6: makespan=467.90ms, energy=8.5996J, adaptations=1, recovery=0.36ms
+Trial 7: makespan=467.90ms, energy=8.5996J, adaptations=1, recovery=0.32ms
+Trial 8: makespan=467.90ms, energy=8.5996J, adaptations=1, recovery=0.41ms
+Trial 9: makespan=467.90ms, energy=8.5996J, adaptations=1, recovery=0.38ms
+Trial 10: makespan=467.90ms, energy=8.5996J, adaptations=1, recovery=0.41ms

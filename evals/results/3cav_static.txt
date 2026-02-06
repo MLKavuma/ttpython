@@ -1,0 +1,17 @@
+============================================================
+TTPython Evaluation Results
+============================================================
+
+Application: eval_3cav_fusion.py
+Deployment: deployment_3cav.yaml
+Objective: static
+Trials: 1
+Mode: simulation
+
+--- Metrics Summary ---
+Makespan: 340.67 ms
+Energy: 4.0911 J
+Deadline Compliance: 100.0%
+
+--- Per-Trial Data ---
+Trial 1: makespan=340.67ms, energy=4.0911J

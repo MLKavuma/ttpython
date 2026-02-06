@@ -1,0 +1,551 @@
+{
+  "relocation_analysis": {
+    "experiment_name": "relocation_analysis",
+    "description": "Analyzes task relocation patterns during adaptation",
+    "timestamp": "2025-12-17T15:58:15.167707",
+    "app_path": "evals/workloads/eval_6cav_fusion.py",
+    "deployment_path": "evals/deployments/deployment_6cav.yaml",
+    "num_trials": 20,
+    "base_seed": 42,
+    "results_by_strategy": {
+      "qpf": [
+        {
+          "trial_id": 1,
+          "seed": 42,
+          "strategy": "qpf",
+          "relocations_per_failure": [
+            0,
+            0,
+            1
+          ],
+          "avg_relocations": 0.3333333333333333,
+          "max_relocations": 1,
+          "device_relocation_counts": {
+            "cav0": 0,
+            "cav1": 1,
+            "cav2": 0,
+            "cav3": 0,
+            "cav4": 0,
+            "cav5": 0,
+            "rsu": 0
+          },
+          "most_loaded_device": "cav1",
+          "total_tasks_affected": 19,
+          "total_tasks_relocated": 1,
+          "total_tasks_degraded": 18,
+          "relocation_success_rate": 0.05263157894736842
+        },
+        {
+          "trial_id": 2,
+          "seed": 43,
+          "strategy": "qpf",
+          "relocations_per_failure": [
+            0,
+            1,
+            1
+          ],
+          "avg_relocations": 0.6666666666666666,
+          "max_relocations": 1,
+          "device_relocation_counts": {
+            "cav0": 0,
+            "cav1": 0,
+            "cav2": 1,
+            "cav3": 0,
+            "cav4": 0,
+            "cav5": 0,
+            "rsu": 1
+          },
+          "most_loaded_device": "cav2",
+          "total_tasks_affected": 16,
+          "total_tasks_relocated": 2,
+          "total_tasks_degraded": 14,
+          "relocation_success_rate": 0.125
+        },
+        {
+          "trial_id": 3,
+          "seed": 44,
+          "strategy": "qpf",
+          "relocations_per_failure": [
+            1,
+            1,
+            1
+          ],
+          "avg_relocations": 1,
+          "max_relocations": 1,
+          "device_relocation_counts": {
+            "cav0": 0,
+            "cav1": 0,
+            "cav2": 0,
+            "cav3": 0,
+            "cav4": 1,
+            "cav5": 0,
+            "rsu": 2
+          },
+          "most_loaded_device": "rsu",
+          "total_tasks_affected": 17,
+          "total_tasks_relocated": 3,
+          "total_tasks_degraded": 14,
+          "relocation_success_rate": 0.17647058823529413
+        },
+        {
+          "trial_id": 4,
+          "seed": 45,
+          "strategy": "qpf",
+          "relocations_per_failure": [
+            1,
+            3,
+            1
+          ],
+          "avg_relocations": 1.6666666666666667,
+          "max_relocations": 3,
+          "device_relocation_counts": {
+            "cav0": 0,
+            "cav1": 1,
+            "cav2": 0,
+            "cav3": 3,
+            "cav4": 0,
+            "cav5": 0,
+            "rsu": 1
+          },
+          "most_loaded_device": "cav3",
+          "total_tasks_affected": 19,
+          "total_tasks_relocated": 5,
+          "total_tasks_degraded": 14,
+          "relocation_success_rate": 0.2631578947368421
+        },
+        {
+          "trial_id": 5,
+          "seed": 46,
+          "strategy": "qpf",
+          "relocations_per_failure": [
+            1,
+            4,
+            1
+          ],
+          "avg_relocations": 2,
+          "max_relocations": 4,
+          "device_relocation_counts": {
+            "cav0": 0,
+            "cav1": 1,
+            "cav2": 0,
+            "cav3": 4,
+            "cav4": 0,
+            "cav5": 0,
+            "rsu": 1
+          },
+          "most_loaded_device": "cav3",
+          "total_tasks_affected": 24,
+          "total_tasks_relocated": 6,
+          "total_tasks_degraded": 18,
+          "relocation_success_rate": 0.25
+        },
+        {
+          "trial_id": 6,
+          "seed": 47,
+          "strategy": "qpf",
+          "relocations_per_failure": [
+            0,
+            1,
+            5
+          ],
+          "avg_relocations": 2,
+          "max_relocations": 5,
+          "device_relocation_counts": {
+            "cav0": 3,
+            "cav1": 0,
+            "cav2": 0,
+            "cav3": 0,
+            "cav4": 0,
+            "cav5": 3,
+            "rsu": 0
+          },
+          "most_loaded_device": "cav0",
+          "total_tasks_affected": 24,
+          "total_tasks_relocated": 6,
+          "total_tasks_degraded": 18,
+          "relocation_success_rate": 0.25
+        },
+        {
+          "trial_id": 7,
+          "seed": 48,
+          "strategy": "qpf",
+          "relocations_per_failure": [
+            1,
+            4,
+            1
+          ],
+          "avg_relocations": 2,
+          "max_relocations": 4,
+          "device_relocation_counts": {
+            "cav0": 0,
+            "cav1": 0,
+            "cav2": 4,
+            "cav3": 0,
+            "cav4": 0,
+            "cav5": 1,
+            "rsu": 1
+          },
+          "most_loaded_device": "cav2",
+          "total_tasks_affected": 24,
+          "total_tasks_relocated": 6,
+          "total_tasks_degraded": 18,
+          "relocation_success_rate": 0.25
+        },
+        {
+          "trial_id": 8,
+          "seed": 49,
+          "strategy": "qpf",
+          "relocations_per_failure": [
+            0,
+            1,
+            1
+          ],
+          "avg_relocations": 0.6666666666666666,
+          "max_relocations": 1,
+          "device_relocation_counts": {
+            "cav0": 0,
+            "cav1": 0,
+            "cav2": 0,
+            "cav3": 0,
+            "cav4": 0,
+            "cav5": 1,
+            "rsu": 1
+          },
+          "most_loaded_device": "cav5",
+          "total_tasks_affected": 16,
+          "total_tasks_relocated": 2,
+          "total_tasks_degraded": 14,
+          "relocation_success_rate": 0.125
+        },
+        {
+          "trial_id": 9,
+          "seed": 50,
+          "strategy": "qpf",
+          "relocations_per_failure": [
+            1,
+            1,
+            5
+          ],
+          "avg_relocations": 2.3333333333333335,
+          "max_relocations": 5,
+          "device_relocation_counts": {
+            "cav0": 0,
+            "cav1": 3,
+            "cav2": 1,
+            "cav3": 0,
+            "cav4": 0,
+            "cav5": 0,
+            "rsu": 3
+          },
+          "most_loaded_device": "cav1",
+          "total_tasks_affected": 21,
+          "total_tasks_relocated": 7,
+          "total_tasks_degraded": 14,
+          "relocation_success_rate": 0.3333333333333333
+        },
+        {
+          "trial_id": 10,
+          "seed": 51,
+          "strategy": "qpf",
+          "relocations_per_failure": [
+            1,
+            4,
+            2
+          ],
+          "avg_relocations": 2.3333333333333335,
+          "max_relocations": 4,
+          "device_relocation_counts": {
+            "cav0": 2,
+            "cav1": 0,
+            "cav2": 0,
+            "cav3": 0,
+            "cav4": 0,
+            "cav5": 4,
+            "rsu": 1
+          },
+          "most_loaded_device": "cav5",
+          "total_tasks_affected": 25,
+          "total_tasks_relocated": 7,
+          "total_tasks_degraded": 18,
+          "relocation_success_rate": 0.28
+        }
+      ],
+      "static": [
+        {
+          "trial_id": 1,
+          "seed": 42,
+          "strategy": "static",
+          "relocations_per_failure": [
+            0,
+            8,
+            0
+          ],
+          "avg_relocations": 2.6666666666666665,
+          "max_relocations": 8,
+          "device_relocation_counts": {
+            "cav0": 0,
+            "cav1": 0,
+            "cav2": 0,
+            "cav3": 0,
+            "cav4": 0,
+            "cav5": 5,
+            "rsu": 3
+          },
+          "most_loaded_device": "cav5",
+          "total_tasks_affected": 26,
+          "total_tasks_relocated": 8,
+          "total_tasks_degraded": 18,
+          "relocation_success_rate": 0.3076923076923077
+        },
+        {
+          "trial_id": 2,
+          "seed": 43,
+          "strategy": "static",
+          "relocations_per_failure": [
+            8,
+            1,
+            1
+          ],
+          "avg_relocations": 3.3333333333333335,
+          "max_relocations": 8,
+          "device_relocation_counts": {
+            "cav0": 1,
+            "cav1": 1,
+            "cav2": 1,
+            "cav3": 2,
+            "cav4": 1,
+            "cav5": 0,
+            "rsu": 4
+          },
+          "most_loaded_device": "rsu",
+          "total_tasks_affected": 28,
+          "total_tasks_relocated": 10,
+          "total_tasks_degraded": 18,
+          "relocation_success_rate": 0.35714285714285715
+        },
+        {
+          "trial_id": 3,
+          "seed": 44,
+          "strategy": "static",
+          "relocations_per_failure": [
+            0,
+            0,
+            0
+          ],
+          "avg_relocations": 0,
+          "max_relocations": 0,
+          "device_relocation_counts": {
+            "cav0": 0,
+            "cav1": 0,
+            "cav2": 0,
+            "cav3": 0,
+            "cav4": 0,
+            "cav5": 0,
+            "rsu": 0
+          },
+          "most_loaded_device": "cav0",
+          "total_tasks_affected": 14,
+          "total_tasks_relocated": 0,
+          "total_tasks_degraded": 14,
+          "relocation_success_rate": 0.0
+        },
+        {
+          "trial_id": 4,
+          "seed": 45,
+          "strategy": "static",
+          "relocations_per_failure": [
+            0,
+            0,
+            0
+          ],
+          "avg_relocations": 0,
+          "max_relocations": 0,
+          "device_relocation_counts": {
+            "cav0": 0,
+            "cav1": 0,
+            "cav2": 0,
+            "cav3": 0,
+            "cav4": 0,
+            "cav5": 0,
+            "rsu": 0
+          },
+          "most_loaded_device": "cav0",
+          "total_tasks_affected": 18,
+          "total_tasks_relocated": 0,
+          "total_tasks_degraded": 18,
+          "relocation_success_rate": 0.0
+        },
+        {
+          "trial_id": 5,
+          "seed": 46,
+          "strategy": "static",
+          "relocations_per_failure": [
+            8,
+            1,
+            1
+          ],
+          "avg_relocations": 3.3333333333333335,
+          "max_relocations": 8,
+          "device_relocation_counts": {
+            "cav0": 1,
+            "cav1": 1,
+            "cav2": 1,
+            "cav3": 1,
+            "cav4": 2,
+            "cav5": 0,
+            "rsu": 4
+          },
+          "most_loaded_device": "rsu",
+          "total_tasks_affected": 28,
+          "total_tasks_relocated": 10,
+          "total_tasks_degraded": 18,
+          "relocation_success_rate": 0.35714285714285715
+        },
+        {
+          "trial_id": 6,
+          "seed": 47,
+          "strategy": "static",
+          "relocations_per_failure": [
+            0,
+            8,
+            0
+          ],
+          "avg_relocations": 2.6666666666666665,
+          "max_relocations": 8,
+          "device_relocation_counts": {
+            "cav0": 0,
+            "cav1": 0,
+            "cav2": 5,
+            "cav3": 0,
+            "cav4": 0,
+            "cav5": 0,
+            "rsu": 3
+          },
+          "most_loaded_device": "cav2",
+          "total_tasks_affected": 26,
+          "total_tasks_relocated": 8,
+          "total_tasks_degraded": 18,
+          "relocation_success_rate": 0.3076923076923077
+        },
+        {
+          "trial_id": 7,
+          "seed": 48,
+          "strategy": "static",
+          "relocations_per_failure": [
+            0,
+            0,
+            0
+          ],
+          "avg_relocations": 0,
+          "max_relocations": 0,
+          "device_relocation_counts": {
+            "cav0": 0,
+            "cav1": 0,
+            "cav2": 0,
+            "cav3": 0,
+            "cav4": 0,
+            "cav5": 0,
+            "rsu": 0
+          },
+          "most_loaded_device": "cav0",
+          "total_tasks_affected": 18,
+          "total_tasks_relocated": 0,
+          "total_tasks_degraded": 18,
+          "relocation_success_rate": 0.0
+        },
+        {
+          "trial_id": 8,
+          "seed": 49,
+          "strategy": "static",
+          "relocations_per_failure": [
+            8,
+            1,
+            0
+          ],
+          "avg_relocations": 3,
+          "max_relocations": 8,
+          "device_relocation_counts": {
+            "cav0": 1,
+            "cav1": 1,
+            "cav2": 1,
+            "cav3": 1,
+            "cav4": 1,
+            "cav5": 0,
+            "rsu": 4
+          },
+          "most_loaded_device": "rsu",
+          "total_tasks_affected": 27,
+          "total_tasks_relocated": 9,
+          "total_tasks_degraded": 18,
+          "relocation_success_rate": 0.3333333333333333
+        },
+        {
+          "trial_id": 9,
+          "seed": 50,
+          "strategy": "static",
+          "relocations_per_failure": [
+            0,
+            0,
+            0
+          ],
+          "avg_relocations": 0,
+          "max_relocations": 0,
+          "device_relocation_counts": {
+            "cav0": 0,
+            "cav1": 0,
+            "cav2": 0,
+            "cav3": 0,
+            "cav4": 0,
+            "cav5": 0,
+            "rsu": 0
+          },
+          "most_loaded_device": "cav0",
+          "total_tasks_affected": 18,
+          "total_tasks_relocated": 0,
+          "total_tasks_degraded": 18,
+          "relocation_success_rate": 0.0
+        },
+        {
+          "trial_id": 10,
+          "seed": 51,
+          "strategy": "static",
+          "relocations_per_failure": [
+            0,
+            0,
+            0
+          ],
+          "avg_relocations": 0,
+          "max_relocations": 0,
+          "device_relocation_counts": {
+            "cav0": 0,
+            "cav1": 0,
+            "cav2": 0,
+            "cav3": 0,
+            "cav4": 0,
+            "cav5": 0,
+            "rsu": 0
+          },
+          "most_loaded_device": "cav0",
+          "total_tasks_affected": 14,
+          "total_tasks_relocated": 0,
+          "total_tasks_degraded": 14,
+          "relocation_success_rate": 0.0
+        }
+      ],
+      "random": [],
+      "trivial": []
+    },
+    "summary": {
+      "qpf": {
+        "mean_avg_relocations": 1.5,
+        "mean_success_rate": 0.2105593395252838,
+        "std_avg_relocations": 0.7576767609436587
+      },
+      "static": {
+        "mean_avg_relocations": 1.5,
+        "mean_success_rate": 0.1663003663003663,
+        "std_avg_relocations": 1.596678651466657
+      }
+    }
+  }
+}

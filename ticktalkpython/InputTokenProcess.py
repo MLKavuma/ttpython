@@ -43,6 +43,7 @@ which 'owns' the processes.
 import queue
 import math
 import os
+from typing import Optional
 
 from . import ExecuteProcessInterface
 from .TTToken import TTToken
@@ -53,6 +54,7 @@ from .IPC import Message
 from .IPC import ExecuteMsg
 from .IPC import Recipient
 from .IPC import SyncMsg
+from .IPC import RuntimeMsg
 from .IPC import FinishedException
 from .IPC import SendTokenListMessage
 from .IPC import NetMsgToken
@@ -121,27 +123,32 @@ class TTInputTokenProcess():
 
         self.sim = None
         self.sim_process = None
-        self.input_execute_func = None
+        self.input_network_func = None
 
 
-    def setup_proc_intfc(self, input_execute_func, sim_process=None):
+    def setup_proc_intfc(self, input_execute_func, input_network_func=None, sim_process=None):
         '''
         Configure the interface to this process, meaning the callback functions
-        for sending outputs to the ``TTExecuteProcess``
+        for sending outputs to the ``TTExecuteProcess`` and ``TTNetworkManager``
 
         :param input_execute_func: A callback function for providing
             ``Message`` inputs to the ``TTExecuteProcess``
 
         :type input_execute_func: function
 
+        :param input_network_func: A callback function for providing
+            ``Message`` inputs to the ``TTNetworkManager`` (used for deadline metrics)
+
+        :type input_network_func: function
+
         :param sim_process: A reference to the simulated process that this class
             runs inside of. Mainly used for interrupting the simulated variant on
-            input messages. dDefaults to None
+            input messages. Defaults to None
 
         :type sim_process: ``simpy.Process`` | None
         '''
         self.input_execute_func = input_execute_func
-
+        self.input_network_func = input_network_func
         self.sim_process = sim_process
 
 
@@ -242,6 +249,9 @@ class TTInputTokenProcess():
         self.logger.debug(f'input token process is on pid {os.getpid()}')
         self.execute_queue = execute_queue
         self.ntwk_queue = ntwk_queue
+        
+        # Set up network function for physical mode (uses queue directly)
+        self.input_network_func = lambda msg: self.ntwk_queue.put(msg)
 
         try:
             while True:
@@ -330,9 +340,15 @@ class TTInputTokenProcess():
 
             # The SQ may require some runtime instantiation, such as matching the
             # clock it expects to use for stream-generation to one that is
-            # present in this process an connected to a hardware clock (i.e., it
+            # present in this process and connected to a hardware clock (i.e., it
             # can read the current time properly)
             sync_sq.instantiate_at_runtime(self.clocks)
+            
+            # Wire deadline metrics callback if this SQ uses deadlines
+            if sync_sq.firing_rule.use_deadline:
+                sync_sq.set_deadline_metrics_callback(self._send_deadline_result)
+                self.logger.debug(f"Deadline callback wired for SQ {sync_sq.sq_name}")
+            
             self.sqs[sync_sq.sq_name] = sync_sq
 
         elif msg_type == SyncMsg.UpdateFiringRule:
@@ -462,6 +478,56 @@ class TTInputTokenProcess():
                 self.ntwk_queue.put(
                     SendTokenListMessage(ntwk_msgs, Recipient.ProcessNetwork,
                                          token.tag.sq))
+                
+    def _send_deadline_result(self, sq_name: str, met: bool, actual_latency_us: int, budget_us: Optional[int] = None):
+        '''
+        Callback for SQSync to report deadline check results to RuntimeManager.
+        
+        :param sq_name: Name of the deadline SQ
+        :param met: True if deadline was met, False if missed
+        :param actual_latency_us: Actual latency in microseconds
+        :param budget_us: Deadline budget in microseconds (if known)
+        '''
+        payload = {
+            'sq_name': sq_name,
+            'met': met,
+            'actual_latency_us': actual_latency_us,
+            'budget_us': budget_us,
+            'ensemble': self.ensemble_name
+        }
+        
+        # Create message to RuntimeManager
+        runtime_msg = Message(
+            RuntimeMsg.DeadlineResult,
+            payload,
+            Recipient.ProcessRuntimeManager
+        )
+        
+        # Wrap for network forwarding to RuntimeManager
+        network_payload = (None, [runtime_msg])  # None = RuntimeManager destination
+        network_msg = Message(
+            NetMsg.ForwardNetworkMessage,
+            network_payload,
+            Recipient.ProcessNetwork
+        )
+        
+        # Send via appropriate mechanism (simulated or physical)
+        if self.input_network_func is not None:
+            # Simulated mode - use callback function
+            try:
+                self.input_network_func(network_msg)
+                self.logger.debug(f"Deadline result sent for {sq_name}: met={met}, latency={actual_latency_us}us")
+            except Exception as e:
+                self.logger.warning(f"Failed to send deadline result for {sq_name}: {e}")
+        elif self.ntwk_queue is not None:
+            # Physical mode - use queue directly
+            try:
+                self.ntwk_queue.put(network_msg)
+                self.logger.debug(f"Deadline result queued for {sq_name}: met={met}, latency={actual_latency_us}us")
+            except Exception as e:
+                self.logger.warning(f"Failed to queue deadline result for {sq_name}: {e}")
+        else:
+            self.logger.warning(f"Cannot send deadline result for {sq_name}: no network interface configured")
 
     @staticmethod
     def generate_end_message():

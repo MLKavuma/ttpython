@@ -84,6 +84,133 @@ def static_mapping(graph, ensemble_infos):
     return mapping
 
 
+def coordinated_static_mapping(graphs, ensemble_infos, app_configs, device_allocations=None):
+    '''
+    Coordinated static mapping for multiple applications.
+    
+    Places apps in priority order, respecting existing allocations and
+    co-location rules (shareable apps on concurrent-capable devices).
+    
+    :param graphs: List of TTGraph objects to map
+    :type graphs: List[TTGraph]
+    
+    :param ensemble_infos: Available ensembles
+    :type ensemble_infos: List[TTEnsembleInfo]
+    
+    :param app_configs: Application configurations
+                       Format: {app_id: {'priority': int, 'shareable': bool, 'criticality': str}}
+    :type app_configs: Dict[str, Dict]
+    
+    :param device_allocations: Current device allocation state (for incremental mode)
+                              Format: {device_id: {'app_id': str, 'shareable': bool, 'sqs': list}}
+    :type device_allocations: Optional[Dict]
+    
+    :return: Per-app mappings {app_id: {sq_name: device_name}}
+    :rtype: Dict[str, Dict[str, str]]
+    '''
+    if device_allocations is None:
+        device_allocations = {}
+    
+    # Sort apps by priority (lower number = higher priority)
+    sorted_apps = sorted(app_configs.keys(), key=lambda x: app_configs[x].get('priority', 999))
+    
+    all_mappings = {}
+    
+    for app_id in sorted_apps:
+        app_config = app_configs[app_id]
+        graph = next((g for g in graphs if g.graph_name == app_id or 
+                     app_configs.get(app_id, {}).get('graph') == g), None)
+        
+        if graph is None:
+            logger.warning(f"No graph found for app {app_id}, skipping")
+            continue
+        
+        # Filter ensembles based on availability and co-location rules
+        available_ensembles = _filter_available_ensembles(
+            ensemble_infos, 
+            device_allocations, 
+            app_config.get('shareable', False)
+        )
+        
+        if not available_ensembles:
+            logger.warning(f"No available ensembles for app {app_id}")
+            continue
+        
+        # Use existing static_mapping for this app
+        app_mapping = static_mapping(graph, available_ensembles)
+        all_mappings[app_id] = app_mapping
+        
+        # Update device allocations with prefixed SQ names
+        # CRITICAL: Use prefixed names (app_id_sq_name) for consistency with deployment
+        for sq_name, device_name in app_mapping.items():
+            if device_name not in device_allocations:
+                device_allocations[device_name] = {
+                    'app_id': app_id,
+                    'shareable': app_config.get('shareable', False),
+                    'sqs': []
+                }
+            # Use prefixed name to match deployment phase naming
+            prefixed_sq_name = f"{app_id}_{sq_name}"
+            device_allocations[device_name]['sqs'].append(prefixed_sq_name)
+        
+        logger.info(f"Mapped app {app_id} with {len(app_mapping)} SQs")
+    
+    return all_mappings
+
+
+def _filter_available_ensembles(ensemble_infos, device_allocations, app_shareable):
+    '''
+    Filter ensembles based on current allocations and co-location rules.
+    
+    A device is available if:
+    1. It's not allocated to any app, OR
+    2. It's allocated to a shareable app AND supports_concurrent AND requesting app is shareable
+    
+    :param ensemble_infos: All ensembles
+    :param device_allocations: Current allocations
+    :param app_shareable: Whether the requesting app is shareable
+    :return: List of available ensemble_infos
+    '''
+    available = []
+    
+    for ens_info in ensemble_infos:
+        device_name = ens_info.name
+        
+        # Check if device is unallocated
+        if device_name not in device_allocations:
+            available.append(ens_info)
+            continue
+        
+        # Check co-location rules
+        allocation = device_allocations[device_name]
+        existing_shareable = allocation.get('shareable', False)
+        supports_concurrent = _device_supports_concurrent(ens_info)
+        
+        if existing_shareable and supports_concurrent and app_shareable:
+            available.append(ens_info)
+    
+    return available
+
+
+def _device_supports_concurrent(ensemble_info):
+    '''
+    Check if device supports concurrent app execution.
+    
+    Looks for 'supports_concurrent' in device capabilities/components.
+    
+    :param ensemble_info: TTEnsembleInfo object
+    :return: True if device supports concurrent execution
+    '''
+    # Check if ensemble_info has components with device profile
+    if hasattr(ensemble_info, 'components') and ensemble_info.components:
+        components = ensemble_info.components
+        if isinstance(components, dict):
+            return components.get('supports_concurrent', False)
+    
+    # Default to False for safety
+    return False
+
+
 # creates list of arc destinations
 def generate_mapping(graph: Graph.TTGraph, mapping) -> dict:
     '''

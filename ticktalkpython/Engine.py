@@ -21,6 +21,7 @@
 import concurrent.futures
 import math
 import multiprocess as mp
+import pickle
 import reprlib
 import os
 
@@ -58,6 +59,11 @@ class Engine(ABC):
         self.root_clock = root_clock
         # {sq_name : sq_execute}
         self.sq_executes = {}
+        # Learned data size measurement: accumulate per-port samples
+        # and store averaged sizes after N invocations.
+        self._data_size_samples = {}   # {(sq_name, opp_name): [size_bytes, ...]}
+        self._data_size_stored = set() # {(sq_name, opp_name)} already persisted
+        self._DATA_SIZE_SAMPLE_COUNT = 5
 
     def add_sq(self, sq_ex: SQExecute.TTSQExecute):
         self.sq_executes[sq_ex.sq_name] = sq_ex
@@ -108,6 +114,27 @@ class Engine(ABC):
             }
             payloads.append(payload)
 
+            # Measure actual data size for learned estimation.
+            # After _DATA_SIZE_SAMPLE_COUNT samples per (sq_name, opp_name),
+            # average and persist to learned_data_sizes.pkl for use by the
+            # compiler on subsequent compilations.
+            if hasattr(sq_ex, 'opp_names') and idx < len(sq_ex.opp_names):
+                opp_name = sq_ex.opp_names[idx]
+                key = (sq_ex.sq_name, opp_name)
+                if key not in self._data_size_stored:
+                    try:
+                        measured_size = len(pickle.dumps(raw_token.value))
+                        samples = self._data_size_samples.setdefault(key, [])
+                        samples.append(measured_size)
+                        if len(samples) >= self._DATA_SIZE_SAMPLE_COUNT:
+                            avg_size = sum(samples) // len(samples)
+                            self._persist_learned_data_size(
+                                sq_ex.sq_name, opp_name, avg_size)
+                            self._data_size_stored.add(key)
+                            del self._data_size_samples[key]
+                    except Exception:
+                        pass  # Measurement failure must not disrupt execution
+
         return EngineOutput(sq_ex.sq_name, payloads,
                             self.generate_periodic_ctrl_token(sq_ex, ex_ctx))
 
@@ -145,6 +172,36 @@ class Engine(ABC):
     def set_root_clock(self, clk):
         self.root_clock = clk
 
+    def _persist_learned_data_size(self, sq_name, output_name, avg_size):
+        """
+        Store averaged data size measurement to learned_data_sizes.pkl.
+
+        This file is read by the compiler's _get_learned_data_size on
+        subsequent compilations, replacing structural estimates with
+        empirical measurements.
+
+        Key format: {sq_name: {output_name: size_in_bytes}}
+        Must match the format expected by Compiler._get_learned_data_size.
+        """
+        learned_sizes_file = 'learned_data_sizes.pkl'
+        try:
+            learned_data = {}
+            if os.path.exists(learned_sizes_file):
+                with open(learned_sizes_file, 'rb') as f:
+                    learned_data = pickle.load(f)
+
+            if sq_name not in learned_data:
+                learned_data[sq_name] = {}
+            learned_data[sq_name][output_name] = avg_size
+
+            with open(learned_sizes_file, 'wb') as f:
+                pickle.dump(learned_data, f)
+
+            logger.info(f"Learned data size: {sq_name}.{output_name} = "
+                        f"{avg_size} bytes (avg of {self._DATA_SIZE_SAMPLE_COUNT})")
+        except Exception as e:
+            logger.warning(f"Could not persist learned data size: {e}")
+
     @abstractmethod
     def submit_job(self, ex_ctx: TTExecutionContext):
         ...
@@ -168,13 +225,15 @@ class TTSQMetadata:
 
 class TTSQClosure:
 
-    def __init__(self, job_id, sq_name, func_name, namespace, args, kwargs):
+    def __init__(self, job_id, sq_name, func_name, namespace, args, kwargs,
+                 core_slot=None):
         self.job_id = job_id
         self.sq_name = sq_name
         self.func_name = func_name
         self.namespace = namespace
         self.args = args
         self.kwargs = kwargs
+        self.core_slot = core_slot
 
 
 class TTSQOutput:
@@ -209,7 +268,16 @@ class PoolJob:
         return f"PoolJob: {self.job_id}"
 
 
-def assign_func(func_name, func, state, in_queue, out_queue):
+def assign_func(func_name, func, state, in_queue, out_queue, core_slot=None):
+    # Pin this process to a specific core if multitenancy requires it
+    if core_slot is not None and hasattr(os, 'sched_setaffinity'):
+        try:
+            os.sched_setaffinity(0, {core_slot})
+            logger.info(f'Persistent SQ {func_name} (pid {os.getpid()}) '
+                        f'pinned to core {core_slot}')
+        except OSError as e:
+            logger.warning(f'Failed to pin {func_name} to core {core_slot}: {e}')
+
     namespace = {
         "SQify": SQ.SQify,
         "STREAMify": SQ.STREAMify,
@@ -239,7 +307,7 @@ class PersistentPool:
             self.queue = queue
             self.process = process
 
-    def reserve_process(self, func_name, uniq_id, func):
+    def reserve_process(self, func_name, uniq_id, func, core_slot=None):
         # TODO: when saving state across device shutdown, enable env to be non
         # empty
         env = {}
@@ -247,7 +315,7 @@ class PersistentPool:
         p_queue = mp.Queue()
         p = mp.Process(target=assign_func,
                        args=(func_name, func, env, p_queue,
-                             self._finished_jobs))
+                             self._finished_jobs, core_slot))
         p.start()
         self.workers[uniq_id] = self.WorkerInfo(p_queue, p)
         return j
@@ -300,12 +368,21 @@ class SharedThreadEngine:
     def __init__(self):
         self.t_pool = concurrent.futures.ThreadPoolExecutor(max_workers=4)
 
-    def apply_async(self, sq_name, func_name, namespace, args, kwargs):
+    def apply_async(self, sq_name, func_name, namespace, args, kwargs,
+                    core_slot=None):
         j = PoolJob()
-        closure = TTSQClosure(j, sq_name, func_name, namespace, args, kwargs)
+        closure = TTSQClosure(j, sq_name, func_name, namespace, args, kwargs,
+                              core_slot=core_slot)
         return self.t_pool.submit(self.execute_job, closure)
 
     def execute_job(self, closure: TTSQClosure):
+        # Pin this worker thread to a specific core if multitenancy requires it
+        if closure.core_slot is not None and hasattr(os, 'sched_setaffinity'):
+            try:
+                os.sched_setaffinity(0, {closure.core_slot})
+            except OSError:
+                pass  # Best-effort; thread may not support affinity on all OSes
+
         func = closure.namespace[closure.func_name]
         output = func(*closure.args, **closure.kwargs)
         return TTSQOutput(closure.job_id, closure.func_name,
@@ -333,14 +410,30 @@ class TTExecutingEngine(Engine):
         self.waiting_jobs = {}
         self.shared_pool = SharedThreadEngine()
         self.waiting_p_jobs = {}
+        # Multitenancy: {sq_name: allocation_metadata_dict}
+        self.sq_allocations = {}
+
+    def register_allocation(self, sq_name, allocation_metadata):
+        """Store multitenancy allocation metadata for an SQ."""
+        if allocation_metadata is not None:
+            self.sq_allocations[sq_name] = allocation_metadata
+
+    def _get_core_slot(self, sq_name):
+        """Return the core_slot for an SQ, or None if not in concurrent mode."""
+        alloc = self.sq_allocations.get(sq_name)
+        if alloc and alloc.get('mode') == 'concurrent':
+            return alloc.get('core_slot')
+        return None
 
     def add_sq(self, sq_ex: SQExecute.TTSQExecute):
         self.sq_executes[sq_ex.sq_name] = sq_ex
 
         # reserve a process for persistent SQs
         if sq_ex.is_persistent:
+            core_slot = self._get_core_slot(sq_ex.sq_name)
             self.persistent_pool.reserve_process(sq_ex.function_name,
-                                                 sq_ex.sq_name, sq_ex.code)
+                                                 sq_ex.sq_name, sq_ex.code,
+                                                 core_slot=core_slot)
 
     def submit_job(self, ex_ctx: TTExecutionContext):
         execute_time = self.root_clock.now()
@@ -368,10 +461,12 @@ class TTExecutingEngine(Engine):
                                sq_ex.num_inputs)
 
             metadata = TTSQMetadata(sq_ex, ex_ctx, execute_time)
+            core_slot = self._get_core_slot(sq_ex.sq_name)
 
             if sq_ex.is_persistent:
                 logger.debug('found persistent execution with func_name '
                              f'{sq_ex.function_name} for sq {sq_ex.sq_name}')
+                # Persistent processes are already pinned at creation time
                 job = self.persistent_pool.apply_async(sq_ex.sq_name,
                                                        sq_ex.function_name,
                                                        ex_ctx.inputs,
@@ -382,7 +477,8 @@ class TTExecutingEngine(Engine):
                                                       sq_ex.function_name,
                                                       sq_ex.namespace,
                                                       ex_ctx.inputs,
-                                                      sq_ex.kwargs)
+                                                      sq_ex.kwargs,
+                                                      core_slot=core_slot)
                 self.waiting_jobs[result] = metadata
 
         else:

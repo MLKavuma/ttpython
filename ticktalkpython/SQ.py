@@ -255,11 +255,21 @@ class TTSQ:
             self.sq_name = sq_name
 
             self.constraints = block_info.constraints
-            self.execution_time_estimates = self._get_execution_time_estimates()
-            self.energy_cost_estimates = self._get_energy_cost_estimates()
+            # Populated by Compiler._embed_task_characterization using
+            # DeviceProfileManager resolved instances from deployment YAML.
+            # Keys are device instance IDs not type names. The Compiler is the single
+            # authority for task characterization
+            self.execution_time_estimates = {}
+            self.energy_cost_estimates = {}
             self.memory_required = self._get_memory_required()
             self.output_data_sizes = {}
-
+            
+            # Resource requirements for capacity-aware placement (inferred later by Compiler)
+            self.resource_requirements = {
+                'compute_slots': 1,      # Default: 1 slot
+                'memory_mb': 64,         # Default: 64MB
+                'exclusive': False,      # Default: can share device
+            }
 
             self.input_control_port: Optional[Port.Port] = (
                 input_control_port.val
@@ -281,6 +291,13 @@ class TTSQ:
             # arcs defined)
 
             self.is_streaming = any([ipp.is_streaming for ipp in ipp_records])
+
+            # Deadline attributes (populated during compilation if TTFinishByOtherwise is used)
+            self.deadline_budget_us = None      # Static deadline budget in microseconds
+            self.deadline_type = None           # 'soft' (has PlanB) or 'hard' (no PlanB)
+            self.has_planb = False              # Whether fallback exists
+            self.on_deadline_path = False       # True if upstream of a deadline SQ
+            self.deadline_sink = None           # Name of downstream deadline SQ (if on path)
 
             # TODO: always start with start_tag_var, clean this up later.
             # this needs to be done because we don't propagate names down to
@@ -395,194 +412,7 @@ class TTSQ:
 
     def __str__(self):
         return f"{self.sq_name}"
-    
-    def _get_execution_time_estimates(self):
-        """
-        Get execution time estimates for this SQ on different device types.
         
-        Phase 4A: Returns synthetic costs based on function name.
-        Future: Will load from profiling database with fallback to synthetic.
-        
-        :return: Dictionary mapping device type to execution time in seconds
-        :rtype: dict
-        """
-        # Future enhancement point:
-        # measured = self._load_from_profiling_database()
-        # if measured:
-        #     return measured
-        
-        return self._synthetic_execution_times()
-    
-    def _synthetic_execution_times(self):
-        """
-        Calculate execution time estimates using device profiles.
-    
-        Phase 4B: Uses DeviceProfile to calculate device-specific costs.
-        Different devices have different speeds, so same SQ takes different
-        time on different devices.
-    
-        :return: Dictionary mapping device names to execution times in seconds
-        :rtype: dict
-        """
-        from .DeviceProfile import get_profile_manager
-    
-        # Base complexity by function name (in abstract time units)
-        base_costs = {
-            # Simple operations
-            'CONST': 1,
-            'READ_TTCLOCK': 1,
-        
-            # Basic arithmetic
-            'ADD': 2,
-            'SUB': 2,
-            'MULT': 3,
-            'DIV': 4,
-        
-            # Time operations
-            'COPY_TTTIME': 2,
-            'VALUES_TO_TTTIME': 3,
-        
-            # Math functions
-            'SQRT': 10,
-            'SIN': 25,
-            'COS': 25,
-            'TAN': 30,
-        
-            # Array operations
-            'ARRAY_REDUCE': 40,
-            'ARRAY_MAP': 35,
-        }
-    
-        # Get base complexity for this function
-        if self.function_name in base_costs:
-            base_complexity = base_costs[self.function_name]
-        else:
-            # Classify unknown user functions by pattern matching
-            base_complexity = self._classify_function_complexity()  # ← NEW!
-    
-        # Calculate time on each device using device profiles
-        profile_manager = get_profile_manager()
-        device_times = {}
-    
-        # If we have profiles loaded, calculate per-device
-        if len(profile_manager.profiles) > 0:
-            for device_name, profile in profile_manager.profiles.items():
-                # Execution time = base_complexity / cpu_speed
-                # Faster CPUs complete tasks quicker
-                device_times[device_name] = (base_complexity * 0.0001) / profile.cpu_speed
-    
-        # Always include 'default' for devices without profiles
-        device_times['default'] = base_complexity * 0.0001
-    
-        return device_times
-    
-
-    def _classify_function_complexity(self):
-        """
-        Classify unknown user functions by analyzing function name patterns.
-    
-        This enables generalization across different applications without
-        hardcoding specific function names.
-    
-        :return: Complexity factor (abstract time units)
-        :rtype: int
-        """
-        fname = self.function_name.lower()
-    
-        # Image/Vision processing (very heavy)
-        if any(keyword in fname for keyword in [
-            'image', 'camera', 'vision', 'detect', 'recognize', 
-            'yolo', 'cnn', 'neural', 'object_detection'
-        ]):
-            return 300
-    
-        # Sensor fusion / Multi-sensor processing (heavy)
-        elif any(keyword in fname for keyword in [
-            'lidar', 'radar', 'fusion', 'sensor_fusion', 
-            'kalman', 'localization'
-        ]):
-            return 200
-    
-        # Signal/Data processing (medium-heavy)
-        elif any(keyword in fname for keyword in [
-            'filter', 'process', 'transform', 'fft', 
-            'convolve', 'correlate'
-        ]):
-            return 150
-    
-        # Mathematical/Statistical operations (medium)
-        elif any(keyword in fname for keyword in [
-            'average', 'mean', 'median', 'sum', 'std', 
-            'variance', 'histogram'
-        ]):
-            return 50
-    
-        # Trigonometric/Scientific (medium)
-        elif any(keyword in fname for keyword in [
-            'sin', 'cos', 'tan', 'trig', 'sqrt', 
-            'exp', 'log'
-        ]):
-            return 50
-    
-        # Sampler functions (light-medium)
-        elif 'sampler' in fname or 'sample' in fname:
-            return 50
-    
-        # Default for unknown user functions (medium)
-        else:
-            return 100
-    
-    def _get_energy_cost_estimates(self):
-        """
-        Get energy consumption estimates for this SQ on different device types.
-        
-        Phase 4A: Returns synthetic costs based on function name.
-        Future: Will load from profiling database with fallback to synthetic.
-        
-        Energy = Power × Time, so energy scales with execution time and device power.
-        
-        :return: Dictionary mapping device type to energy in joules
-        :rtype: dict
-        """
-        # Future enhancement point:
-        # measured = self._load_from_profiling_database()
-        # if measured:
-        #     return measured
-        
-        return self._synthetic_energy_costs()
-    
-    def _synthetic_energy_costs(self):
-        """
-        Calculate energy cost estimates using device profiles.
-        
-        Phase 4B: Uses DeviceProfile to calculate device-specific energy.
-        Energy = Power × Time, so both device speed and power matter.
-        
-        :return: Dictionary mapping device names to energy costs in joules
-        :rtype: dict
-        """
-        from .DeviceProfile import get_profile_manager
-        
-        # Get execution times (already device-specific)
-        execution_times = self._synthetic_execution_times()
-        
-        profile_manager = get_profile_manager()
-        device_energy = {}
-        
-        # Calculate energy for each device
-        if len(profile_manager.profiles) > 0:
-            for device_name, profile in profile_manager.profiles.items():
-                if device_name in execution_times:
-                    exec_time = execution_times[device_name]
-                    # Energy = Active Power × Execution Time
-                    device_energy[device_name] = profile.power_active * exec_time
-        
-        # Default energy (using default execution time and 5W power)
-        if 'default' in execution_times:
-            device_energy['default'] = 5.0 * execution_times['default']
-        
-        return device_energy
-    
     def _get_memory_required(self):
         """
         Get memory requirement for this SQ.
@@ -609,6 +439,66 @@ class TTSQ:
         }
         
         return memory_costs.get(self.function_name, 1024)  # 1KB default
+
+    def _infer_resource_requirements(self):
+        """
+        Infer resource requirements from structural characteristics.
+        
+        Uses port count and criticality to estimate compute and memory needs.
+        Called by Compiler._embed_task_characterization() after graph analysis.
+        
+        Structural signals used:
+        - Number of input ports: More inputs = more buffering = more memory
+        - Number of output ports: More outputs = more compute for fan-out
+        - Criticality: Essential tasks get exclusive access
+        
+        :return: Dict with compute_slots, memory_mb, exclusive
+        :rtype: dict
+        """
+        # Base requirements
+        compute_slots = 1
+        memory_mb = 64
+        exclusive = False
+        
+        # Get port counts
+        num_inputs = len(self.ipps) if hasattr(self, 'ipps') else 0
+        num_outputs = len(self.opps) if hasattr(self, 'opps') else 0
+        
+        # Scale memory by input complexity (each input needs buffer space)
+        # More inputs = more data to buffer before firing
+        memory_mb += num_inputs * 32  # 32MB per input port
+        
+        # High fan-out tasks may need more compute
+        # Tasks with many outputs are often aggregators/distributors
+        if num_outputs > 3:
+            compute_slots = 2
+        
+        # Criticality-based adjustments
+        criticality = getattr(self, 'criticality', 'normal')
+        
+        if criticality == 'essential':
+            # Essential tasks get exclusive access for reliability
+            exclusive = True
+            compute_slots = max(compute_slots, 2)
+            memory_mb = max(memory_mb, 128)  # Ensure sufficient memory
+        elif criticality == 'important':
+            # Important tasks get extra memory buffer
+            memory_mb = max(memory_mb, 96)
+        
+        # Check for streaming pattern (typically needs more resources)
+        if getattr(self, 'is_streaming', False):
+            compute_slots = max(compute_slots, 2)
+            memory_mb += 64  # Extra buffer for streaming
+        
+        # Check for stateful operation (needs persistent memory)
+        if getattr(self, 'is_persistent', False):
+            memory_mb += 32  # State storage overhead
+        
+        return {
+            'compute_slots': compute_slots,
+            'memory_mb': memory_mb,
+            'exclusive': exclusive,
+        }
 
     def setup_args(self,
                    ast_node,

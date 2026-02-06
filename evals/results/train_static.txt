@@ -1,0 +1,17 @@
+============================================================
+TTPython Evaluation Results
+============================================================
+
+Application: eval_train.py
+Deployment: deployment_train.yaml
+Objective: static
+Trials: 1
+Mode: simulation
+
+--- Metrics Summary ---
+Makespan: 155.20 ms
+Energy: 0.8290 J
+Deadline Compliance: 100.0%
+
+--- Per-Trial Data ---
+Trial 1: makespan=155.20ms, energy=0.8290J

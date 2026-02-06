@@ -1,0 +1,40 @@
+======================================================================
+TTPython Runtime Adaptation Evaluation Summary
+Generated: 2025-12-15T19:56:46.671004
+======================================================================
+
+
+======================================================================
+EXPERIMENT: degradation_cost
+======================================================================
+Description: Compares performance degradation (DR) across strategies
+Application: evals/workloads/eval_3cav_fusion.py
+Deployment: evals/deployments/deployment_3cav.yaml
+Total Trials: 40
+Base Seed: 42
+
+Summary:
+
+  qpf:
+    mean_dr: 1.0257
+    std_dr: 0.0230
+    min_dr: 0.9998
+    max_dr: 1.0807
+
+  static:
+    mean_dr: 1.0092
+    std_dr: 0.0073
+    min_dr: 1.0000
+    max_dr: 1.0149
+
+  random:
+    mean_dr: 1.1065
+    std_dr: 0.0960
+    min_dr: 1.0011
+    max_dr: 1.2498
+
+  trivial:
+    mean_dr: 1.0000
+    std_dr: 0.0000
+    min_dr: 1.0000
+    max_dr: 1.0000

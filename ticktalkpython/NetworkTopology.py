@@ -21,7 +21,7 @@
 '''
 NetworkTopology - Network connectivity and performance characteristics.
 
-Phase 4B (Refactored): Uses 3-layer configuration system:
+Uses 3-layer configuration system:
 - network_types.yaml: Reusable link templates  
 - deployment.yaml: Application-specific network connections
 - Resolves link instances -> type -> specs

@@ -1,0 +1,70 @@
+# RIoTBench STATS Application Deployment
+#
+# Topology: Diamond pattern with parallel statistical branches
+#
+# STATS Pipeline:
+#   stats_spout -> parse_project -> bloom_filter_check -> [fork]
+#     Branch 1: kalman_filter -> simple_linear_regression (sequential)
+#     Branch 2: second_order_moment (parallel)
+#     Branch 3: distinct_approx_count (parallel)
+#   All branches -> mqtt_publish_stats -> stats_sink
+
+application:
+  name: eval_stats
+  description: "RIoTBench STATS pipeline - Statistical Summarization"
+
+devices:
+  - id: edge0
+    type: raspberry_pi_3
+    components:
+      sensor_interface: true
+
+  - id: edge1
+    type: raspberry_pi_4
+    components:
+      compute: true
+
+  - id: edge2
+    type: raspberry_pi_4
+    components:
+      compute: true
+
+  - id: edge3
+    type: jetson_nano
+    components:
+      compute: true
+      gpu: true
+
+  - id: cloud
+    type: server_x86
+    components:
+      storage: true
+      mqtt_broker: true
+
+network:
+  - link: [edge0, edge1]
+    type: wifi_good
+
+  - link: [edge0, edge2]
+    type: wifi_good
+
+  - link: [edge0, edge3]
+    type: wifi_good
+
+  - link: [edge1, edge2]
+    type: ethernet_1g
+
+  - link: [edge1, edge3]
+    type: ethernet_1g
+
+  - link: [edge2, edge3]
+    type: ethernet_1g
+
+  - link: [edge1, cloud]
+    type: internet_local
+
+  - link: [edge2, cloud]
+    type: internet_local
+
+  - link: [edge3, cloud]
+    type: internet_local

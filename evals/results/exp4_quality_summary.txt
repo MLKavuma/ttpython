@@ -1,0 +1,23 @@
+======================================================================
+TTPython Runtime Adaptation Evaluation Summary
+Generated: 2025-12-15T19:57:00.131850
+======================================================================
+
+
+======================================================================
+EXPERIMENT: adaptation_quality
+======================================================================
+Description: Measures QPF adaptation quality vs optimal recomputation
+Application: evals/workloads/eval_3cav_fusion.py
+Deployment: evals/deployments/deployment_3cav.yaml
+Total Trials: 10
+Base Seed: 42
+
+Summary:
+
+  qpf:
+    mean_aq: 1.0093
+    std_aq: 0.0150
+    min_aq: 0.9999
+    max_aq: 1.0314
+    interpretation: AQ=1.0 is optimal; AQ=1.1 means 10% worse than optimal

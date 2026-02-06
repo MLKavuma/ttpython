@@ -409,5 +409,66 @@ class TTEnsembleInfo():
         self.address = address
         self.components = components
 
+        # Device state management for runtime adaptation
+        self.device_state = 'ACTIVE'
+        self.last_heartbeat = None
+        self.state_change_time = None
+        self.reliability_history = []
+
+        # Device reconnection and stability tracking
+        self.stability_start_time = None
+        self.stability_window_required = 300  # 5 minutes in seconds
+        self.reconnection_count = 0
+        self.migration_eligibility = False
+
+    def update_device_state(self, new_state, timestamp=None):
+        """Update device state with timestamp tracking."""
+        import time
+        self.device_state = new_state
+        self.state_change_time = timestamp or time.time()
+
+    def is_available_for_placement(self):
+        """Check if device is available for task placement."""
+        return self.device_state in ['ACTIVE', 'AVAILABLE']
+
+    def record_heartbeat_event(self, success, timestamp=None):
+        """Record heartbeat success/failure for reliability tracking."""
+        import time
+        event_time = timestamp or time.time()
+        self.last_heartbeat = event_time if success else self.last_heartbeat
+    
+        # Keep last 10 events for pattern analysis
+        self.reliability_history.append((success, event_time))
+        if len(self.reliability_history) > 10:
+            self.reliability_history.pop(0)  
+
+    def start_stability_tracking(self, timestamp=None):
+        """Begin stability tracking for rejoining device."""
+        import time
+        self.stability_start_time = timestamp or time.time()
+        self.migration_eligibility = False
+        self.reconnection_count += 1
+
+    def is_stability_window_complete(self, current_time=None):
+        """Check if device has completed required stability window."""
+        import time
+        if not self.stability_start_time:
+            return False
+    
+        current_time = current_time or time.time()
+        elapsed = current_time - self.stability_start_time
+        return elapsed >= self.stability_window_required
+
+    def mark_migration_eligible(self):
+        """Mark device as eligible for task migration."""
+        self.migration_eligibility = True
+        self.stability_start_time = None  # Reset stability tracking
+
+    def is_migration_eligible(self):
+        """Check if device is eligible for task migration."""
+        return (self.device_state == 'AVAILABLE' and 
+                self.migration_eligibility and 
+                self.reconnection_count < 3)  # Limit frequent reconnections
+
     def __repr__(self):
         return f"TTEnsembleInfo: {self.address} named {self.name} with components {self.components}"

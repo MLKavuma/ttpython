@@ -18,6 +18,7 @@ device_types:
     power_active: 5.0           # 5W active (USB-C meter)
     power_transmit: 3.0         # 3W transmit
     power_receive: 2.5          # 2.5W receive
+    supports_concurrent: false
   
   # Raspberry Pi 3 - Previous generation
   raspberry_pi_3:
@@ -28,6 +29,7 @@ device_types:
     power_active: 4.0
     power_transmit: 2.5
     power_receive: 2.0
+    supports_concurrent: false
   
   # Raspberry Pi Zero - Ultra low power
   raspberry_pi_zero:
@@ -38,6 +40,7 @@ device_types:
     power_active: 1.5           # Very low power
     power_transmit: 1.2
     power_receive: 1.0
+    supports_concurrent: false
   
   # Arduino ESP32 - IoT microcontroller
   arduino_esp32:
@@ -48,6 +51,7 @@ device_types:
     power_active: 0.5           # Ultra-low power
     power_transmit: 0.8
     power_receive: 0.4
+    supports_concurrent: false
   
   # ========== EDGE AI (GPU-Accelerated) ==========
   
@@ -60,6 +64,7 @@ device_types:
     power_active: 10.0          # Higher due to GPU
     power_transmit: 3.0
     power_receive: 2.5
+    supports_concurrent: false
   
   # NVIDIA Jetson Xavier NX - High-performance edge AI
   nvidia_jetson_xavier:
@@ -70,6 +75,7 @@ device_types:
     power_active: 30.0          # Significant power for edge
     power_transmit: 5.0
     power_receive: 4.0
+    supports_concurrent: true
   
   # ========== MID-RANGE COMPUTE ==========
   
@@ -82,6 +88,7 @@ device_types:
     power_active: 15.0
     power_transmit: 3.0
     power_receive: 3.0
+    supports_concurrent: false
   
   # Intel NUC i7 - Higher performance compact
   intel_nuc_i7:
@@ -92,6 +99,7 @@ device_types:
     power_active: 25.0
     power_transmit: 4.0
     power_receive: 3.5
+    supports_concurrent: false
   
   # ========== HIGH-PERFORMANCE SERVERS ==========
   
@@ -104,6 +112,7 @@ device_types:
     power_active: 100.0         # Typical server TDP
     power_transmit: 5.0
     power_receive: 5.0
+    supports_concurrent: true
   
   # High-end Server - EPYC processor
   server_epyc:
@@ -114,6 +123,7 @@ device_types:
     power_active: 200.0         # High-power server
     power_transmit: 8.0
     power_receive: 8.0
+    supports_concurrent: true
   
   # ========== CLOUD/VIRTUALIZED ==========
   
@@ -126,6 +136,7 @@ device_types:
     power_active: 20.0          # Estimated TDP for 2 vCPU
     power_transmit: 2.0
     power_receive: 2.0
+    supports_concurrent: false
   
   # Cloud VM (Large) - 8 vCPU instance
   cloud_vm_large:
@@ -136,6 +147,7 @@ device_types:
     power_active: 60.0          # Estimated for 8 vCPU
     power_transmit: 4.0
     power_receive: 4.0
+    supports_concurrent: true
   
   # ========== MOBILE DEVICES ==========
   
@@ -148,6 +160,7 @@ device_types:
     power_active: 8.0           # Battery-constrained
     power_transmit: 3.0
     power_receive: 2.0
+    supports_concurrent: false
   
   # Tablet
   tablet_ipad:
@@ -158,3 +171,4 @@ device_types:
     power_active: 12.0
     power_transmit: 3.5
     power_receive: 2.5
+    supports_concurrent: false

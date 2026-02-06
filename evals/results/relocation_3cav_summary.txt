@@ -1,0 +1,26 @@
+======================================================================
+TTPython Runtime Adaptation Evaluation Summary
+Generated: 2025-12-17T15:33:33.866880
+======================================================================
+
+
+======================================================================
+EXPERIMENT: relocation_analysis
+======================================================================
+Description: Analyzes task relocation patterns during adaptation
+Application: evals/workloads/eval_3cav_fusion.py
+Deployment: evals/deployments/deployment_3cav.yaml
+Total Trials: 20
+Base Seed: 42
+
+Summary:
+
+  qpf:
+    mean_avg_relocations: 2.2000
+    mean_success_rate: 0.2949
+    std_avg_relocations: 0.8195
+
+  static:
+    mean_avg_relocations: 2.9667
+    mean_success_rate: 0.3383
+    std_avg_relocations: 1.7246

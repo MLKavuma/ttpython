@@ -1,0 +1,17 @@
+============================================================
+TTPython Evaluation Results
+============================================================
+
+Application: eval_etl.py
+Deployment: deployment_etl.yaml
+Objective: static
+Trials: 1
+Mode: simulation
+
+--- Metrics Summary ---
+Makespan: 231.11 ms
+Energy: 1.2163 J
+Deadline Compliance: 100.0%
+
+--- Per-Trial Data ---
+Trial 1: makespan=231.11ms, energy=1.2163J
