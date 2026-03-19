@@ -40,7 +40,7 @@ that help self-identify messages with their recipient and function. It is up to
 the actual processes to read these from the message and respond appropriately.
 '''
 
-from enum import Enum
+from enum import Enum, auto
 import time
 import json
 

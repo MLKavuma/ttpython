@@ -1,0 +1,6 @@
+{"timestamp": 1773444210.7878375, "arrival_time": 1773444210.003248, "latency_ms": 784.5895290374756, "workload": "eval_train", "run_label": "eval_train_qpf_makespan", "predicted_ms": 224.1}
+{"timestamp": 1773444240.779684, "arrival_time": 1773444240.0026083, "latency_ms": 777.0757675170898, "workload": "eval_train", "run_label": "eval_train_qpf_makespan", "predicted_ms": 224.1}
+{"timestamp": 1773444270.7839377, "arrival_time": 1773444270.0023985, "latency_ms": 781.5392017364502, "workload": "eval_train", "run_label": "eval_train_qpf_makespan", "predicted_ms": 224.1}
+{"timestamp": 1773444300.74721, "arrival_time": 1773444300.0032086, "latency_ms": 744.0013885498047, "workload": "eval_train", "run_label": "eval_train_qpf_makespan", "predicted_ms": 224.1}
+{"timestamp": 1773444330.7626154, "arrival_time": 1773444330.0030696, "latency_ms": 759.5458030700684, "workload": "eval_train", "run_label": "eval_train_qpf_makespan", "predicted_ms": 224.1}
+{"timestamp": 1773444360.9114013, "arrival_time": 1773444360.0025425, "latency_ms": 908.8587760925293, "workload": "eval_train", "run_label": "eval_train_qpf_makespan", "predicted_ms": 224.1}

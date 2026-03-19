@@ -1,0 +1,112 @@
+{
+  "workload": "eval_stats",
+  "strategy": "greedy",
+  "aggregate": {
+    "workload": "eval_stats",
+    "strategy": "greedy",
+    "is_deterministic": true,
+    "num_trials": 1,
+    "makespan_ms": {
+      "mean": 352.6583069022354,
+      "median": 352.6583069022354,
+      "std": 0.0,
+      "min": 352.6583069022354,
+      "max": 352.6583069022354
+    },
+    "energy_joules": {
+      "mean": 11.900851691583089,
+      "median": 11.900851691583089,
+      "std": 0.0,
+      "min": 11.900851691583089,
+      "max": 11.900851691583089
+    },
+    "contention_devices_mean": 1,
+    "effective_parallelism_mean": 1.0032703070917455,
+    "devices_used_mean": 2
+  },
+  "trials": [
+    {
+      "trial_id": 1,
+      "seed": 1,
+      "strategy": "greedy",
+      "timestamp": "2026-03-14T06:55:14.228447",
+      "mapping": {
+        "CONST-19": "cloud0",
+        "READ_TTCLOCK-20": "cloud0",
+        "CONST-21": "cloud0",
+        "CONST-22": "cloud0",
+        "CONST-27": "edge0",
+        "MULT-23": "cloud0",
+        "ADD-24": "cloud0",
+        "VALUES_TO_TTTIME-25": "cloud0",
+        "COPY_TTTIME-26": "cloud0",
+        "stats_spout-28": "edge0",
+        "parse_project-29": "edge0",
+        "bloom_filter_check-30": "edge0",
+        "kalman_filter-31": "cloud0",
+        "distinct_approx_count-34": "cloud0",
+        "second_order_moment-33": "cloud0",
+        "simple_linear_regression-32": "cloud0",
+        "mqtt_publish_stats-35": "cloud0",
+        "stats_sink-36": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.3526583069022354,
+        "makespan_ms": 352.6583069022354,
+        "energy_joules": 11.900851691583089,
+        "device_distribution": {
+          "cloud0": {
+            "sq_count": 14,
+            "sq_names": [
+              "CONST-19",
+              "READ_TTCLOCK-20",
+              "CONST-21",
+              "CONST-22",
+              "MULT-23",
+              "ADD-24",
+              "VALUES_TO_TTTIME-25",
+              "COPY_TTTIME-26",
+              "kalman_filter-31",
+              "distinct_approx_count-34",
+              "second_order_moment-33",
+              "simple_linear_regression-32",
+              "mqtt_publish_stats-35",
+              "stats_sink-36"
+            ]
+          },
+          "edge0": {
+            "sq_count": 4,
+            "sq_names": [
+              "CONST-27",
+              "stats_spout-28",
+              "parse_project-29",
+              "bloom_filter_check-30"
+            ]
+          }
+        },
+        "contention_devices": 1,
+        "contention_info": {
+          "cloud0": {
+            "contending_sqs": [
+              "eval_stats_CONST-19",
+              "eval_stats_READ_TTCLOCK-20",
+              "eval_stats_CONST-21",
+              "eval_stats_CONST-22",
+              "eval_stats_MULT-23",
+              "eval_stats_kalman_filter-31",
+              "eval_stats_second_order_moment-33",
+              "eval_stats_distinct_approx_count-34",
+              "eval_stats_simple_linear_regression-32"
+            ],
+            "num_contending": 9,
+            "total_contention_time": 0.20133510638297877
+          }
+        },
+        "effective_parallelism": 1.0032703070917455,
+        "total_sequential_time_sec": 0.3538116078642607,
+        "num_sqs": 18,
+        "num_devices_used": 2
+      }
+    }
+  ]
+}

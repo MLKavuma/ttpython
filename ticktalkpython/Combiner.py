@@ -98,6 +98,15 @@ class SyntheticSQ:
     def get_opps(self) -> List[SyntheticPort]:
         return self._opps
     
+    # Duck-type compatibility with TTSQ (Mapper.generate_mapping accesses .opps/.ipps directly)
+    @property
+    def opps(self):
+        return self._opps
+    
+    @property
+    def ipps(self):
+        return self._ipps
+    
     def __repr__(self):
         return f"SyntheticSQ({self.sq_name})"
     
@@ -130,13 +139,12 @@ class CombinedGraph:
         self.source_vars: Dict[str, Any] = {}
         self.flattened_constraints: List = []
         self.deadline_requirements = None
-        self.hyperperiod = None
+
         
         # Composition-specific attributes
         self.app_ids = app_ids
         self.super_trigger: Optional[SyntheticSQ] = None
         self.barrier_join: Optional[SyntheticSQ] = None
-        self.super_result: Optional[SyntheticSQ] = None
         
         # Track subgraph structure (CRITICAL for multitenancy)
         self.subgraph_info: Dict[str, Dict] = {}
@@ -144,16 +152,61 @@ class CombinedGraph:
         # SSPG edge metadata
         self.sspg_edges: List[Dict] = []
         
-        # App configurations (priority, hyperperiod, etc.)
+        # App configurations (criticality, etc.)
         self.app_configs: Dict[str, Dict] = {}
+        self.shared_boilerplate: List[Any] = []
+        self.deployment_spec: Dict = {}
     
     def get_ipp_to_sq_dict(self):
-        """Generate input port to SQ mapping (TTGraph interface)."""
+        """Generate input port to SQ mapping, resolving synthetic SQs.
+        
+        SUPER_TRIGGER is a compile-time SSPG abstraction that cannot be
+        instantiated on devices (no sq_sync/sq_execute). This override
+        resolves the fan-out at query time: 'unified_trigger' maps directly
+        to each sub-application's real source SQs, bypassing the synthetic
+        node entirely. BARRIER_JOIN is similarly excluded — its IPP names
+        (ju__*) don't match any real SQ's OPPs, so it's already isolated.
+        """
         ipp_to_sq = defaultdict(set)
         for sq in self.sqs:
+            if isinstance(sq, SyntheticSQ):
+                continue
             for port_num, ipp in enumerate(sq.get_ipps()):
                 ipp_to_sq[ipp.data_name].add((sq, port_num))
+        
+        # Resolve SUPER_TRIGGER fan-out: route unified_trigger directly
+        # to real source SQs that have a 'trigger' input port
+        if self.super_trigger:
+            for app_id, info in self.subgraph_info.items():
+                for src_sq in info['sources']:
+                    for port_num, ipp in enumerate(src_sq.get_ipps()):
+                        if ipp.data_name in ('trigger', 'unified_trigger'):
+                            ipp_to_sq['unified_trigger'].add((src_sq, port_num))
+        
         return ipp_to_sq
+    
+    def get_dag(self):
+        """Build and cache the dataflow DAG for the combined graph."""
+        if hasattr(self, '_cached_dag') and self._cached_dag is not None:
+            return self._cached_dag
+        
+        import networkx as nx
+        
+        G = nx.DiGraph()
+        for sq in self.sqs:
+            G.add_node(sq.sq_name, sq=sq)
+        
+        ipp_to_sq = self.get_ipp_to_sq_dict()
+        for sq in self.sqs:
+            for opp in sq.opps:
+                data_name = opp.data_name
+                if data_name in ipp_to_sq:
+                    for dest_sq, port_num in ipp_to_sq[data_name]:
+                        if dest_sq.sq_name != sq.sq_name:
+                            G.add_edge(sq.sq_name, dest_sq.sq_name)
+        
+        self._cached_dag = G
+        return G
     
     def source_var_names(self):
         """Return source variables (TTGraph interface)."""
@@ -192,19 +245,14 @@ class CombinedGraph:
         Return app-level config for multitenancy calculations.
         
         :param app_id: Application identifier
-        :return: Dict with priority, hyperperiod, graph reference, etc.
+        :return: Dict with graph reference, sq_count, etc.
         """
         if app_id not in self.app_configs:
-            # Build from subgraph_info
             info = self.subgraph_info.get(app_id, {})
             return {
                 'app_id': app_id,
-                'priority': info.get('priority', 0),
-                'hyperperiod': info.get('hyperperiod', 100),
-                'shareable': info.get('shareable', True),
-                'criticality': info.get('criticality', 'normal'),
                 'sq_count': info.get('sq_count', 0),
-                'graph': self,  # Reference to combined graph
+                'graph': self,
             }
         return self.app_configs[app_id]
     
@@ -222,7 +270,7 @@ class CombinedGraph:
         
         for sq_name, device in flat_mapping.items():
             # Skip synthetic SQs
-            if sq_name in ['SUPER_TRIGGER', 'BARRIER_JOIN', 'SUPER_RESULT']:
+            if sq_name in ['SUPER_TRIGGER', 'BARRIER_JOIN']:
                 continue
             
             app_id = self.get_app_for_sq(sq_name)
@@ -236,34 +284,66 @@ class CombinedGraph:
         """
         Build app_configs dictionary for multitenancy calculations.
         
-        :return: {app_id: {'graph': graph, 'priority': int, 'hyperperiod': int, ...}}
+        :return: {app_id: {'graph': graph, ...}}
         """
         configs = {}
         for app_id in self.app_ids:
-            info = self.subgraph_info.get(app_id, {})
             configs[app_id] = {
                 'app_id': app_id,
                 'graph': self._build_virtual_graph_for_app(app_id),
-                'priority': info.get('priority', 0),
-                'hyperperiod': info.get('hyperperiod', 100),
-                'shareable': info.get('shareable', True),
-                'criticality': info.get('criticality', 'normal'),
             }
         return configs
     
     def _build_virtual_graph_for_app(self, app_id: str):
         """
         Build a virtual graph-like object for an app's SQs.
-        Used for multitenancy calculations that need per-app graph access.
+        
+        CRITICAL: Returns SQs with UNPREFIXED names to match decompose_mapping()
+        output format. Uses deepcopy to avoid mutating CombinedGraph SQs.
         """
         class VirtualGraph:
-            def __init__(self, sqs, hyperperiod):
+            """Lightweight graph-like object for a single app's SQs.
+            Implements get_dag() and get_ipp_to_sq_dict() so SmartMapper's
+            contention detection can traverse the dataflow DAG."""
+            def __init__(self, sqs):
                 self.sqs = sqs
-                self.hyperperiod = hyperperiod
+                self._cached_dag = None
+            
+            def get_ipp_to_sq_dict(self):
+                from collections import defaultdict
+                ipp_to_sq = defaultdict(set)
+                for sq in self.sqs:
+                    for port_num, ipp in enumerate(sq.get_ipps()):
+                        ipp_to_sq[ipp.data_name].add((sq, port_num))
+                return ipp_to_sq
+            
+            def get_dag(self):
+                if self._cached_dag is not None:
+                    return self._cached_dag
+                import networkx as nx
+                G = nx.DiGraph()
+                for sq in self.sqs:
+                    G.add_node(sq.sq_name, sq=sq)
+                ipp_to_sq = self.get_ipp_to_sq_dict()
+                for sq in self.sqs:
+                    for opp in sq.opps:
+                        data_name = opp.data_name
+                        if data_name in ipp_to_sq:
+                            for dest_sq, port_num in ipp_to_sq[data_name]:
+                                if dest_sq.sq_name != sq.sq_name:
+                                    G.add_edge(sq.sq_name, dest_sq.sq_name)
+                self._cached_dag = G
+                return G
         
-        app_sqs = self.get_sqs_for_app(app_id)
-        hyperperiod = self.subgraph_info.get(app_id, {}).get('hyperperiod', 100)
-        return VirtualGraph(app_sqs, hyperperiod)
+        prefix = f"{app_id}__"
+        app_sqs = []
+        for sq in self.get_sqs_for_app(app_id):
+            sq_copy = deepcopy(sq)
+            if sq_copy.sq_name.startswith(prefix):
+                sq_copy.sq_name = sq_copy.sq_name[len(prefix):]
+            app_sqs.append(sq_copy)
+        
+        return VirtualGraph(app_sqs)
     
     def is_combined_graph(self) -> bool:
         """Return True to identify this as a CombinedGraph."""
@@ -282,8 +362,6 @@ def _analyze_graph(graph, app_id: str) -> Dict[str, Any]:
         'sources': [],
         'sinks': [],
         'all_sqs': list(graph.sqs),
-        'hyperperiod': getattr(graph, 'hyperperiod', 100),
-        'priority': 0,
     }
     
     ipp_to_sq = graph.get_ipp_to_sq_dict()
@@ -327,20 +405,219 @@ def _analyze_graph(graph, app_id: str) -> Dict[str, Any]:
     
     return analysis
 
+def _merge_boilerplate_chains(combined, graphs, app_ids):
+    """
+    Merge clock initialization boilerplate across STREAMify apps.
+    
+    When all apps have the identical boilerplate chain:
+        READ_TTCLOCK → MULT → ADD → VALUES_TO_TTTIME
+    this replaces per-app duplicates with a single shared chain.
+    
+    Per-app CONSTs (different parameter values) and COPY_TTTIME
+    (different fanout targets) remain separate.
+    
+    Only applies when ALL apps have the full boilerplate chain.
+    Skips silently otherwise (e.g. when mixing STREAMify + SQify apps).
+    """
+    MERGEABLE = {'READ_TTCLOCK', 'MULT', 'ADD', 'VALUES_TO_TTTIME'}
+    
+    # ── Step 1: detect boilerplate in each ORIGINAL graph ──
+    app_bp = {}
+    for graph, app_id in zip(graphs, app_ids):
+        found = {}
+        for sq in graph.sqs:
+            fn = getattr(sq, 'function_name', None)
+            if fn in MERGEABLE:
+                found[fn] = sq
+        if MERGEABLE.issubset(found.keys()):
+            app_bp[app_id] = found
+    
+    if len(app_bp) != len(app_ids):
+        logger.info("Boilerplate merge skipped: not all apps have clock init chain")
+        return
+    
+    logger.info(f"Merging boilerplate clock chains across {len(app_ids)} apps")
+    
+    # ── Step 2: analyse chain wiring per app (original data_names) ──
+    chain = {}
+    for app_id, bp in app_bp.items():
+        g = graphs[app_ids.index(app_id)]
+        mult_ipps = [p.data_name for p in bp['MULT'].get_ipps()]
+        
+        # CONSTs whose output feeds MULT
+        feeding_consts = []
+        for sq in g.sqs:
+            for opp in sq.get_opps():
+                if opp.data_name in mult_ipps:
+                    feeding_consts.append({
+                        'sq_name': sq.sq_name,
+                        'opp_dn': opp.data_name,
+                        'port_idx': mult_ipps.index(opp.data_name),
+                    })
+        
+        # Key internal data_names
+        mult_out = bp['MULT'].get_opps()[0].data_name
+        rtc_out  = bp['READ_TTCLOCK'].get_opps()[0].data_name
+        add_out  = bp['ADD'].get_opps()[0].data_name
+        vtt_out  = bp['VALUES_TO_TTTIME'].get_opps()[0].data_name
+        
+        # Find COPY_TTTIME that consumes VTT output
+        copy_tt = None
+        for sq in g.sqs:
+            if getattr(sq, 'function_name', None) == 'COPY_TTTIME':
+                for ipp in sq.get_ipps():
+                    if ipp.data_name == vtt_out:
+                        copy_tt = sq.sq_name
+                        break
+        
+        chain[app_id] = {
+            'feeding_consts': feeding_consts,
+            'mult_ipps': mult_ipps,
+            'mult_out': mult_out,
+            'rtc_out': rtc_out,
+            'add_out': add_out,
+            'vtt_out': vtt_out,
+            'copy_tt': copy_tt,
+            'bp': bp,
+        }
+    
+    # Shared edge names
+    SN = {
+        'mult_in0':      'shared__bp_mult_in0',
+        'mult_in1':      'shared__bp_mult_in1',
+        'mult_out':      'shared__bp_mult_out',
+        'start_time':    'shared__bp_start_time',
+        'stop_time':     'shared__bp_stop_time',
+        'sampling_time': 'shared__bp_sampling_time',
+    }
+    
+    # ── Step 3: create shared SQs (deepcopy first app as template) ──
+    tmpl = chain[app_ids[0]]
+    
+    # READ_TTCLOCK  (ipp stays 'trigger', opp → shared)
+    shared_rtc = deepcopy(tmpl['bp']['READ_TTCLOCK'])
+    shared_rtc.sq_name = 'shared__READ_TTCLOCK'
+    for opp in shared_rtc.get_opps():
+        if opp.data_name == tmpl['rtc_out']:
+            opp.data_name = SN['start_time']
+    
+    # MULT  (ipps → shared, opp → shared)
+    shared_mult = deepcopy(tmpl['bp']['MULT'])
+    shared_mult.sq_name = 'shared__MULT'
+    for i, ipp in enumerate(shared_mult.get_ipps()):
+        if i < 2:
+            ipp.data_name = SN[f'mult_in{i}']
+    for opp in shared_mult.get_opps():
+        opp.data_name = SN['mult_out']
+    
+    # ADD  (ipps: match by original data_name → shared)
+    shared_add = deepcopy(tmpl['bp']['ADD'])
+    shared_add.sq_name = 'shared__ADD'
+    for ipp in shared_add.get_ipps():
+        if ipp.data_name == tmpl['mult_out']:
+            ipp.data_name = SN['mult_out']
+        elif ipp.data_name == tmpl['rtc_out']:
+            ipp.data_name = SN['start_time']
+    for opp in shared_add.get_opps():
+        opp.data_name = SN['stop_time']
+    
+    # VALUES_TO_TTTIME  (ipps: start_time + stop_time → shared)
+    shared_vtt = deepcopy(tmpl['bp']['VALUES_TO_TTTIME'])
+    shared_vtt.sq_name = 'shared__VALUES_TO_TTTIME'
+    for ipp in shared_vtt.get_ipps():
+        if ipp.data_name == tmpl['add_out']:
+            ipp.data_name = SN['stop_time']
+        elif ipp.data_name == tmpl['rtc_out']:
+            ipp.data_name = SN['start_time']
+    for opp in shared_vtt.get_opps():
+        opp.data_name = SN['sampling_time']
+    
+    shared_sqs = [shared_rtc, shared_mult, shared_add, shared_vtt]
+    
+    # ── Step 4: names of per-app boilerplate SQs to remove ──
+    to_remove = set()
+    for app_id, c in chain.items():
+        for fn in MERGEABLE:
+            to_remove.add(f"{app_id}__{c['bp'][fn].sq_name}")
+    
+    # ── Step 5: rewire per-app SQs in combined graph ──
+    for app_id, c in chain.items():
+        # 5a  CONSTs that fed MULT → point to shared MULT ports
+        for ci in c['feeding_consts']:
+            target_name = f"{app_id}__{ci['sq_name']}"
+            target_opp  = f"{app_id}__{ci['opp_dn']}"
+            shared_port = SN[f"mult_in{ci['port_idx']}"]
+            for sq in combined.sqs:
+                if sq.sq_name == target_name:
+                    for opp in sq.get_opps():
+                        if opp.data_name == target_opp:
+                            opp.data_name = shared_port
+                    break
+        
+        # 5b  COPY_TTTIME ipp → receive from shared VTT
+        if c['copy_tt']:
+            ct_name = f"{app_id}__{c['copy_tt']}"
+            old_dn  = f"{app_id}__{c['vtt_out']}"
+            for sq in combined.sqs:
+                if sq.sq_name == ct_name:
+                    for ipp in sq.get_ipps():
+                        if ipp.data_name == old_dn:
+                            ipp.data_name = SN['sampling_time']
+                    break
+    
+    # ── Step 6: swap SQs ──
+    combined.sqs = [sq for sq in combined.sqs if sq.sq_name not in to_remove]
+    combined.sqs.extend(shared_sqs)
+    combined.shared_boilerplate = shared_sqs
+    
+    # ── Step 7: fix SSPG edges ──
+    combined.sspg_edges = [
+        e for e in combined.sspg_edges if e['target'] not in to_remove]
+    
+    # SUPER_TRIGGER → shared READ_TTCLOCK
+    edge_sym = 'su__shared__READ_TTCLOCK'
+    combined.super_trigger.add_output_port(edge_sym)
+    combined.sspg_edges.append({
+        'type': SSPGEdgeType.SU,
+        'source': combined.super_trigger.sq_name,
+        'target': shared_rtc.sq_name,
+        'symbol': edge_sym,
+        'app_id': None,
+    })
+    
+    # Clean stale SUPER_TRIGGER output ports
+    stale = set()
+    for app_id, c in chain.items():
+        rtc_pname = f"{app_id}__{c['bp']['READ_TTCLOCK'].sq_name}"
+        for port in combined.super_trigger.get_opps():
+            if rtc_pname in port.data_name:
+                stale.add(port.data_name)
+    combined.super_trigger._opps = [
+        p for p in combined.super_trigger._opps if p.data_name not in stale]
+    
+    # ── Step 8: update subgraph_info ──
+    for app_id in app_ids:
+        info = combined.subgraph_info[app_id]
+        rtc_pname = f"{app_id}__{chain[app_id]['bp']['READ_TTCLOCK'].sq_name}"
+        info['sources'] = [s for s in info['sources'] if s.sq_name != rtc_pname]
+        info['sq_count'] -= len(MERGEABLE)
+    
+    saved = len(to_remove) - len(shared_sqs)
+    logger.info(
+        f"Boilerplate merged: {len(to_remove)} per-app SQs → "
+        f"{len(shared_sqs)} shared ({saved} SQs saved)")
 
 # ============================================================================
 # Main Combination Logic
 # ============================================================================
 
 def combine(*graphs, app_ids: Optional[List[str]] = None,
-            priorities: Optional[List[int]] = None,
             combined_name: Optional[str] = None) -> CombinedGraph:
     """
     Combine multiple TTGraph objects using SSPG unordered parallel composition.
     
     :param graphs: Variable number of TTGraph objects from TTCompile
     :param app_ids: Optional application identifiers (auto-generated if None)
-    :param priorities: Optional priorities per app (lower = higher priority)
     :param combined_name: Optional name for combined graph
     :return: CombinedGraph containing all applications
     """
@@ -354,12 +631,7 @@ def combine(*graphs, app_ids: Optional[List[str]] = None,
         app_ids = [f"app{i}" for i in range(n)]
     elif len(app_ids) != n:
         raise ValueError(f"Number of app_ids ({len(app_ids)}) must match graphs ({n})")
-    
-    if priorities is None:
-        priorities = list(range(n))  # Default: first app has highest priority
-    elif len(priorities) != n:
-        raise ValueError(f"Number of priorities ({len(priorities)}) must match graphs ({n})")
-    
+       
     if combined_name is None:
         combined_name = f"combined_{'_'.join(app_ids)}"
     
@@ -369,9 +641,8 @@ def combine(*graphs, app_ids: Optional[List[str]] = None,
     
     # Step 1: Analyze all source graphs
     analyses = {}
-    for graph, app_id, priority in zip(graphs, app_ids, priorities):
+    for graph, app_id in zip(graphs, app_ids):
         analyses[app_id] = _analyze_graph(graph, app_id)
-        analyses[app_id]['priority'] = priority
     
     # Step 2: Create SUPER_TRIGGER
     combined.super_trigger = SyntheticSQ(
@@ -385,13 +656,9 @@ def combine(*graphs, app_ids: Optional[List[str]] = None,
     combined.source_vars['unified_trigger'] = None
     
     # Step 3: Prefix and collect all SQs
-    max_hyperperiod = 100
     for app_id, analysis in analyses.items():
         prefixed_sources = []
         prefixed_sinks = []
-        
-        if analysis['hyperperiod']:
-            max_hyperperiod = max(max_hyperperiod, analysis['hyperperiod'])
         
         for sq in analysis['all_sqs']:
             prefixed_sq = deepcopy(sq)
@@ -420,10 +687,6 @@ def combine(*graphs, app_ids: Optional[List[str]] = None,
             'sources': prefixed_sources,
             'sinks': prefixed_sinks,
             'sq_count': len(analysis['all_sqs']),
-            'hyperperiod': analysis['hyperperiod'],
-            'priority': analysis['priority'],
-            'shareable': True,
-            'criticality': 'normal',
         }
         
         # Add split edges
@@ -437,8 +700,6 @@ def combine(*graphs, app_ids: Optional[List[str]] = None,
                 'symbol': edge_name,
                 'app_id': app_id,
             })
-    
-    combined.hyperperiod = max_hyperperiod
     
     # Step 4: Create BARRIER_JOIN
     combined.barrier_join = SyntheticSQ(
@@ -462,36 +723,7 @@ def combine(*graphs, app_ids: Optional[List[str]] = None,
     
     combined.barrier_join.add_output_port('barrier_complete')
     combined.sqs.append(combined.barrier_join)
-    
-    # Step 5: Create SUPER_RESULT
-    combined.super_result = SyntheticSQ(
-        sq_name='SUPER_RESULT',
-        function_name='SSPG_UNIFIED_SINK',
-        synthetic_type='result',
-        connected_apps=app_ids.copy()
-    )
-    combined.super_result.add_input_port('barrier_complete')
-    combined.super_result.add_input_port('sync_edge')
-    combined.super_result.add_output_port('unified_result')
-    combined.sqs.append(combined.super_result)
-    
-    combined.sspg_edges.append({
-        'type': SSPGEdgeType.SEQ,
-        'source': combined.barrier_join.sq_name,
-        'target': combined.super_result.sq_name,
-        'symbol': 'barrier_complete',
-        'app_id': None,
-    })
-    
-    # Step 6: Create sync edge
-    combined.super_trigger.add_output_port('sync_edge')
-    combined.sspg_edges.append({
-        'type': SSPGEdgeType.SYNC,
-        'source': combined.super_trigger.sq_name,
-        'target': combined.super_result.sq_name,
-        'symbol': 'sync_edge',
-        'app_id': None,
-    })
+
     
     # Step 7: Merge clocks
     for graph, app_id in zip(graphs, app_ids):
@@ -511,8 +743,10 @@ def combine(*graphs, app_ids: Optional[List[str]] = None,
     for app_id in app_ids:
         combined.app_configs[app_id] = combined.get_app_config(app_id)
     
-    logger.info(f"Combined graph '{combined_name}': {len(combined.sqs)} SQs, "
-               f"hyperperiod={combined.hyperperiod}ms")
+    logger.info(f"Combined graph '{combined_name}': {len(combined.sqs)} SQs")
+    
+    # Step 9: Merge clock init boilerplate (STREAMify apps only)
+    _merge_boilerplate_chains(combined, graphs, app_ids)
     
     return combined
 
@@ -525,12 +759,11 @@ def print_summary(combined: CombinedGraph):
     print(f"Name: {combined.graph_name}")
     print(f"Applications: {', '.join(combined.app_ids)}")
     print(f"Total SQs: {len(combined.sqs)}")
-    print(f"Unified Hyperperiod: {combined.hyperperiod}ms")
     print()
     
     print("Per-Application Breakdown:")
     for app_id, info in combined.subgraph_info.items():
-        print(f"  {app_id} (priority={info.get('priority', 0)}):")
+        print(f"  {app_id}:")
         print(f"    SQs: {info['sq_count']}")
         print(f"    Hyperperiod: {info.get('hyperperiod', 'N/A')}ms")
         print(f"    Sources: {[sq.sq_name for sq in info['sources']]}")

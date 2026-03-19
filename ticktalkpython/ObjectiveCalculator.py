@@ -49,6 +49,12 @@ class ObjectiveCalculator:
     def calculate_makespan(self, mapping: Dict[str, str], unified_graph) -> float:
         """
         Calculate makespan using critical path analysis with device queuing.
+        
+        Walks the DAG in topological order. For each SQ, computes the earliest
+        possible start time considering: (1) all predecessors must have finished,
+        (2) cross-device data transfers add communication latency,
+        (3) the target device may be busy executing a previously scheduled SQ.
+        The makespan is the latest finish time across all SQs.
     
         :param mapping: Dict mapping SQ names to device names
         :param unified_graph: UnifiedPlacementGraph
@@ -59,7 +65,7 @@ class ObjectiveCalculator:
     
         logger.debug(f"Calculating makespan for {len(mapping)} SQs")
 
-        # Filter out unavailable devices from calculations
+        # Runtime adaptation support: filter out SQs on failed devices
         if hasattr(self, 'device_states'):
             available_mapping = {
                 sq: device for sq, device in mapping.items()
@@ -70,77 +76,67 @@ class ObjectiveCalculator:
                                 f"SQs with unavailable devices")
                 mapping = available_mapping
     
-        # Get application - handle both dict and object formats
+        # Retrieve the TTGraph from the unified placement graph
         app_id = next(iter(unified_graph.applications.keys()))
         app_data = unified_graph.applications[app_id]
     
-        # Extract the actual graph regardless of storage format
         if isinstance(app_data, dict):
             ttgraph = app_data['graph']
         else:
             ttgraph = app_data.graph
     
-        # Build networkx graph from TTGraph
-        import networkx as nx
-        G = nx.DiGraph()
-    
-        # Handle sqs being either list or dict
-        sqs_list = ttgraph.sqs if isinstance(ttgraph.sqs, list) else list(ttgraph.sqs.values())
-    
-        # Add SQ nodes
-        for sq in sqs_list:
-            G.add_node(sq.sq_name, sq=sq)
-    
-        # Add edges based on SQ connections (ipps → opps)
-        ipp_to_sq = ttgraph.get_ipp_to_sq_dict()
-        for sq in sqs_list:
-            for opp in sq.opps:
-                data_name = opp.data_name
-                if data_name in ipp_to_sq:
-                    for dest_sq, port_num in ipp_to_sq[data_name]:
-                        G.add_edge(sq.sq_name, dest_sq.sq_name)
-    
-        # Track device availability (device queuing)
+        # Build a NetworkX DAG from the TTGraph for topological traversal
+        G = ttgraph.get_dag()
+
+        # Device queuing: tracks when each device becomes free after its last assigned SQ
+        # SQs assigned to the same device must execute sequentially (no overlap)
         device_available_time = defaultdict(float)
+        # Per-SQ finish times, used to propagate timing to downstream SQs
         finish_time = {}
-    
-        # Process SQs in topological order
+
+        # Topological sort ensures every SQ is scheduled after all its predecessors
         topo_order = list(nx.topological_sort(G))
     
         for sq_name in topo_order:
             sq = G.nodes[sq_name]['sq']
-            target_device = mapping.get(sq_name, 'default')  # ← FIXED: Use sq_name
+            # Look up which device this SQ is assigned to in the current mapping
+            target_device = mapping.get(sq_name, 'default')
         
-            # Wait for predecessors + data transfers
+            # Compute ready_time: the earliest this SQ could start based on predecessor completion
+            # For each predecessor, account for cross-device communication latency
             ready_time = 0.0
             for pred_name in G.predecessors(sq_name):
                 pred_sq = G.nodes[pred_name]['sq']
                 pred_finish = finish_time[pred_name]
-                pred_device = mapping.get(pred_name, 'default')  # ← FIXED: Use pred_name
+                pred_device = mapping.get(pred_name, 'default')
             
                 if pred_device != target_device:
+                    # Cross-device edge: add network transfer time (latency + data_size/bandwidth)
                     data_size = self._get_communication_data_size_from_graph(pred_name, sq_name, unified_graph)
                     comm_time = self._get_communication_time(
                         pred_device, target_device, data_size
                     )
                     ready_time = max(ready_time, pred_finish + comm_time)
                 else:
+                    # Same device: no communication cost, just wait for predecessor to finish
                     ready_time = max(ready_time, pred_finish)
         
-            # Device queuing
+            # Device queuing: SQ cannot start until the device is free from prior work
+            # This is what causes fork-join serialization when branches share a device
             start_time = max(ready_time, device_available_time[target_device])
         
-            # Execute
+            # Look up execution time for this SQ on this specific device (from compile-time estimates)
             exec_time = self._get_execution_time(sq, target_device)
             finish_time[sq_name] = start_time + exec_time
         
-            # Update device availability
+            # Update device availability: this device is now busy until this SQ finishes
             device_available_time[target_device] = finish_time[sq_name]
         
             logger.debug(f"  {sq_name} @ {target_device}: "
                         f"ready={ready_time:.4f}s, start={start_time:.4f}s, "
                         f"finish={finish_time[sq_name]:.4f}s")
     
+        # Makespan = the latest finish time across all SQs in the entire DAG
         makespan = max(finish_time.values()) if finish_time else 0.0
         logger.info(f"Calculated makespan: {makespan:.6f} seconds")
     

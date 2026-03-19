@@ -1,0 +1,106 @@
+{
+  "workload": "eval_etl",
+  "strategy": "greedy",
+  "aggregate": {
+    "workload": "eval_etl",
+    "strategy": "greedy",
+    "is_deterministic": true,
+    "num_trials": 1,
+    "makespan_ms": {
+      "mean": 454.77848101265823,
+      "median": 454.77848101265823,
+      "std": 0.0,
+      "min": 454.77848101265823,
+      "max": 454.77848101265823
+    },
+    "energy_joules": {
+      "mean": 9.095569620253164,
+      "median": 9.095569620253164,
+      "std": 0.0,
+      "min": 9.095569620253164,
+      "max": 9.095569620253164
+    },
+    "contention_devices_mean": 1,
+    "effective_parallelism_mean": 1.0,
+    "devices_used_mean": 1
+  },
+  "trials": [
+    {
+      "trial_id": 1,
+      "seed": 1,
+      "strategy": "greedy",
+      "timestamp": "2026-03-13T02:07:16.615299",
+      "mapping": {
+        "CONST-0": "device_a",
+        "READ_TTCLOCK-1": "device_a",
+        "CONST-2": "device_a",
+        "CONST-3": "device_a",
+        "CONST-8": "device_a",
+        "MULT-4": "device_a",
+        "ADD-5": "device_a",
+        "VALUES_TO_TTTIME-6": "device_a",
+        "COPY_TTTIME-7": "device_a",
+        "senml_spout-9": "device_a",
+        "senml_parse-10": "device_a",
+        "range_filter-11": "device_a",
+        "bloom_filter-12": "device_a",
+        "interpolation-13": "device_a",
+        "join_bolt-14": "device_a",
+        "annotation-15": "device_a",
+        "csv_to_senml-16": "device_a",
+        "mqtt_publish-17": "device_a",
+        "etl_sink-18": "device_a"
+      },
+      "metrics": {
+        "makespan_sec": 0.4547784810126582,
+        "makespan_ms": 454.77848101265823,
+        "energy_joules": 9.095569620253164,
+        "device_distribution": {
+          "device_a": {
+            "sq_count": 19,
+            "sq_names": [
+              "CONST-0",
+              "READ_TTCLOCK-1",
+              "CONST-2",
+              "CONST-3",
+              "CONST-8",
+              "MULT-4",
+              "ADD-5",
+              "VALUES_TO_TTTIME-6",
+              "COPY_TTTIME-7",
+              "senml_spout-9",
+              "senml_parse-10",
+              "range_filter-11",
+              "bloom_filter-12",
+              "interpolation-13",
+              "join_bolt-14",
+              "annotation-15",
+              "csv_to_senml-16",
+              "mqtt_publish-17",
+              "etl_sink-18"
+            ]
+          }
+        },
+        "contention_devices": 1,
+        "contention_info": {
+          "device_a": {
+            "contending_sqs": [
+              "eval_etl_CONST-0",
+              "eval_etl_CONST-2",
+              "eval_etl_CONST-3",
+              "eval_etl_CONST-8",
+              "eval_etl_READ_TTCLOCK-1",
+              "eval_etl_MULT-4"
+            ],
+            "num_contending": 6,
+            "total_contention_time": 0.03282594936708861
+          }
+        },
+        "effective_parallelism": 1.0,
+        "total_sequential_time_sec": 0.4547784810126582,
+        "num_sqs": 19,
+        "num_devices_used": 1
+      }
+    }
+  ]
+}

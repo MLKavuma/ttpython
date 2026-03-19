@@ -1,0 +1,6 @@
+{"timestamp": 1773467640.8524804, "arrival_time": 1773467640.0031614, "latency_ms": 849.3189811706543, "workload": "eval_train", "run_label": "eval_train_greedy", "predicted_ms": 282.5}
+{"timestamp": 1773467670.8247764, "arrival_time": 1773467670.0029984, "latency_ms": 821.7780590057373, "workload": "eval_train", "run_label": "eval_train_greedy", "predicted_ms": 282.5}
+{"timestamp": 1773467700.7842405, "arrival_time": 1773467700.00254, "latency_ms": 781.7003726959229, "workload": "eval_train", "run_label": "eval_train_greedy", "predicted_ms": 282.5}
+{"timestamp": 1773467730.724437, "arrival_time": 1773467730.003071, "latency_ms": 721.3659286499023, "workload": "eval_train", "run_label": "eval_train_greedy", "predicted_ms": 282.5}
+{"timestamp": 1773467760.8097954, "arrival_time": 1773467760.0027738, "latency_ms": 807.0216178894043, "workload": "eval_train", "run_label": "eval_train_greedy", "predicted_ms": 282.5}
+{"timestamp": 1773467791.069084, "arrival_time": 1773467790.0028446, "latency_ms": 1066.239356994629, "workload": "eval_train", "run_label": "eval_train_greedy", "predicted_ms": 282.5}

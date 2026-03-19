@@ -1,0 +1,44 @@
+{
+  "timestamp": "2026-03-14T15:04:32.882353",
+  "comparison": [
+    {
+      "workload": "eval_city",
+      "strategy": "qpf_makespan",
+      "is_deterministic": false,
+      "num_trials": 30,
+      "makespan_ms_mean": 549.5128171570051,
+      "makespan_ms_std": 9.840850954682738,
+      "energy_joules_mean": 15.94451967637644,
+      "energy_joules_std": 0.4660381445823541,
+      "contention_devices_mean": 3,
+      "effective_parallelism_mean": 1.8552026760958453,
+      "devices_used_mean": 3
+    },
+    {
+      "workload": "eval_fit",
+      "strategy": "qpf_makespan",
+      "is_deterministic": false,
+      "num_trials": 30,
+      "makespan_ms_mean": 498.6723170230155,
+      "makespan_ms_std": 11.274891099661204,
+      "energy_joules_mean": 15.42666095769772,
+      "energy_joules_std": 0.46218888924168927,
+      "contention_devices_mean": 3,
+      "effective_parallelism_mean": 1.8541305901241234,
+      "devices_used_mean": 3
+    },
+    {
+      "workload": "eval_grid",
+      "strategy": "qpf_makespan",
+      "is_deterministic": false,
+      "num_trials": 30,
+      "makespan_ms_mean": 470.35636301514256,
+      "makespan_ms_std": 5.875349275365781,
+      "energy_joules_mean": 13.791307830017594,
+      "energy_joules_std": 0.48801509515003166,
+      "contention_devices_mean": 3,
+      "effective_parallelism_mean": 1.762822635206761,
+      "devices_used_mean": 3
+    }
+  ]
+}

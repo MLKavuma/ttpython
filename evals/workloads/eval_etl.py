@@ -33,13 +33,14 @@ def senml_parse(raw_data):
         sq_state['device_type'] = os.environ.get('TTPYTHON_DEVICE_TYPE', 'raspberry_pi_3')
     exec_time_ms = sq_state['provider'].get_execution_time(sq_state['device_type'])
     time.sleep(exec_time_ms / 1000)
+    from riotbench_provider import parse_senml_message
+    p = parse_senml_message(message, 'TAXI')
     parsed = {
         'msgid': message.get('msgid', 0),
-        'sensor_id': message.get('bn', 'unknown'),
-        'base_time': message.get('bt', 0),
-        'base_unit': message.get('bu', ''),
-        'readings': message.get('e', []),
-        'obs_type': message.get('obs_type', 'sensor'),
+        'sensor_id': p['sensor_id'],
+        'base_time': p['timestamp'],
+        'readings': p['readings'],
+        'obs_type': p['obs_type'],
     }
     return [parsed, arrival_time, time.time()]
 
@@ -56,14 +57,22 @@ def range_filter(parsed_data):
         from riotbench_provider import get_task_provider
         sq_state['provider'] = get_task_provider('range_filter')
         sq_state['device_type'] = os.environ.get('TTPYTHON_DEVICE_TYPE', 'raspberry_pi_3')
-        sq_state['min_val'] = 0
-        sq_state['max_val'] = 100
+        from riotbench_provider import get_dataset_config
+        sq_state['ranges'] = get_dataset_config('TAXI')['range_filter']
     exec_time_ms = sq_state['provider'].get_execution_time(sq_state['device_type'])
     time.sleep(exec_time_ms / 1000)
     filtered_readings = []
     for reading in parsed.get('readings', []):
-        value = reading.get('v', 0)
-        if sq_state['min_val'] <= value <= sq_state['max_val']:
+        field_name = reading.get('n', '')
+        value = reading.get('v')
+        if value is None:
+            filtered_readings.append(reading)
+            continue
+        if field_name in sq_state['ranges']:
+            rng = sq_state['ranges'][field_name]
+            if rng[0] <= value <= rng[1]:
+                filtered_readings.append(reading)
+        else:
             filtered_readings.append(reading)
     filtered = parsed.copy()
     filtered['readings'] = filtered_readings
@@ -85,8 +94,9 @@ def bloom_filter(filtered_data):
         sq_state['device_type'] = os.environ.get('TTPYTHON_DEVICE_TYPE', 'raspberry_pi_3')
         sq_state['bitmap_size'] = 10000
         sq_state['bitmap'] = [False] * sq_state['bitmap_size']
-        for i in range(1000):
-            h = int(hashlib.md5(('sensor_' + str(i)).encode()).hexdigest(), 16) % sq_state['bitmap_size']
+        from riotbench_provider import get_bloom_ids
+        for real_id in get_bloom_ids('TAXI'):
+            h = int(hashlib.md5(real_id.encode()).hexdigest(), 16) % sq_state['bitmap_size']
             sq_state['bitmap'][h] = True
     exec_time_ms = sq_state['provider'].get_execution_time(sq_state['device_type'])
     time.sleep(exec_time_ms / 1000)
@@ -167,18 +177,18 @@ def annotation(joined_data):
         from riotbench_provider import get_task_provider
         sq_state['provider'] = get_task_provider('annotation')
         sq_state['device_type'] = os.environ.get('TTPYTHON_DEVICE_TYPE', 'raspberry_pi_3')
-        sq_state['metadata'] = {
-            'location': 'datacenter_1',
-            'region': 'us-west',
-            'pipeline': 'etl_v1',
-        }
+        from riotbench_provider import load_annotation_metadata
+        sq_state['annotation_lookup'] = load_annotation_metadata('TAXI')
     exec_time_ms = sq_state['provider'].get_execution_time(sq_state['device_type'])
     time.sleep(exec_time_ms / 1000)
+    sid = data.get('sensor_id', '')
+    ann = sq_state['annotation_lookup'].get(sid, {})
     data['annotations'] = {
         'processed_at': time.time(),
-        'location': sq_state['metadata']['location'],
-        'region': sq_state['metadata']['region'],
-        'pipeline': sq_state['metadata']['pipeline'],
+        'taxi_company': ann.get('taxi_company', 'unknown'),
+        'drivername': ann.get('drivername', 'unknown'),
+        'taxi_city': ann.get('taxi_city', 'unknown'),
+        'pipeline': 'etl_v1',
     }
     return [data, arrival_time, time.time()]
 
@@ -230,16 +240,28 @@ def mqtt_publish(senml_data):
 
 @SQify
 def etl_sink(mqtt_data):
-    import os, time
+    import os, time, json
     data = mqtt_data[0]
     arrival_time = mqtt_data[1]
     completion_time = time.time()
-    outfile = os.environ.get('TTPYTHON_OUTPUT_FILE', '/tmp/eval_etl_output.txt')
     latency_ms = (completion_time - arrival_time) * 1000
-    with open(outfile, 'a') as f:
-        f.write(str(data.get('msgid', 'N/A')) + '\n')
+    run_label = os.environ.get('TTPYTHON_RUN_LABEL', '')
+    predicted_ms = float(os.environ.get('TTPYTHON_PREDICTED_MS', '0'))
+    log_entry = {
+        'timestamp': completion_time,
+        'arrival_time': arrival_time,
+        'latency_ms': latency_ms,
+        'workload': 'eval_etl',
+        'run_label': run_label,
+        'predicted_ms': predicted_ms,
+    }
+    log_dir = os.environ.get('TTPYTHON_LOG_DIR', '.')
+    log_file = os.path.join(log_dir, 'runtime_log_' + (run_label or 'eval_etl') + '.jsonl')
+    with open(log_file, 'a') as f:
+        f.write(json.dumps(log_entry) + '\n')
     print('ETL done, latency=' + str(latency_ms) + 'ms')
     return 1
+
 
 @GRAPHify
 def eval_etl(trigger):
@@ -250,18 +272,26 @@ def eval_etl(trigger):
         stop_time = start_time + (1000000 * N)
         sampling_time = VALUES_TO_TTTIME(start_time, stop_time)
         sample_window = COPY_TTTIME(A_1, sampling_time)
-        with TTConstraint(name="edge0"):
+
+        # Sensor data ingestion: needs access to sensor hardware
+        with TTConstraint(components=["sensor_interface"]):
             workload = 'TAXI'
             raw = senml_spout(sample_window, workload, TTClock=root_clock, TTPeriod=1000000, TTPhase=0, TTDataIntervalWidth=500000)
             parsed = senml_parse(raw)
-        with TTConstraint(name="edge1"):
+
+        # Data filtering and preprocessing: needs compute
+        with TTConstraint(components=["compute"]):
             filtered = range_filter(parsed)
             bloomed = bloom_filter(filtered)
             interped = interpolation(bloomed)
-        with TTConstraint(name="fog"):
+
+        # Data transformation: needs compute
+        with TTConstraint(components=["compute"]):
             joined = join_bolt(interped)
             annotated = annotation(joined)
             converted = csv_to_senml(annotated)
-        with TTConstraint(name="cloud"):
+
+        # Publishing: needs MQTT broker access
+        with TTConstraint(components=["mqtt_broker"]):
             published = mqtt_publish(converted)
             result = etl_sink(published)

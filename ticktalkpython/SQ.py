@@ -261,15 +261,6 @@ class TTSQ:
             # authority for task characterization
             self.execution_time_estimates = {}
             self.energy_cost_estimates = {}
-            self.memory_required = self._get_memory_required()
-            self.output_data_sizes = {}
-            
-            # Resource requirements for capacity-aware placement (inferred later by Compiler)
-            self.resource_requirements = {
-                'compute_slots': 1,      # Default: 1 slot
-                'memory_mb': 64,         # Default: 64MB
-                'exclusive': False,      # Default: can share device
-            }
 
             self.input_control_port: Optional[Port.Port] = (
                 input_control_port.val
@@ -296,8 +287,6 @@ class TTSQ:
             self.deadline_budget_us = None      # Static deadline budget in microseconds
             self.deadline_type = None           # 'soft' (has PlanB) or 'hard' (no PlanB)
             self.has_planb = False              # Whether fallback exists
-            self.on_deadline_path = False       # True if upstream of a deadline SQ
-            self.deadline_sink = None           # Name of downstream deadline SQ (if on path)
 
             # TODO: always start with start_tag_var, clean this up later.
             # this needs to be done because we don't propagate names down to
@@ -413,92 +402,6 @@ class TTSQ:
     def __str__(self):
         return f"{self.sq_name}"
         
-    def _get_memory_required(self):
-        """
-        Get memory requirement for this SQ.
-        
-        Phase 4A: Returns conservative estimate based on operation type.
-        Future: Could analyze function source code for array allocations.
-        
-        :return: Memory required in bytes
-        :rtype: int
-        """
-        # Memory requirements by function type
-        # Most SQs need minimal memory (just local variables)
-        memory_costs = {
-            'CONST': 64,                # Tiny - just one value
-            'ADD': 128,                 # Two inputs, one output
-            'MULT': 128,
-            'READ_TTCLOCK': 64,
-            'COPY_TTTIME': 256,         # Time structure
-            'VALUES_TO_TTTIME': 256,
-            
-            # Stateful functions need more memory
-            'movingAverage': 4096,      # Buffer for averaging window
-            'sinusoid_sampler': 512,    # Trig computation state
-        }
-        
-        return memory_costs.get(self.function_name, 1024)  # 1KB default
-
-    def _infer_resource_requirements(self):
-        """
-        Infer resource requirements from structural characteristics.
-        
-        Uses port count and criticality to estimate compute and memory needs.
-        Called by Compiler._embed_task_characterization() after graph analysis.
-        
-        Structural signals used:
-        - Number of input ports: More inputs = more buffering = more memory
-        - Number of output ports: More outputs = more compute for fan-out
-        - Criticality: Essential tasks get exclusive access
-        
-        :return: Dict with compute_slots, memory_mb, exclusive
-        :rtype: dict
-        """
-        # Base requirements
-        compute_slots = 1
-        memory_mb = 64
-        exclusive = False
-        
-        # Get port counts
-        num_inputs = len(self.ipps) if hasattr(self, 'ipps') else 0
-        num_outputs = len(self.opps) if hasattr(self, 'opps') else 0
-        
-        # Scale memory by input complexity (each input needs buffer space)
-        # More inputs = more data to buffer before firing
-        memory_mb += num_inputs * 32  # 32MB per input port
-        
-        # High fan-out tasks may need more compute
-        # Tasks with many outputs are often aggregators/distributors
-        if num_outputs > 3:
-            compute_slots = 2
-        
-        # Criticality-based adjustments
-        criticality = getattr(self, 'criticality', 'normal')
-        
-        if criticality == 'essential':
-            # Essential tasks get exclusive access for reliability
-            exclusive = True
-            compute_slots = max(compute_slots, 2)
-            memory_mb = max(memory_mb, 128)  # Ensure sufficient memory
-        elif criticality == 'important':
-            # Important tasks get extra memory buffer
-            memory_mb = max(memory_mb, 96)
-        
-        # Check for streaming pattern (typically needs more resources)
-        if getattr(self, 'is_streaming', False):
-            compute_slots = max(compute_slots, 2)
-            memory_mb += 64  # Extra buffer for streaming
-        
-        # Check for stateful operation (needs persistent memory)
-        if getattr(self, 'is_persistent', False):
-            memory_mb += 32  # State storage overhead
-        
-        return {
-            'compute_slots': compute_slots,
-            'memory_mb': memory_mb,
-            'exclusive': exclusive,
-        }
 
     def setup_args(self,
                    ast_node,

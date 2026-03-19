@@ -34,14 +34,15 @@ def azure_table_range_query(trigger_msg):
     time.sleep(exec_time_ms / 1000)
     batch_size = trigger.get('batch_size', 1000)
     batch_id = trigger.get('batch_id', 0)
+    if sq_state.get('model_provider') is None:
+        from riotbench_provider import get_model_provider
+        sq_state['model_provider'] = get_model_provider('TAXI')
+    batch_samples = sq_state['model_provider'].get_training_batch(batch_size)
     training_data = []
-    for i in range(batch_size):
-        features = [random.uniform(0, 100) for _ in range(4)]
-        mean_val = sum(features) / len(features)
-        target = mean_val + random.gauss(0, 5)
+    for i, sample in enumerate(batch_samples):
         training_data.append({
-            'features': features,
-            'regression_target': target,
+            'features': sample['features'],
+            'regression_target': sample['regression_target'],
             'row_key': 'row_' + str(batch_id) + '_' + str(i),
         })
     sq_state['total_rows_scanned'] += batch_size
@@ -133,8 +134,8 @@ def annotate_dt_class(batch_data):
         from riotbench_provider import get_task_provider
         sq_state['provider'] = get_task_provider('annotate_dt_class')
         sq_state['device_type'] = os.environ.get('TTPYTHON_DEVICE_TYPE', 'server_x86')
-        sq_state['thresholds'] = [33, 66]
-        sq_state['classes'] = ['good', 'average', 'poor']
+        sq_state['thresholds'] = [10.0, 18.5]
+        sq_state['classes'] = ['Bad', 'Good', 'VeryGood']
     exec_time_ms = sq_state['provider'].get_execution_time(sq_state['device_type'])
     time.sleep(exec_time_ms / 1000)
     samples = data.get('training_samples', [])
@@ -143,10 +144,10 @@ def annotate_dt_class(batch_data):
     annotated_samples = []
     for sample in samples:
         features = sample.get('features', [])
-        mean_val = sum(features) / len(features) if features else 0
-        if mean_val < thresholds[0]:
+        classify_val = features[2] if len(features) > 2 else (features[0] if features else 0)
+        if classify_val < thresholds[0]:
             class_label = classes[0]
-        elif mean_val < thresholds[1]:
+        elif classify_val < thresholds[1]:
             class_label = classes[1]
         else:
             class_label = classes[2]
@@ -284,14 +285,25 @@ def mqtt_publish_train(upload_data):
 
 @SQify
 def train_sink(published_data):
-    import os, time
+    import os, time, json
     data = published_data[0]
     arrival_time = published_data[1]
     completion_time = time.time()
-    outfile = os.environ.get('TTPYTHON_OUTPUT_FILE', '/tmp/eval_train_output.txt')
     latency_ms = (completion_time - arrival_time) * 1000
-    with open(outfile, 'a') as f:
-        f.write(str(data.get('batch_id', 0)) + '\n')
+    run_label = os.environ.get('TTPYTHON_RUN_LABEL', '')
+    predicted_ms = float(os.environ.get('TTPYTHON_PREDICTED_MS', '0'))
+    log_entry = {
+        'timestamp': completion_time,
+        'arrival_time': arrival_time,
+        'latency_ms': latency_ms,
+        'workload': 'eval_train',
+        'run_label': run_label,
+        'predicted_ms': predicted_ms,
+    }
+    log_dir = os.environ.get('TTPYTHON_LOG_DIR', '.')
+    log_file = os.path.join(log_dir, 'runtime_log_' + (run_label or 'eval_train') + '.jsonl')
+    with open(log_file, 'a') as f:
+        f.write(json.dumps(log_entry) + '\n')
     print('TRAIN done, latency=' + str(latency_ms) + 'ms')
     return 1
 
@@ -304,16 +316,28 @@ def eval_train(trigger):
         stop_time = start_time + (30000000 * N)
         sampling_time = VALUES_TO_TTTIME(start_time, stop_time)
         sample_window = COPY_TTTIME(A_1, sampling_time)
-        with TTConstraint(name="cloud0"):
+
+        # Data ingestion: needs access to table storage
+        with TTConstraint(components=["storage"]):
             batch_size = 1000
-            train_trigger = train_timer_spout(sample_window, batch_size, TTClock=root_clock, TTPeriod=30000000, TTPhase=0, TTDataIntervalWidth=15000000)
+            train_trigger = train_timer_spout(sample_window, batch_size,
+                                              TTClock=root_clock,
+                                              TTPeriod=30000000,
+                                              TTPhase=0,
+                                              TTDataIntervalWidth=15000000)
             batch_data = azure_table_range_query(train_trigger)
-        with TTConstraint(name="cloud1"):
+
+        # Linear regression branch: needs compute
+        with TTConstraint(components=["compute"]):
             lr_model = linear_regression_train(batch_data)
-        with TTConstraint(name="cloud2"):
+
+        # Decision tree branch: needs compute
+        with TTConstraint(components=["compute"]):
             annotated_data = annotate_dt_class(batch_data)
             dt_model = decision_tree_train(annotated_data)
-        with TTConstraint(name="cloud3"):
+
+        # Upload + publish: needs blob storage and MQTT broker
+        with TTConstraint(components=["storage", "mqtt_broker"]):
             uploaded = azure_blob_upload(lr_model, dt_model)
             published = mqtt_publish_train(uploaded)
             result = train_sink(published)

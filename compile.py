@@ -152,7 +152,7 @@ def _compile_multiple(file_paths: List[str], out_path: str, args) -> int:
             draw_graph(graph, individual_png)
             print(f"      Individual graph image: {individual_png}")
 
-    # Step 2: Generate app_ids and priorities
+    # Step 2: Generate app_ids
     if args.app_ids:
         if len(args.app_ids) != len(graphs):
             print(f"Error: --app-ids count ({len(args.app_ids)}) must match file count ({len(graphs)})")
@@ -162,20 +162,14 @@ def _compile_multiple(file_paths: List[str], out_path: str, args) -> int:
         # Auto-generate from file names
         app_ids = [name.replace('eval_', '').replace('_', '') for name in file_names]
 
-    if args.priorities:
-        if len(args.priorities) != len(graphs):
-            print(f"Error: --priorities count ({len(args.priorities)}) must match file count ({len(graphs)})")
-            return 1
-        priorities = args.priorities
-    else:
-        priorities = list(range(len(graphs)))
-
     # Step 3: Combine via SSPG
     print(f"\n[2/3] Combining {len(graphs)} graphs via SSPG unordered parallel composition...")
     print(f"      App IDs: {app_ids}")
-    print(f"      Priorities: {priorities}")
 
-    combined = combine(*graphs, app_ids=app_ids, priorities=priorities)
+    combined = combine(*graphs, app_ids=app_ids)
+
+    if graphs[0].deployment_spec:
+        combined.deployment_spec = graphs[0].deployment_spec
 
     # Step 4: Save combined graph
     combined_pickle = f"{out_path}combined_graph.pickle"
@@ -223,8 +217,13 @@ def _visualize_combined(combined, output_path: str):
         for i, app_id in enumerate(combined.app_ids):
             app_colors[app_id] = base_colors[i % len(base_colors)]
         
-        # Create subgraphs for each application
-        for app_id in combined.app_ids:
+        # Create subgraphs: first app, shared clock, remaining apps
+        # Graphviz lays out clusters left-to-right in creation order,
+        # so inserting the shared clock chain after the first app
+        # centres it between the application subgraphs.
+        has_shared = hasattr(combined, 'shared_boilerplate') and combined.shared_boilerplate
+        
+        for idx, app_id in enumerate(combined.app_ids):
             with dot.subgraph(name=f'cluster_{app_id}') as sub:
                 sub.attr(label=app_id, style='rounded', bgcolor='#F5F5F5')
                 
@@ -233,14 +232,36 @@ def _visualize_combined(combined, output_path: str):
                     sub.node(sq.sq_name, 
                             label=sq.sq_name.replace(f'{app_id}__', ''),
                             fillcolor=app_colors.get(app_id, '#CCCCCC'))
+            
+            # Insert shared clock chain after the first app cluster
+            if idx == 0 and has_shared:
+                with dot.subgraph(name='cluster_shared') as sub:
+                    sub.attr(label='Shared Clock Chain', style='rounded,dashed',
+                             bgcolor='#E8E8E8', color='#666666')
+                    for sq in combined.shared_boilerplate:
+                        display = sq.sq_name.replace('shared__', '')
+                        sub.node(sq.sq_name, label=display,
+                                fillcolor='#FFFFFF', style='filled')
+        
+        # Force horizontal layout: app1 — shared clock — app2
+        # Invisible edges constrain Graphviz to place shared cluster between apps
+        if has_shared and len(combined.app_ids) >= 2:
+            first_app_sqs = combined.get_sqs_for_app(combined.app_ids[0])
+            second_app_sqs = combined.get_sqs_for_app(combined.app_ids[1])
+            shared_anchor = combined.shared_boilerplate[0].sq_name
+            if first_app_sqs:
+                dot.edge(first_app_sqs[0].sq_name, shared_anchor,
+                         style='invis', constraint='true')
+            if second_app_sqs:
+                dot.edge(shared_anchor, second_app_sqs[0].sq_name,
+                         style='invis', constraint='true')
         
         # Add synthetic nodes (outside clusters)
         dot.node('SUPER_TRIGGER', 'SUPER_TRIGGER', 
                 shape='diamond', fillcolor='#FF6B6B', fontcolor='white')
         dot.node('BARRIER_JOIN', 'BARRIER_JOIN',
                 shape='diamond', fillcolor='#FF6B6B', fontcolor='white')
-        dot.node('SUPER_RESULT', 'SUPER_RESULT',
-                shape='octagon', fillcolor='#FF6B6B', fontcolor='white')
+
         
         # Add internal dataflow edges (within each app)
         ipp_to_sq = combined.get_ipp_to_sq_dict()
@@ -267,14 +288,15 @@ def _visualize_combined(combined, output_path: str):
                 dot.edge(sink_sq.sq_name, 'BARRIER_JOIN',
                         color='#008000', style='dashed', penwidth='2')
         
-        # Barrier to result
-        dot.edge('BARRIER_JOIN', 'SUPER_RESULT', color='#0000FF', penwidth='2')
+        # Shared boilerplate source edge
+        if hasattr(combined, 'shared_boilerplate') and combined.shared_boilerplate:
+            for sq in combined.shared_boilerplate:
+                if getattr(sq, 'function_name', '') == 'READ_TTCLOCK':
+                    dot.edge('SUPER_TRIGGER', sq.sq_name,
+                            color='#FF0000', style='dashed', penwidth='2')
         
-        # Sync edge (SUPER_TRIGGER -> SUPER_RESULT)
-        dot.edge('SUPER_TRIGGER', 'SUPER_RESULT', 
-                color='#800080', style='dotted', penwidth='2',
-                constraint='false', label='sync')
         
+
         # Render
         output_base = output_path.rsplit('.', 1)[0]
         dot.render(output_base, format='png', cleanup=True)
@@ -282,7 +304,6 @@ def _visualize_combined(combined, output_path: str):
     except ImportError:
         # Fallback to networkx/matplotlib
         _visualize_combined_fallback(combined, output_path)
-
 
 def _visualize_combined_fallback(combined, output_path: str):
     """Fallback visualization using networkx if graphviz not available."""

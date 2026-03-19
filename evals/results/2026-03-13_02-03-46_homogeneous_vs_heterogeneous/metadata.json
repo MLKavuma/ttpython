@@ -1,0 +1,43 @@
+{
+  "experiment": "homogeneous_vs_heterogeneous",
+  "timestamp": "2026-03-13T02:03:46.417104",
+  "git_hash": "78dcec6",
+  "python_version": "3.12.12",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "deployment": "cluster_c1_homogeneous.yaml",
+  "deployment_path": "evals/deployments/cluster_c1_homogeneous.yaml",
+  "device_profiles": {
+    "device_a": {
+      "type": "unknown",
+      "cpu_speed": 1.58,
+      "memory_size": 1073741824,
+      "supports_concurrent": false
+    },
+    "device_b": {
+      "type": "unknown",
+      "cpu_speed": 1.58,
+      "memory_size": 1073741824,
+      "supports_concurrent": false
+    },
+    "device_c": {
+      "type": "unknown",
+      "cpu_speed": 1.58,
+      "memory_size": 1073741824,
+      "supports_concurrent": false
+    }
+  },
+  "workloads": [
+    "eval_etl",
+    "eval_stats",
+    "eval_pred",
+    "eval_train"
+  ],
+  "strategies": [
+    "qpf_makespan",
+    "random",
+    "static"
+  ],
+  "trials_per_stochastic_cell": 30,
+  "qpf_internal_trials": 1000,
+  "notes": "Deterministic strategies (static, greedy) run 1 trial. Stochastic strategies (qpf_*, random) run N trials with seed=trial_id."
+}

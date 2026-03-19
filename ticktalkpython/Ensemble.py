@@ -859,6 +859,18 @@ class TTEnsemble():
         self.runtime_config['configured_by_runtime_manager'] = True
         self.logger.info(f"Runtime configuration synchronized with RuntimeManager")
 
+    def _is_process_alive(self, p):
+        """Check process liveness across both sim and phy modes.
+        - Phy mode: proc_pool contains PhysProcess wrappers with .process (mp.Process)
+        - Sim mode: proc_pool contains simpy.Process objects with .is_alive property
+        """
+        if hasattr(p, 'process'):  # PhysProcess wrapper (phy mode)
+            return p.process.is_alive()
+        elif hasattr(p, 'is_alive'):  # simpy Process (sim mode)
+            return p.is_alive  # property, not method call
+        return False
+
+
     def _send_heartbeat_to_runtime_manager(self):
         """
         Send heartbeat message to RuntimeManager.
@@ -876,7 +888,7 @@ class TTEnsemble():
             'device_id': self.name,
             'timestamp': current_time,
             'status': 'active',
-            'process_count': len([p for p in (self.proc_pool or []) if p.process.is_alive()]),
+            'process_count': len([p for p in (self.proc_pool or []) if self._is_process_alive(p)]),
             'load': self._get_current_load(),
             'memory_usage': self._get_memory_usage()
         }
@@ -924,7 +936,7 @@ class TTEnsemble():
         """Get current system load metric."""
         # Simple load estimation based on active processes
         try:
-            active_processes = sum(1 for p in (self.proc_pool or []) if p.process.is_alive())
+            active_processes = sum(1 for p in (self.proc_pool or []) if self._is_process_alive(p))
             total_processes = len(self.proc_pool or [])
             return active_processes / max(total_processes, 1)
         except:

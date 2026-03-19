@@ -32,12 +32,14 @@ Usage:
     
     # Multi-app
     mapper = SmartMapper(unified_graph, deployment_yaml, multi_app=True)
-    mappings = mapper.optimize_multi_app(strategy='greedy_priority')
+    mappings = mapper.optimize_multi_app(strategy='greedy')
 """
 import yaml
 import random
 from collections import defaultdict
 from typing import Dict, List, Set, Tuple, Optional, Union
+import networkx as nx
+from intervaltree import IntervalTree
 from . import Query
 
 from .UnifiedGraph import UnifiedPlacementGraph, PlacementNode
@@ -55,7 +57,7 @@ class SmartMapper:
     Multi-app mode: Delegates to MultiAppMapper for coordination
     """
     
-    def __init__(self, unified_graph: UnifiedPlacementGraph, 
+    def __init__(self, unified_graph: Optional[UnifiedPlacementGraph], 
                  deployment_yaml: Optional[str] = None,
                  multi_app: Optional[bool] = None):
         """
@@ -86,16 +88,20 @@ class SmartMapper:
                 self._init_single_app(deployment_yaml)
             else:
                 # Use all nodes if no deployment filtering
-                self.filtered_nodes = unified_graph.nodes
-                self.filtered_edges = unified_graph.edges
-                logger.info(f"  {len(self.filtered_nodes)} placement options (no filtering)")
+                if unified_graph is not None:
+                    self.candidate_nodes = unified_graph.nodes
+                    self.candidate_edges = unified_graph.edges
+                    logger.info(f"  {len(self.candidate_nodes)} placement options (no filtering)")
+                else:
+                    self.candidate_nodes = []
+                    self.candidate_edges = []
     
     def _init_single_app(self, deployment_yaml: str):
         """Initialize for single-app mode with deployment filtering."""
         self.active_ensemble_names = self._load_active_ensemble_names(deployment_yaml)
-        self.filtered_nodes = self._filter_active_devices()
-        self.filtered_edges = self._filter_active_edges()
-        logger.info(f"  {len(self.filtered_nodes)} placement options after filtering")
+        self.candidate_nodes = self._filter_active_devices()
+        self.candidate_edges = self._filter_active_edges()
+        logger.info(f"  {len(self.candidate_nodes)} placement options after filtering")
 
     
     def _load_active_ensemble_names(self, deployment_yaml: str) -> List[str]:
@@ -117,7 +123,7 @@ class SmartMapper:
         """Filter edges to only active nodes."""
         return [
             (src, dst, sym) for src, dst, sym in self.unified_graph.edges
-            if src in self.filtered_nodes and dst in self.filtered_nodes
+            if src in self.candidate_nodes and dst in self.candidate_nodes
         ]
     
     # ========== SINGLE-APP OPTIMIZATION ==========
@@ -139,7 +145,7 @@ class SmartMapper:
         #if self.multi_app:
         #    raise ValueError("Use optimize_multi_app() for multi-app mode")
         
-        if not self.filtered_nodes:
+        if not self.candidate_nodes:
             logger.error("No feasible placements — cannot optimize")
             self.convergence_history = [] if track_convergence else None
             return {}
@@ -151,31 +157,39 @@ class SmartMapper:
                    f"deadline_constrained={deadline_constrained}")
         
         best_mapping = None
+        # Initialize best score to infinity — any valid mapping will improve on this
         best_score = float('inf') if objective != "throughput" else float('-inf')
         initial_score = None
         
-        # Convergence tracking
+        # Convergence tracking — records how the best score improves over trials
         convergence_history: List[Dict] = []
         improvement_trials: List[int] = []
         
-        # Track deadline rejections
+        # Track how many mappings are rejected for violating deadline constraints
         deadline_rejections = 0
         
+        # MAIN SEARCH LOOP: sample → evaluate → select, repeated for N trials
         for i in range(trials):
+            # STEP 1 — SAMPLE: generate one random valid mapping from the placement space
+            # Each SQ gets a randomly chosen device from its eligible set
             mapping = self._random_valid_mapping()
             if not mapping:
                 continue
             
-            # Check deadline feasibility first
+            # Optional: reject mappings that violate deadline constraints before evaluation
             if deadline_constrained and not self._is_deadline_feasible(mapping):
                 deadline_rejections += 1
                 continue
             
+            # STEP 2 — EVALUATE: compute the objective score for this complete mapping
+            # For makespan: deterministic critical path analysis over the DAG
             score = self._evaluate(mapping, objective)
             
             if initial_score is None:
                 initial_score = score
             
+            # STEP 3 — SELECT: keep this mapping only if it improves on the best seen so far
+            # For makespan/energy: lower is better. For throughput: higher is better.
             improve = (objective != "throughput" and score < best_score) or \
                     (objective == "throughput" and score > best_score)
             
@@ -201,7 +215,7 @@ class SmartMapper:
         
         logger.info(f"Optimization complete: best {objective} = {best_score:.6f}")
         
-        # Store convergence history
+        # Store convergence history for analysis
         if track_convergence:
             self.convergence_history = convergence_history
             self.convergence_summary = {
@@ -217,7 +231,8 @@ class SmartMapper:
             self.convergence_history = None
             self.convergence_summary = None
         
-        # Compute placement alternatives for runtime adaptation
+        # After optimization: pre-compute ranked device alternatives per SQ
+        # for use by RuntimeManager during runtime adaptation (device failure recovery)
         if best_mapping:
             self.placement_alternatives = self._compute_placement_alternatives(objective)
         
@@ -241,27 +256,87 @@ class SmartMapper:
         return self.optimization_objective
     
     def _random_valid_mapping(self) -> Dict[str, str]:
-        """Generate random valid mapping for single app."""
-        if not self.filtered_nodes:
+        """Generate one random valid mapping by picking one eligible device per SQ."""
+        if not self.candidate_nodes:
             logger.warning("No placement options — returning empty mapping")
             return {}
         
         mapping = {}
+        # Group all PlacementNodes by their SQ name — each SQ has one node per eligible device
         sq_to_nodes = defaultdict(list)
-        for node in self.filtered_nodes:
+        for node in self.candidate_nodes:
             sq_to_nodes[node.sq.sq_name].append(node)
         
+        # For each SQ, randomly pick one of its eligible devices (uniform random choice)
         for sq_name, nodes in sq_to_nodes.items():
             chosen = random.choice(nodes)
             mapping[sq_name] = chosen.device
         
+        # Result: a complete mapping {sq_name → device_name} for every SQ in the graph
+        return mapping
+    
+    def _greedy_mapping(self, objective: str = "makespan") -> Dict[str, str]:
+        """
+        Generate a greedy mapping by picking the locally best device per SQ.
+        
+        For makespan: picks the device with lowest execution_time for each SQ.
+        For energy: picks the device with lowest energy_cost for each SQ.
+        
+        This is the strategy that creates device contention — all parallel tasks
+        pile onto the fastest device because it's locally optimal for each one,
+        but this serializes parallel branches and destroys global parallelism.
+        """
+        if not self.candidate_nodes:
+            return {}
+        
+        mapping = {}
+        sq_to_nodes = defaultdict(list)
+        for node in self.candidate_nodes:
+            sq_to_nodes[node.sq.sq_name].append(node)
+        
+        for sq_name, nodes in sq_to_nodes.items():
+            if objective == "energy":
+                # Pick device with lowest energy cost
+                best = min(nodes, key=lambda n: n.energy_cost if n.energy_cost is not None else float('inf'))
+            else:
+                # Pick device with lowest execution time (fastest)
+                best = min(nodes, key=lambda n: n.execution_time if n.execution_time is not None else float('inf'))
+            mapping[sq_name] = best.device
+        
+        return mapping
+
+    def greedy_baseline(self, objective: str = "makespan") -> Dict[str, str]:
+        """
+        Public interface for greedy placement baseline.
+        
+        Returns the greedy mapping along with its evaluated score.
+        Used as a baseline in experiments to demonstrate why local
+        optimization (best device per task) is globally suboptimal.
+        
+        :param objective: 'makespan' or 'energy'
+        :return: Mapping {sq_name: device_name}
+        """
+        mapping = self._greedy_mapping(objective)
+        
+        if mapping:
+            score = self._evaluate(mapping, objective)
+            logger.info(f"Greedy baseline ({objective}): {score:.6f}")
+            
+            # Log device load distribution to expose contention
+            device_counts = defaultdict(int)
+            for device in mapping.values():
+                device_counts[device] += 1
+            logger.info(f"Greedy device load: {dict(device_counts)}")
+        
         return mapping
     
     def _evaluate(self, mapping: Dict[str, str], objective: str) -> float:
-        """Evaluate single-app mapping."""
+        """Evaluate a complete mapping by computing its objective score deterministically."""
         if not mapping:
             return float('inf') if objective != "throughput" else float('-inf')
         
+        # Delegate to ObjectiveCalculator — the mapping is evaluated as a whole,
+        # not per-SQ. This is what captures parallelism and communication trade-offs.
         if objective == "makespan":
             return self.calc.calculate_makespan(mapping, self.unified_graph)
         elif objective == "energy":
@@ -285,7 +360,7 @@ class SmartMapper:
         
         # Group nodes by SQ
         sq_to_nodes = defaultdict(list)
-        for node in self.filtered_nodes:
+        for node in self.candidate_nodes:
             sq_to_nodes[node.sq.sq_name].append(node)
         
         # For each SQ, evaluate each possible device placement
@@ -456,19 +531,18 @@ class SmartMapper:
         return None
     
     # ========== MULTI-APP COORDINATION ==========
-    
     def coordinated_qpf_mapping(self, graphs, ensemble_infos, app_configs, 
                                  device_allocations=None, objective='makespan', 
                                  trials=1000, device_profile_manager=None):
         """
         Coordinated QPF mapping for multiple applications.
         
-        Optimizes placement for each app in priority order, respecting existing
-        allocations and co-location rules.
-        
+        Optimizes placement for each app, computing multitenancy
+        scenarios for shared devices.
+              
         :param graphs: List of TTGraph objects
         :param ensemble_infos: Available ensembles
-        :param app_configs: {app_id: {'priority': int, 'shareable': bool, 'criticality': str, 'graph': TTGraph}}
+        :param app_configs: {app_id: {'graph': TTGraph}}
         :param device_allocations: Current allocation state (for incremental mode)
         :param objective: Optimization objective ('makespan' or 'energy')
         :param trials: Number of optimization trials per app
@@ -482,12 +556,9 @@ class SmartMapper:
         # Store device_profile_manager for multitenancy calculations
         self.device_profile_manager = device_profile_manager
         
-        # Sort apps by priority (lower number = higher priority)
-        sorted_apps = sorted(app_configs.keys(), key=lambda x: app_configs[x].get('priority', 999))
-        
         all_mappings = {}
         
-        for app_id in sorted_apps:
+        for app_id in app_configs:
             app_config = app_configs[app_id]
             graph = app_config.get('graph')
             
@@ -495,19 +566,15 @@ class SmartMapper:
                 logger.warning(f"No graph found for app {app_id}, skipping")
                 continue
             
-            # Filter ensembles based on availability and co-location rules
-            available_ensembles = Mapper._filter_available_ensembles(
-                ensemble_infos,
-                device_allocations,
-                app_config.get('shareable', False)
-            )
+            # All devices available — multitenancy handles resource sharing
+            available_ensembles = list(ensemble_infos)
             
             if not available_ensembles:
                 logger.warning(f"No available ensembles for app {app_id}")
                 continue
             
             # Build single-app unified graph for optimization
-            single_app_data = {app_id: {'graph': graph, 'priority': app_config.get('priority', 0)}}
+            single_app_data = {app_id: {'graph': graph}}
             ensemble_dict = {ens.name: ens for ens in available_ensembles}
             
             try:
@@ -515,8 +582,8 @@ class SmartMapper:
                 
                 # Optimize this single app
                 self.unified_graph = single_unified
-                self.filtered_nodes = single_unified.nodes
-                self.filtered_edges = single_unified.edges
+                self.candidate_nodes = single_unified.nodes
+                self.candidate_edges = single_unified.edges
                 self.multi_app = False  # Temporarily disable multi-app mode
                 
                 app_mapping = self.optimize(objective=objective, trials=trials)
@@ -524,18 +591,14 @@ class SmartMapper:
                 if app_mapping:
                     all_mappings[app_id] = app_mapping
                     
-                    # Update device allocations with prefixed SQ names
-                    # CRITICAL: Use prefixed names (app_id_sq_name) for consistency with deployment
+                    # Update device allocations (multi-app per device)
                     for sq_name, device_name in app_mapping.items():
                         if device_name not in device_allocations:
-                            device_allocations[device_name] = {
-                                'app_id': app_id,
-                                'shareable': app_config.get('shareable', False),
-                                'sqs': []
-                            }
-                        # Use prefixed name to match deployment phase naming
-                        prefixed_sq_name = f"{app_id}_{sq_name}"
-                        device_allocations[device_name]['sqs'].append(prefixed_sq_name)
+                            device_allocations[device_name] = {'apps': {}}
+                        apps = device_allocations[device_name]['apps']
+                        if app_id not in apps:
+                            apps[app_id] = []
+                        apps[app_id].append(f"{app_id}_{sq_name}")
                     
                     logger.info(f"QPF optimized app {app_id}: {len(app_mapping)} SQs, "
                                f"{objective} objective")
@@ -557,19 +620,20 @@ class SmartMapper:
                 if app_id in fallback:
                     all_mappings[app_id] = fallback[app_id]
 
-            # Identify shared devices and compute multitenancy scenarios
-            self.multitenancy_scenarios = {}
-            shared_devices = self._identify_shared_devices(all_mappings)
-            if shared_devices:
-                self.multitenancy_scenarios = self._compute_multitenancy_scenarios(
-                    shared_devices, all_mappings, app_configs)
-                logger.info(f"Computed multitenancy scenarios for {len(shared_devices)} shared devices")
-            else:
-                logger.info("No shared devices - no multitenancy scenarios needed")
+            # Identify shared devices and compute multitenancy scenarios (after all apps mapped)
+        self.multitenancy_scenarios = {}
+        shared_devices = self._identify_shared_devices(all_mappings)
+        if shared_devices:
+            self.multitenancy_scenarios = self._compute_multitenancy_scenarios(
+                shared_devices, all_mappings, app_configs)
+            logger.info(f"Computed multitenancy scenarios for {len(shared_devices)} shared devices")
+        else:
+            logger.info("No shared devices - no multitenancy scenarios needed")
         
         return all_mappings
-    # ========== COMBINED GRAPH OPTIMIZATION ==========
     
+
+    # ========== COMBINED GRAPH OPTIMIZATION ==========
     def optimize_combined_graph(self, combined_graph, ensemble_infos, 
                                  objective: str = 'makespan',
                                  trials: int = 1000,
@@ -597,24 +661,26 @@ class SmartMapper:
         
         # Build unified placement graph treating CombinedGraph as single app
         # This allows QPF to optimize across ALL SQs simultaneously
+
         unified_apps = {
             'combined': {
                 'graph': combined_graph,
-                'priority': 0
             }
         }
         ensemble_dict = {ens.name: ens for ens in ensemble_infos}
         
         try:
-            unified_graph = UnifiedPlacementGraph(unified_apps, ensemble_dict) # visualization
+            unified_graph = UnifiedPlacementGraph(unified_apps, ensemble_dict) # bipartite graph needs visualization
             
-            # Configure for single-app optimization
-            self.unified_graph = unified_graph
-            self.filtered_nodes = unified_graph.nodes
-            self.filtered_edges = unified_graph.edges # what edges
+            # Treat CombinedGraph as single app
+            self.unified_graph = unified_graph # stores the UnifiedPlacementGraph object as an attribute on self
+            self.candidate_nodes = unified_graph.nodes # access the nodes attribute of unified graph and store it as an instance attribute
+            # an node here represents all feasible (SQ, device) placement options
+            self.candidate_edges = unified_graph.edges # access the edges attribute of unified_graph and store it as an instance attribute
+            # dataflow dependencies expanded across placement options
             self.multi_app = False
             
-            # Run QPF optimization on entire combined graph
+            # Run QPF optimization on unified graph (placement spcae) to return flat mapping
             logger.info(f"Running QPF optimization: {objective}, {trials} trials")
             flat_mapping = self.optimize(objective=objective, trials=trials)
             
@@ -650,6 +716,59 @@ class SmartMapper:
             logger.info("No shared devices - no multitenancy scenarios needed")
         
         return flat_mapping, app_mappings
+    
+    def detect_single_app_contention(self, graph, mapping, device_profile_manager=None):
+        """
+        Detect contention among parallel SQs within a single app.
+        
+        A single app can have parallel branches (fork-join) where multiple SQs
+        are mapped to the same device with overlapping execution windows.
+        This reuses the existing contention detection machinery by wrapping
+        the single app's data in the multi-app format.
+        
+        :param graph: TTGraph (single app)
+        :param mapping: {sq_name: device_name}
+        :param device_profile_manager: Optional device profile manager
+        :return: multitenancy_scenarios dict (same format as multi-app path)
+        """
+        self.device_profile_manager = device_profile_manager
+        app_id = getattr(graph, 'graph_name', 'default') or 'default'
+        
+        # Find devices with >1 SQ from this app
+        device_sqs = {}
+        for sq_name, device_name in mapping.items():
+            if device_name not in device_sqs:
+                device_sqs[device_name] = []
+            device_sqs[device_name].append(sq_name)
+        
+        # Wrap as "shared devices" — same device hosts multiple SQs from this app
+        busy_devices = {dev: [app_id] for dev, sqs in device_sqs.items() if len(sqs) > 1}
+        
+        if not busy_devices:
+            logger.info("No devices with multiple SQs — no intra-app contention possible")
+            return {}
+        
+        logger.info(f"Checking {len(busy_devices)} devices for intra-app contention: "
+                    f"{list(busy_devices.keys())}")
+        
+        # Build formats expected by existing machinery
+        app_configs = {app_id: {
+            'graph': graph,
+            'hyperperiod': getattr(graph, 'hyperperiod', 1000),
+        }}
+        all_mappings = {app_id: mapping}
+        
+        scenarios = self._compute_multitenancy_scenarios(
+            busy_devices, all_mappings, app_configs)
+        
+        if scenarios:
+            logger.info(f"Intra-app contention detected on {len(scenarios)} devices")
+        else:
+            logger.info("No temporal contention found — all parallel SQs have non-overlapping windows")
+        
+        self.multitenancy_scenarios = scenarios
+        return scenarios
+
     
     def _static_mapping_for_combined(self, combined_graph, ensemble_infos) -> Dict[str, str]:
         """Fallback static mapping for combined graph."""
@@ -695,7 +814,7 @@ class SmartMapper:
     def _compute_app_execution_demand(self, app_id, device_name, all_mappings, app_configs):
         """
         Compute total execution time demand for an app on a specific device.
-        Returns time in milliseconds per hyperperiod.
+        Returns time in milliseconds.
         """
         graph = app_configs[app_id]['graph']
         mapping = all_mappings[app_id]
@@ -711,101 +830,270 @@ class SmartMapper:
     
     def _compute_multitenancy_scenarios(self, shared_devices, all_mappings, app_configs):
         """
-        For shared devices, compute static resource allocation with round-robin time-slicing.
-        Uses device-specific execution times and validates deadline constraints.
+        Contention-aware multitenancy scheduling.
         
-        Implements TRUE time-slicing: interleaves SQs from different apps in round-robin fashion
-        rather than running all SQs from one app before moving to the next.
+        Instead of allocating time slots for ALL co-located SQs, this:
+        1. Computes execution windows per app via topological DAG traversal
+           (same max-over-predecessors principle as ObjectiveCalculator.calculate_makespan)
+        2. Detects actual temporal contention (cross-app overlaps on shared devices)
+        3. Generates scheduling directives ONLY for contending SQs
+        
+        SQs that don't contend run unconstrained — no metadata, fire on token arrival.
+        
+        Falls back to exhaustive scheduling if timing analysis fails.
         
         Returns: {device_name: {sq_id: {'offset': X, 'duration': Y}}}
+                 Only contains entries for SQs that actually contend.
         """
         scenarios = {}
         
-        for device_name, app_list in shared_devices.items():
-            # Get device profile for accurate execution time calculation
-            device_profile = self._get_device_profile_for_mapping(device_name, app_configs)
-            
-            # Use maximum hyperperiod across apps
-            hyperperiod = max([app_configs[aid]['hyperperiod'] for aid in app_list])
-            
-            # Collect all SQs for this device, organized by app
-            app_sqs = {}  # {app_id: [(sq, execution_time), ...]}
-            
-            for app_id in app_list:
-                app_sqs[app_id] = []
-                graph = app_configs[app_id]['graph']
-                mapping = all_mappings[app_id]
-                
-                for sq in graph.sqs:
-                    if mapping.get(sq.sq_name) == device_name:
-                        # Get base time (accurate complexity-based estimate)
-                        base_time = sq.execution_time_estimates.get('default')
-                        if base_time is None:
-                            logger.warning(f"SQ {sq.sq_name} has no 'default' execution time estimate, using 10ms fallback")
-                            base_time = 10
-                        
-                        # Calculate device-specific execution time with safety margin
-                        execution_time = device_profile.calculate_execution_time(base_time)
-                        execution_time *= 1.10  # Add 10% safety buffer
-                        
-                        # Validate against deadline if present
-                        if sq.deadline_budget_us is not None:
-                            deadline_ms = sq.deadline_budget_us / 1000.0
-                            if execution_time > deadline_ms:
-                                raise ValueError(
-                                    f"SQ '{app_id}_{sq.sq_name}' execution time ({execution_time:.2f}ms) "
-                                    f"exceeds deadline ({deadline_ms:.2f}ms) on device '{device_name}'. "
-                                    f"Cannot deploy with this configuration."
-                                )
-                            logger.debug(f"SQ {app_id}_{sq.sq_name}: execution={execution_time:.2f}ms, deadline={deadline_ms:.2f}ms ✓")
-                        
-                        app_sqs[app_id].append((sq, execution_time))
-            
-            # Now allocate in round-robin fashion: App1-SQ1, App2-SQ1, App1-SQ2, App2-SQ2, ...
+        # Collect all unique app_ids across shared devices
+        all_app_ids = set()
+        for app_list in shared_devices.values():
+            all_app_ids.update(app_list)
+        
+        # Step 1: Compute execution windows for each app
+        all_windows = {}
+        for app_id in all_app_ids:
+            graph = app_configs[app_id]['graph']
+            mapping = all_mappings[app_id]
+            all_windows[app_id] = self._compute_execution_windows(
+                graph, mapping, app_configs)
+        
+        # Step 2: Detect actual contention per shared device
+        contention_groups = self._detect_contention_groups(all_windows, shared_devices)
+        
+        # Step 3: Generate scheduling directives for contending SQs only
+        for device_name, conflicts in contention_groups.items():
             device_schedule = {}
-            current_offset = 0
             
-            # Find maximum number of SQs any app has on this device
-            max_sqs_per_app = max(len(sqs) for sqs in app_sqs.values())
+            # Collect all SQs involved in any conflict on this device
+            contending_sqs = {}  # {(app_id, sq_name): window}
+            for conflict in conflicts:
+                app_a, sq_name_a, window_a = conflict['sq_a']
+                app_b, sq_name_b, window_b = conflict['sq_b']
+                contending_sqs[(app_a, sq_name_a)] = window_a
+                contending_sqs[(app_b, sq_name_b)] = window_b
             
-            # Round-robin: for each "round", take one SQ from each app
-            for round_idx in range(max_sqs_per_app):
-                for app_id in sorted(app_list):  # Sorted for deterministic ordering
-                    app_sq_list = app_sqs[app_id]
-                    
-                    # Does this app have an SQ for this round?
-                    if round_idx < len(app_sq_list):
-                        sq, execution_time = app_sq_list[round_idx]
-                        sq_id = f"{app_id}_{sq.sq_name}"
-                        
-                        # Allocate time slot
-                        device_schedule[sq_id] = {
-                            'offset': current_offset,
-                            'duration': execution_time
-                        }
-                        
-                        logger.debug(f"Round {round_idx}: Allocated {sq_id} at [{current_offset:.2f}-{current_offset + execution_time:.2f}]ms")
-                        
-                        # Next SQ starts immediately after this one
-                        current_offset += execution_time
+            # Sort by original ready_time to preserve dataflow ordering
+            sorted_sqs = sorted(contending_sqs.items(),
+                                key=lambda x: x[1]['ready_time'])
             
-            # Validate total allocation fits in hyperperiod
-            if current_offset > hyperperiod:
-                raise ValueError(
-                    f"Device '{device_name}' oversubscribed: "
-                    f"Total allocated time ({current_offset:.2f}ms) exceeds hyperperiod ({hyperperiod}ms). "
-                    f"Apps: {app_list}"
-                )
+            # For timesliced mode: we don't pre-compute slices.
+            # Each contending SQ gets a dedicated OS process at the device,
+            # and the Linux CFS scheduler handles interleaving automatically.
+            # We only record that these SQs contend and their total durations.
+            total_scheduled = 0.0
+            for (app_id, sq_name), window in sorted_sqs:
+                sq_id = f"{app_id}_{sq_name}"
+                device_schedule[sq_id] = {
+                    'mode': 'timesliced',
+                    'total_duration': window['exec_time'],
+                }
+                total_scheduled += window['exec_time']
             
             scenarios[device_name] = device_schedule
             
-            slack_time = hyperperiod - current_offset
-            logger.info(f"Device '{device_name}': round-robin allocated {len(device_schedule)} SQs "
-                       f"across {len(app_list)} apps (total={current_offset:.2f}ms, "
-                       f"slack={slack_time:.2f}ms, hyperperiod={hyperperiod}ms)")
+            # Log schedule detail
+            total_on_device = sum(
+                1 for app_id in shared_devices[device_name]
+                for sq_name, w in all_windows.get(app_id, {}).items()
+                if w['device'] == device_name)
+            
+            for sq_id, sched in device_schedule.items():
+                logger.debug(
+                    f"Timesliced: {sq_id} duration={sched['total_duration']:.2f}ms "
+                    f"(OS CFS handles interleaving)")
+            
+            logger.info(
+                f"Device '{device_name}': {len(device_schedule)} SQs need process isolation "
+                f"out of {total_on_device} co-located "
+                f"({total_on_device - len(device_schedule)} unconstrained)")
+        
+        # Log devices with sharing but no contention
+        for device_name in shared_devices:
+            if device_name not in scenarios:
+                logger.info(
+                    f"Device '{device_name}': shared by "
+                    f"{len(shared_devices[device_name])} apps but NO temporal "
+                    f"contention — all SQs run unconstrained")
         
         return scenarios
     
+    def _compute_execution_windows(self, graph, mapping, app_configs):
+        """
+        Compute per-SQ execution windows via topological DAG traversal.
+        
+        Uses the same max-over-predecessors principle as
+        ObjectiveCalculator.calculate_makespan, but returns the full timing
+        breakdown rather than just the final makespan value.
+        
+        Each app starts at time 0 (its trigger). The execution window represents
+        when each SQ would arrive at its mapped device and how long it needs.
+        
+        Parallel SQs on the same device are allowed to have overlapping windows.
+        Contention scheduling (not this method) decides how to resolve overlaps.
+        
+        :param graph: TTGraph or VirtualGraph with .sqs attribute
+        :param mapping: {sq_name: device_name} (unprefixed names)
+        :param app_configs: app_configs dict (for device profile lookup)
+        :return: {sq_name: {'device': str, 'ready_time': float, 'exec_time': float,
+                            'start_time': float, 'finish_time': float}}
+        """
+        # Reuse cached DAG from graph object
+        G = graph.get_dag()
+        
+        if not G.nodes:
+            return {}
+        
+        sq_by_name = {name: data['sq'] for name, data in G.nodes(data=True)}
+        topo_order = list(nx.topological_sort(G))
+        
+        # Cache device profiles to avoid redundant lookups
+        device_profiles = {}
+        
+        finish_time = {}
+        windows = {}
+        
+        for sq_name in topo_order:
+            sq = sq_by_name[sq_name]
+            device = mapping.get(sq_name)
+            
+            if device is None:
+                # Unmapped SQ (e.g., synthetic triggers) — skip but set finish=0
+                finish_time[sq_name] = 0.0
+                continue
+            
+            # Ready time = max over all predecessors' finish times
+            ready_time = 0.0
+            for pred_name in G.predecessors(sq_name):
+                pred_finish = finish_time.get(pred_name, 0.0)
+                pred_device = mapping.get(pred_name)
+                
+                if pred_device and pred_device != device:
+                    try:
+                        from .NetworkTopology import get_network_topology
+                        topology = get_network_topology()
+                        comm_time = topology.calculate_transfer_time(
+                            pred_device, device, 1024)  # Conservative 1KB estimate
+                    except Exception:
+                        comm_time = 1.0  # Fallback: 1ms
+                    ready_time = max(ready_time, pred_finish + comm_time)
+                else:
+                    ready_time = max(ready_time, pred_finish)
+            
+            # Let parallel SQs keep their natural overlapping windows.
+            # Serialization is handled by contention scheduling, not here.
+            start_time = ready_time
+            
+            # Get device profile (cached)
+            if device not in device_profiles:
+                device_profiles[device] = self._get_device_profile_for_mapping(
+                    device, app_configs)
+            profile = device_profiles[device]
+            
+            # Execution time on this device
+            base_time = 10  # Default 10ms
+            if hasattr(sq, 'execution_time_estimates') and sq.execution_time_estimates:
+                base_time = sq.execution_time_estimates.get('default', 10)
+            
+            exec_time = profile.calculate_execution_time(base_time)
+            exec_time *= 1.10  # 10% safety buffer
+            
+            finish_time[sq_name] = start_time + exec_time
+            
+            windows[sq_name] = {
+                'device': device,
+                'ready_time': ready_time,
+                'exec_time': exec_time,
+                'start_time': start_time,
+                'finish_time': start_time + exec_time,
+            }
+        
+        return windows
+    
+    def _detect_contention_groups(self, all_windows, shared_devices):
+        """
+        For each shared device, find ANY SQs whose execution windows overlap
+        — regardless of which app they belong to.
+        
+        Uses IntervalTree for efficient interval overlap detection.
+        
+        :param all_windows: {app_id: {sq_name: window_dict}}
+        :param shared_devices: {device_name: [app_id, ...]}
+        :return: {device_name: [{'sq_a': (app, name, window), 'sq_b': ..., 
+                                  'overlap': (start, end)}, ...]}
+                 Only devices with actual contention are included.
+        """
+        contention_groups = {}
+        
+        for device_name, app_list in shared_devices.items():
+            # Build ONE interval tree per device with ALL SQs
+            tree = IntervalTree()
+            all_sq_entries = []  # [(app_id, sq_name, window), ...]
+            
+            for app_id in app_list:
+                for sq_name, window in all_windows.get(app_id, {}).items():
+                    if window['device'] == device_name:
+                        start = window['start_time']
+                        end = window['finish_time']
+                        if end > start:
+                            tree.addi(start, end, (app_id, sq_name))
+                            all_sq_entries.append((app_id, sq_name, window))
+            
+            # Find ALL overlapping pairs on this device
+            device_conflicts = []
+            seen_pairs = set()
+            
+            for app_a, sq_name_a, window_a in all_sq_entries:
+                start_a = window_a['start_time']
+                end_a = window_a['finish_time']
+                
+                overlaps = tree[start_a:end_a]
+                
+                for interval in overlaps:
+                    app_b, sq_name_b = interval.data
+                    
+                    # Skip self
+                    if app_a == app_b and sq_name_a == sq_name_b:
+                        continue
+                    
+                    # Deduplicate: sort the pair so (A,B) and (B,A) are the same
+                    pair_key = tuple(sorted([
+                        (app_a, sq_name_a), (app_b, sq_name_b)
+                    ]))
+                    if pair_key in seen_pairs:
+                        continue
+                    seen_pairs.add(pair_key)
+                    
+                    overlap_start = max(start_a, interval.begin)
+                    overlap_end = min(end_a, interval.end)
+                    
+                    # Look up window_b
+                    window_b = all_windows[app_b][sq_name_b]
+                    
+                    device_conflicts.append({
+                        'sq_a': (app_a, sq_name_a, window_a),
+                        'sq_b': (app_b, sq_name_b, window_b),
+                        'overlap': (overlap_start, overlap_end),
+                    })
+            
+            if device_conflicts:
+                contention_groups[device_name] = device_conflicts
+                total_sqs = len(all_sq_entries)
+                contending_sqs = set()
+                for c in device_conflicts:
+                    contending_sqs.add((c['sq_a'][0], c['sq_a'][1]))
+                    contending_sqs.add((c['sq_b'][0], c['sq_b'][1]))
+                logger.info(
+                    f"Device '{device_name}': {len(device_conflicts)} contention "
+                    f"points, {len(contending_sqs)} contending SQs "
+                    f"out of {total_sqs} co-located")
+        
+        return contention_groups
+    
+    
+
     def _get_device_profile_for_mapping(self, device_name, app_configs):
         """
         Get device profile for execution time calculation during mapping.

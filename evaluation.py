@@ -1,1043 +1,853 @@
-# Copyright 2025 TTPython Extensions - Evaluation Runner
-#
-# Permission is hereby granted, free of charge, to any person obtaining a copy
-# of this software and associated documentation files (the "Software"), to
-# deal in the Software without restriction, including without limitation the
-# rights to use, copy, modify, merge, publish, distribute, sublicense, and/or
-# sell copies of the Software, and to permit persons to whom the Software is
-# furnished to do so, subject to the following conditions:
-#
-# The above copyright notice and this permission notice shall be included in
-# all copies or substantial portions of the Software.
-#
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
-# FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-# DEALINGS IN THE SOFTWARE.
-
+#!/usr/bin/env python3
 """
-TTPython Evaluation Runner
-==========================
+TTPython QPF Evaluation Runner
+===============================
 
-Runs evaluation experiments on TTPython applications with different
-mapping strategies and collects metrics. Supports both QPF evaluation
-(simulation mode) and Runtime Adaptation evaluation (real execution mode).
+Runs placement quality experiments using TTPython's own compilation,
+placement, and analysis infrastructure. Every metric is computed by
+TTPython's internal APIs — nothing is reimplemented or approximated.
 
-IMPORTANT: Run from the main TTPython repo directory, NOT from evals/
+API usage:
+    - Compilation:       TTCompile() from ticktalkpython.Compiler
+    - QPF placement:     SmartMapper.optimize() from ticktalkpython.SmartMapper
+    - Random placement:  TTMapper.random_mapping() from ticktalkpython.Mapper
+    - Static placement:  static_mapping() from ticktalkpython.Mapper
+    - Greedy placement:  Implemented here using ObjectiveCalculator + constraint system
+    - Makespan metric:   ObjectiveCalculator.calculate_makespan()
+    - Energy metric:     ObjectiveCalculator.calculate_energy()
+    - Contention:        SmartMapper.detect_single_app_contention()
+    - DAG structure:     TTGraph.get_dag() via networkx
 
-Usage (QPF Evaluation - Simulation):
+Results are stored as timestamped JSON files with full provenance:
+    evals/results/<timestamp>_<experiment>/
+        metadata.json           — what ran, when, cluster config, git hash
+        <workload>_<strategy>.json  — per-trial data with full mappings
+        summary.json            — aggregated cross-workload comparison
+
+Usage:
+    # Run all strategies on all workloads (default experiment)
     python evaluation.py \\
-        --app evals/workloads/eval_3cav_fusion.py \\
-        --deployment evals/deployments/deployment_3cav.yaml \\
-        --objective qpf_makespan \\
-        --output evals/results/results_qpf.txt
+        --deployment evals/deployments/cluster_c2_heterogeneous.yaml \\
+        --workloads evals/workloads/eval_etl.py evals/workloads/eval_stats.py \\
+        --strategies qpf_makespan qpf_energy random static greedy \\
+        --trials 30 --qpf-trials 1000
 
-Usage (Runtime Adaptation - Real Execution):
+    # Quick single test
     python evaluation.py \\
-        --app evals/workloads/eval_3cav_fusion.py \\
-        --deployment evals/deployments/deployment_3cav.yaml \\
-        --objective qpf_makespan --real \\
-        --events evals/events/scenario_1_failure.yaml \\
-        --trials 5 --output evals/results/adapt_failure.txt
+        --deployment evals/deployments/cluster_c2_heterogeneous.yaml \\
+        --workloads evals/workloads/eval_etl.py \\
+        --strategies qpf_makespan random \\
+        --trials 5
 
-Objectives:
-    - random: Random placement (baseline from Mapper.py)
-    - static: Static placement from constraints (Mapper.py)
-    - qpf_makespan: QPF optimization for minimum makespan (SmartMapper.py)
-    - qpf_energy: QPF optimization for minimum energy (SmartMapper.py)
-
-Metrics collected:
-    - Makespan (from DeviceProfile/ObjectiveCalculator)
-    - Energy consumption (from DeviceProfile/ObjectiveCalculator)
-    - Communication overhead (from NetworkTopology)
-    - Deadline compliance
-    - Adaptation events (real mode only)
-    - Recovery latency (real mode with events)
-    - False positives (real mode with events)
+    # Use pre-compiled pickles
+    python evaluation.py \\
+        --deployment evals/deployments/cluster_c2_heterogeneous.yaml \\
+        --pickles output/eval_etl.pickle output/eval_stats.pickle \\
+        --strategies qpf_makespan random static greedy \\
+        --trials 30
 """
 
 import argparse
 import sys
 import os
-import pickle
-import time
 import json
+import time
+import random
 import logging
-import yaml
+import subprocess
+import hashlib
 import statistics
-from typing import Dict, Any, Optional, List
-from dataclasses import dataclass, asdict, field
+import platform
+from datetime import datetime
+from typing import Dict, Any, Optional, List, Tuple
+from collections import defaultdict
+from copy import deepcopy
 
-# TTPython imports
+import yaml
+import networkx as nx
+
+# ============================================================================
+# TTPython imports — these are the language's own APIs
+# ============================================================================
 from ticktalkpython import DebugLogger
 from ticktalkpython import Graph
 from ticktalkpython.Compiler import TTCompile
-from ticktalkpython.IPC import Message, RuntimeMsg, Recipient
-from ticktalkpython.Constants import get_readable_time
 from ticktalkpython.DeviceProfile import (
-    DeviceProfile, 
-    DeviceProfileManager, 
-    get_profile_manager, 
-    initialize_profiles
+    DeviceProfileManager,
+    initialize_profiles,
+    get_profile_manager,
 )
 from ticktalkpython.NetworkTopology import (
     NetworkTopology,
+    initialize_topology,
     get_network_topology,
-    initialize_topology
 )
+from ticktalkpython.ObjectiveCalculator import ObjectiveCalculator
+from ticktalkpython.UnifiedGraph import UnifiedPlacementGraph
+from ticktalkpython.SmartMapper import SmartMapper
+from ticktalkpython.Mapper import TTMapper, static_mapping
+from ticktalkpython.Query import TTEnsembleInfo
 
-from evals.event_injector import EventInjector, AdaptationMetrics
-from evals.integration_test_proper import IntegrationTestRunner
-EVENT_INJECTION_AVAILABLE = True
-
-# =============================================================================
-# METRICS DATA STRUCTURES
-# =============================================================================
-
-@dataclass
-class TrialMetrics:
-    """Metrics collected from a single evaluation trial."""
-    trial_id: int
-    objective: str
-    makespan_ms: float
-    energy_joules: float
-    sq_execution_times: Dict[str, float]
-    communication_times: Dict[str, float]
-    deadlines_met: int
-    deadlines_missed: int
-    mapping: Dict[str, str]
-    adaptation_events: int
-    timestamp: str
-    # Adaptation-specific metrics (populated in real mode with events)
-    recovery_latency_ms: float = 0.0
-    false_positives: int = 0
-    event_timeline: List[Dict] = field(default_factory=list)
+logger = logging.getLogger('TTPython.Evaluation')
 
 
-@dataclass
-class EvaluationResults:
-    """Aggregated results from all trials."""
-    app_name: str
-    deployment_name: str
-    objective: str
-    num_trials: int
-    avg_makespan_ms: float
-    std_makespan_ms: float
-    avg_energy_joules: float
-    std_energy_joules: float
-    deadline_compliance_rate: float
-    trials: List[TrialMetrics]
-    # Adaptation aggregates
-    mode: str = 'simulation'
-    events_file: str = ''
-    scenario: str = ''
-    total_adaptation_events: int = 0
-    avg_recovery_latency_ms: float = 0.0
-    total_false_positives: int = 0
+# ============================================================================
+# INFRASTRUCTURE SETUP
+# ============================================================================
 
-
-# =============================================================================
-# INFRASTRUCTURE INITIALIZATION
-# =============================================================================
-
-def initialize_infrastructure(device_types_path: str,
-                               network_types_path: str,
-                               deployment_path: str,
-                               logger) -> tuple:
+def setup_infrastructure(device_types_path: str,
+                         network_types_path: str,
+                         deployment_path: str) -> Tuple[DeviceProfileManager, NetworkTopology]:
     """
-    Initialize TTPython infrastructure (DeviceProfile + NetworkTopology).
-    
-    Args:
-        device_types_path: Path to device_types.yaml
-        network_types_path: Path to network_types.yaml
-        deployment_path: Path to deployment.yaml
-        logger: Logger instance
-        
-    Returns:
-        Tuple of (DeviceProfileManager, NetworkTopology)
+    Initialize TTPython's device profile and network topology subsystems.
+
+    These are the same subsystems that runrtm.py initializes at startup.
+    Calling them here ensures evaluation uses identical device speed estimates
+    and network cost models as the real runtime.
     """
-    logger.info("Initializing TTPython infrastructure...")
-    
-    # Initialize device profiles
-    logger.info(f"  Loading device types from: {device_types_path}")
-    logger.info(f"  Loading deployment from: {deployment_path}")
     initialize_profiles(device_types_path, deployment_path)
     profile_manager = get_profile_manager()
-    
-    # Initialize network topology
-    logger.info(f"  Loading network types from: {network_types_path}")
+
     initialize_topology(network_types_path, deployment_path)
     topology = get_network_topology()
-    
-    logger.info(f"  Loaded {len(profile_manager.profiles)} device profiles")
-    logger.info(f"  Loaded {len(topology.latency)//2} network links")
-    
+
     return profile_manager, topology
 
 
-# =============================================================================
-# COMPILATION
-# =============================================================================
-
-def compile_application(app_path: str, logger) -> Graph.TTGraph:
+def build_ensemble_dict(deployment_path: str) -> Dict[str, TTEnsembleInfo]:
     """
-    Compile a TTPython application to a TTGraph.
-    
-    Args:
-        app_path: Path to the .py application file
-        logger: Logger instance
-        
-    Returns:
-        Compiled TTGraph with embedded task characterization
+    Build ensemble info dict from deployment YAML.
+
+    This is the same construction that RuntimeManager performs when devices
+    connect. Components are read from the YAML so that constraint-based
+    placement (TTConstraint) works correctly.
     """
-    logger.info(f"Compiling application: {app_path}")
-    
-    if not os.path.exists(app_path):
-        raise FileNotFoundError(f"Application file not found: {app_path}")
-    
-    # Use TTPython compiler
-    graph = TTCompile(app_path)
-    
-    assert isinstance(graph, Graph.TTGraph), "Compilation did not produce a TTGraph"
-    
-    logger.info(f"Compiled graph with {len(graph.sqs)} SQs")
-    return graph
-
-
-def load_pickled_graph(pickle_path: str, logger) -> Graph.TTGraph:
-    """
-    Load a pre-compiled pickled graph.
-    
-    Args:
-        pickle_path: Path to the .pickle file
-        logger: Logger instance
-        
-    Returns:
-        Loaded TTGraph
-    """
-    logger.info(f"Loading pickled graph: {pickle_path}")
-    
-    with open(pickle_path, 'rb') as f:
-        graph = pickle.load(f)
-    
-    assert isinstance(graph, Graph.TTGraph), "Loaded object is not a TTGraph"
-    return graph
-
-
-# =============================================================================
-# MAPPING GENERATION
-# =============================================================================
-
-def generate_mapping(graph: Graph.TTGraph, 
-                     deployment_path: str,
-                     objective: str,
-                     logger,
-                     trials: int = 100) -> Dict[str, str]:
-    """
-    Generate task-to-device mapping using specified objective.
-    
-    Args:
-        graph: Compiled TTGraph
-        deployment_path: Path to deployment YAML
-        objective: Mapping objective ('random', 'static', 'qpf_makespan', 'qpf_energy')
-        logger: Logger instance
-        trials: Number of optimization trials for QPF
-        
-    Returns:
-        Mapping dictionary {sq_name: device_id}
-    """
-    logger.info(f"Generating mapping with objective: {objective}")
-    
-    if objective == 'random':
-        return _generate_random_mapping(graph, deployment_path, logger)
-    elif objective == 'static':
-        return _generate_static_mapping(graph, deployment_path, logger)
-    elif objective.startswith('qpf_'):
-        qpf_objective = objective.replace('qpf_', '')  # 'makespan' or 'energy'
-        return _generate_qpf_mapping(graph, deployment_path, qpf_objective, trials, logger)
-    else:
-        raise ValueError(f"Unknown objective: {objective}")
-
-
-def _generate_random_mapping(graph: Graph.TTGraph,
-                              deployment_path: str,
-                              logger) -> Dict[str, str]:
-    """Generate random placement using Mapper.py baseline."""
-    from ticktalkpython.Mapper import TTMapper
-    from ticktalkpython.Query import TTEnsembleInfo
-    
-    logger.info("Using random mapping from Mapper.py")
-    
     with open(deployment_path, 'r') as f:
         deployment = yaml.safe_load(f)
-    
-    # Build ensemble info objects (Mapper expects these)
-    ensemble_infos = []
-    for device in deployment.get('devices', []):
-        ens_info = TTEnsembleInfo(
-            name=device['id'],
-            address=f"127.0.0.1:{5000 + len(ensemble_infos)}",
-            components=device.get('components', {})
-        )
-        ensemble_infos.append(ens_info)
-    
-    # Use Mapper's random_mapping (static method)
-    mapping = TTMapper.random_mapping(graph, ensemble_infos)
-    
-    return mapping
 
-
-def _generate_static_mapping(graph: Graph.TTGraph,
-                              deployment_path: str,
-                              logger) -> Dict[str, str]:
-    """Generate static placement from constraints using Mapper.py."""
-    from ticktalkpython.Mapper import static_mapping
-    from ticktalkpython.Query import TTEnsembleInfo
-    
-    logger.info("Using static mapping from Mapper.py")
-    
-    with open(deployment_path, 'r') as f:
-        deployment = yaml.safe_load(f)
-    
-    # Build ensemble info objects
-    ensemble_infos = []
-    for device in deployment.get('devices', []):
-        ens_info = TTEnsembleInfo(
-            name=device['id'],
-            address=f"127.0.0.1:{5000 + len(ensemble_infos)}",
-            components=device.get('components', {})
-        )
-        ensemble_infos.append(ens_info)
-    
-    # Use module-level static_mapping function
-    mapping = static_mapping(graph, ensemble_infos)
-    
-    return mapping
-
-
-def _generate_qpf_mapping(graph: Graph.TTGraph,
-                           deployment_path: str,
-                           qpf_objective: str,
-                           trials: int,
-                           logger) -> Dict[str, str]:
-    """Generate optimized placement using SmartMapper (QPF)."""
-    from ticktalkpython.SmartMapper import SmartMapper
-    from ticktalkpython.UnifiedGraph import UnifiedPlacementGraph
-    from ticktalkpython.Query import TTEnsembleInfo
-    
-    logger.info(f"Using QPF mapping with objective: {qpf_objective}, trials: {trials}")
-    
-    with open(deployment_path, 'r') as f:
-        deployment = yaml.safe_load(f)
-    
-    # Build ensemble info dict from deployment (UnifiedPlacementGraph expects Dict[str, TTEnsembleInfo])
     ensemble_dict = {}
-    port_offset = 0
     for device in deployment.get('devices', []):
+        components = device.get('components', {})
         ens_info = TTEnsembleInfo(
             name=device['id'],
-            address=f"127.0.0.1:{5000 + port_offset}",
-            components=device.get('components', {})
+            address=f"127.0.0.1:5000",  # placeholder — not used in analytical mode
+            components=components
         )
         ensemble_dict[device['id']] = ens_info
-        port_offset += 1
-    
-    # Create unified placement graph
-    app_name = deployment.get('application', {}).get('name', 'eval_app')
+
+    return ensemble_dict
+
+
+def build_unified_graph(graph: Graph.TTGraph,
+                        ensemble_dict: Dict[str, TTEnsembleInfo],
+                        app_name: str = 'eval_app') -> UnifiedPlacementGraph:
+    """
+    Build the UnifiedPlacementGraph that SmartMapper and ObjectiveCalculator
+    operate on. This is the same graph structure used in the real pipeline.
+    """
     app_data = {
         app_name: {
             'graph': graph,
             'priority': 0
         }
     }
-    
-    unified_graph = UnifiedPlacementGraph(app_data, ensemble_dict)
-    
-    # Optimize using SmartMapper
-    smart_mapper = SmartMapper(unified_graph, deployment_path)
-    mapping = smart_mapper.optimize(objective=qpf_objective, trials=trials)
-    
+    return UnifiedPlacementGraph(app_data, ensemble_dict)
+
+
+# ============================================================================
+# COMPILATION
+# ============================================================================
+
+def compile_workload(app_path: str, deployment_path: str) -> Graph.TTGraph:
+    """
+    Compile a TTPython workload using the language's own compiler.
+
+    This is identical to running: python compile.py <app_path> --deployment <yaml>
+    """
+    logger.info(f"Compiling: {app_path}")
+    graph = TTCompile(app_path, deployment_path=deployment_path)
+    logger.info(f"Compiled: {len(graph.sqs)} SQs")
+    return graph
+
+
+def load_pickle(pickle_path: str) -> Graph.TTGraph:
+    """Load a pre-compiled graph from pickle."""
+    import pickle
+    with open(pickle_path, 'rb') as f:
+        graph = pickle.load(f)
+    logger.info(f"Loaded pickle: {pickle_path} ({len(graph.sqs)} SQs)")
+    return graph
+
+
+# ============================================================================
+# PLACEMENT STRATEGIES
+# ============================================================================
+# Each strategy calls TTPython's own placement APIs.
+# The only addition is Greedy, which uses the same ObjectiveCalculator
+# and constraint system but with a different selection policy.
+# ============================================================================
+
+def generate_placement(strategy: str,
+                       graph: Graph.TTGraph,
+                       unified_graph: UnifiedPlacementGraph,
+                       ensemble_dict: Dict[str, TTEnsembleInfo],
+                       deployment_path: str,
+                       seed: int,
+                       qpf_trials: int = 1000) -> Dict[str, Any]:
+    """
+    Generate a placement mapping using the specified strategy.
+
+    Returns a dict containing:
+        - 'mapping': {sq_name: device_name}
+        - 'convergence': convergence data (QPF only)
+        - 'objective_used': which objective function was optimized
+    """
+    random.seed(seed)
+
+    result = {
+        'mapping': {},
+        'convergence': None,
+        'convergence_summary': None,
+        'objective_used': strategy,
+    }
+
+    if strategy == 'random':
+        ensemble_list = list(ensemble_dict.values())
+        result['mapping'] = TTMapper.random_mapping(graph, ensemble_list)
+
+    elif strategy == 'static':
+        ensemble_list = list(ensemble_dict.values())
+        result['mapping'] = static_mapping(graph, ensemble_list)
+
+    elif strategy == 'greedy':
+        result['mapping'] = _greedy_mapping(graph, unified_graph, ensemble_dict)
+
+    elif strategy.startswith('qpf_'):
+        objective = strategy.replace('qpf_', '')  # 'makespan' or 'energy'
+        smart_mapper = SmartMapper(unified_graph, deployment_path)
+        result['mapping'] = smart_mapper.optimize(
+            objective=objective,
+            trials=qpf_trials,
+            track_convergence=True
+        )
+        result['convergence'] = smart_mapper.convergence_history
+        result['convergence_summary'] = smart_mapper.convergence_summary
+
+    else:
+        raise ValueError(f"Unknown strategy: {strategy}")
+
+    return result
+
+
+def _greedy_mapping(graph: Graph.TTGraph,
+                    unified_graph: UnifiedPlacementGraph,
+                    ensemble_dict: Dict[str, TTEnsembleInfo]) -> Dict[str, str]:
+    """
+    Greedy baseline: for each SQ in topological order, assign it to the
+    compatible device that gives the lowest execution time for THAT SQ.
+
+    This is the strategy QPF is designed to beat — locally optimal per-task
+    decisions that create globally suboptimal placements through device
+    contention (piling parallel tasks onto the fastest device).
+
+    Uses TTPython's own:
+        - TTGraph.get_dag() for topological ordering
+        - TTConstraint for compatibility checking
+        - sq.execution_time_estimates for per-device execution times
+          (same source as ObjectiveCalculator._get_execution_time)
+    """
+    from ticktalkpython import Query
+
+    dag = graph.get_dag()
+    topo_order = list(nx.topological_sort(dag))
+
+    mapping = {}
+
+    for sq_name in topo_order:
+        sq = dag.nodes[sq_name]['sq']
+        constraints = getattr(sq, 'constraints', []) or []
+
+        # Find compatible devices (same constraint check as SmartMapper)
+        candidates = []
+        for ens_name, ens_info in ensemble_dict.items():
+            if not constraints or Query.TTQuery(constraints, Query.QueryOp.AND).test(ens_info):
+                candidates.append(ens_name)
+
+        if not candidates:
+            from ticktalkpython.Constants import RUNTIME_MANAGER_ENSEMBLE_NAME
+            mapping[sq_name] = RUNTIME_MANAGER_ENSEMBLE_NAME
+            continue
+
+        # Greedy: pick device with lowest execution time for this SQ
+        # Uses the same execution_time_estimates that ObjectiveCalculator uses
+        best_device = candidates[0]
+        best_time = float('inf')
+
+        if hasattr(sq, 'execution_time_estimates') and sq.execution_time_estimates:
+            for candidate in candidates:
+                exec_time = sq.execution_time_estimates.get(
+                    candidate,
+                    sq.execution_time_estimates.get('default', 0.001)
+                )
+                if exec_time < best_time:
+                    best_time = exec_time
+                    best_device = candidate
+        else:
+            # No per-device estimates — fall back to fastest cpu_speed
+            profile_manager = get_profile_manager()
+            best_speed = -1
+            for candidate in candidates:
+                profile = profile_manager.profiles.get(candidate)
+                if profile and profile.cpu_speed > best_speed:
+                    best_speed = profile.cpu_speed
+                    best_device = candidate
+
+        mapping[sq_name] = best_device
+
     return mapping
 
 
-# =============================================================================
-# EXECUTION & METRICS (Using Actual TTPython Infrastructure)
-# =============================================================================
+# ============================================================================
+# METRICS COLLECTION
+# ============================================================================
+# All metrics come from TTPython's ObjectiveCalculator and SmartMapper.
+# ============================================================================
 
-def run_trial(graph: Graph.TTGraph,
-              mapping: Dict[str, str],
-              profile_manager: DeviceProfileManager,
-              topology: NetworkTopology,
-              trial_id: int,
-              objective: str,
-              logger,
-              simulate: bool = True,
-              event_injector=None) -> TrialMetrics:
+def evaluate_placement(mapping: Dict[str, str],
+                       graph: Graph.TTGraph,
+                       unified_graph: UnifiedPlacementGraph,
+                       deployment_path: str,
+                       profile_manager: DeviceProfileManager) -> Dict[str, Any]:
     """
-    Run a single evaluation trial and collect metrics.
-    
-    Args:
-        graph: Compiled TTGraph
-        mapping: Task-to-device mapping
-        profile_manager: DeviceProfileManager for execution/energy calculations
-        topology: NetworkTopology for communication calculations
-        trial_id: Trial identifier
-        objective: Mapping objective used
-        logger: Logger instance
-        simulate: If True, simulate execution; if False, use real runtime
-        event_injector: Optional EventInjector for adaptation testing (real mode only)
-        
-    Returns:
-        TrialMetrics from this trial
-    """
-    logger.debug(f"Running trial {trial_id}")
-    
-    start_time = time.time()
-    
-    if simulate:
-        metrics = _simulate_execution(graph, mapping, profile_manager, topology, logger)
-    else:
-        metrics = _real_execution(graph, mapping, profile_manager, topology, 
-                                   logger, event_injector)
-    
-    return TrialMetrics(
-        trial_id=trial_id,
-        objective=objective,
-        makespan_ms=metrics['makespan_ms'],
-        energy_joules=metrics['energy_joules'],
-        sq_execution_times=metrics.get('sq_execution_times', {}),
-        communication_times=metrics.get('communication_times', {}),
-        deadlines_met=metrics.get('deadlines_met', 0),
-        deadlines_missed=metrics.get('deadlines_missed', 0),
-        mapping=mapping,
-        adaptation_events=metrics.get('adaptation_events', 0),
-        timestamp=get_readable_time(start_time),
-        recovery_latency_ms=metrics.get('recovery_latency_ms', 0.0),
-        false_positives=metrics.get('false_positives', 0),
-        event_timeline=metrics.get('event_timeline', [])
-    )
+    Evaluate a placement mapping using TTPython's own metric functions.
 
-
-def _simulate_execution(graph: Graph.TTGraph,
-                         mapping: Dict[str, str],
-                         profile_manager: DeviceProfileManager,
-                         topology: NetworkTopology,
-                         logger) -> Dict[str, Any]:
+    Returns comprehensive metrics dictionary.
     """
-    Simulate graph execution using TTPython's ObjectiveCalculator.
-    
-    Delegates to the same calculation engine used by SmartMapper/QPF
-    for consistent metrics across the system.
-    """
-    from ticktalkpython.ObjectiveCalculator import ObjectiveCalculator
-    from ticktalkpython.UnifiedGraph import UnifiedPlacementGraph
-    from ticktalkpython.Query import TTEnsembleInfo
-    
-    # Build ensemble info from loaded profiles
-    ensemble_dict = {}
-    for device_name in profile_manager.profiles.keys():
-        ens_info = TTEnsembleInfo(
-            name=device_name,
-            address=f"127.0.0.1:5000",
-            components={}
-        )
-        ensemble_dict[device_name] = ens_info
-    
-    # Build app data structure
-    app_data = {
-        'eval_app': {
-            'graph': graph,
-            'priority': 0
-        }
-    }
-    
-    # Create UnifiedPlacementGraph (same as SmartMapper uses)
-    unified_graph = UnifiedPlacementGraph(app_data, ensemble_dict)
-    
-    # Use TTPython's ObjectiveCalculator
     calculator = ObjectiveCalculator()
+
+    # Makespan and energy — from TTPython's critical-path analysis
     makespan_sec = calculator.calculate_makespan(mapping, unified_graph)
-    makespan_ms = makespan_sec * 1000
-    
     energy_joules = calculator.calculate_energy(mapping, unified_graph)
-    
-    return {
-        'makespan_ms': makespan_ms,
-        'energy_joules': energy_joules,
-        'sq_execution_times': {},
-        'communication_times': {},
-        'deadlines_met': 0,
-        'deadlines_missed': 0,
-        'adaptation_events': 0,
-        'recovery_latency_ms': 0.0,
-        'false_positives': 0,
-        'event_timeline': []
+
+    # Device load distribution
+    device_load = defaultdict(list)
+    for sq_name, device in mapping.items():
+        device_load[device].append(sq_name)
+
+    device_distribution = {
+        device: {
+            'sq_count': len(sqs),
+            'sq_names': sqs
+        }
+        for device, sqs in device_load.items()
     }
 
-
-def _real_execution(graph: Graph.TTGraph,
-                     mapping: Dict[str, str],
-                     profile_manager: DeviceProfileManager,
-                     topology: NetworkTopology,
-                     logger,
-                     event_injector=None) -> Dict[str, Any]:
-    """
-    Execute graph on real TTPython runtime and collect metrics.
-    
-    Uses RuntimeManager with optional EventInjector for adaptation testing.
-    """
-    from ticktalkpython.RuntimeAdapter import RuntimeAdapter
-    from ticktalkpython.ObjectiveCalculator import ObjectiveCalculator
-    from ticktalkpython.UnifiedGraph import UnifiedPlacementGraph
-    from ticktalkpython.Query import TTEnsembleInfo
-    
-    logger.info("Starting real execution mode...")
-    
-    # Build characterization data from graph
-    characterization_data = {}
-    for sq in graph.sqs:
-        characterization_data[sq.sq_name] = {
-            'criticality': 'important',
-            'execution_time_estimates': {'default': 0.05}
-        }
-    
-    # Build ensemble dict from profiles
-    ensemble_dict = {}
-    for device_name, profile in profile_manager.profiles.items():
-        ens_info = TTEnsembleInfo(
-            name=device_name,
-            address=f"127.0.0.1:5000",
-            components={}
-        )
-        ensemble_dict[device_name] = ens_info
-    
-    # Create RuntimeAdapter
-    runtime_adapter = RuntimeAdapter(
-        characterization_data=characterization_data,
-        initial_topology=ensemble_dict,
-        initial_mapping=mapping.copy()
+    # Contention analysis — using SmartMapper's own detection
+    smart_mapper = SmartMapper(unified_graph, deployment_path)
+    contention_scenarios = smart_mapper.detect_single_app_contention(
+        graph, mapping, device_profile_manager=profile_manager
     )
-    
-    # Track execution timing
-    execution_start = time.time()
-    
-    # Initialize adaptation metrics
-    adaptation_events = 0
-    recovery_latency_ms = 0.0
-    false_positives = 0
-    event_timeline = []
-    
-    # Setup and run event injection if provided
-    if event_injector is not None:
-        logger.info(f"Event injection enabled: {event_injector.metrics.scenario}")
-        
-        # For real execution with events, we simulate the runtime behavior
-        # by directly calling RuntimeAdapter methods based on injected events
-        
-        event_injector.start_time = execution_start
-        
-        # Process each event in sequence (simplified for evaluation)
-        for event in event_injector.events:
-            # Wait until event time
-            event_time = execution_start + event.time
-            wait_time = event_time - time.time()
-            if wait_time > 0:
-                time.sleep(wait_time)
-            
-            event_timestamp = time.time() - execution_start
-            
-            if event.event_type == 'failure':
-                logger.info(f"[{event_timestamp:.2f}s] Injecting FAILURE: {event.device}")
-                
-                # Record event
-                event_timeline.append({
-                    'timestamp_sec': event_timestamp,
-                    'type': 'inject_failure',
-                    'device': event.device
-                })
-                
-                # Build available topology (without failed device)
-                available_topology = {k: v for k, v in ensemble_dict.items() 
-                                     if k != event.device}
-                
-                # Call RuntimeAdapter adaptation
-                runner = IntegrationTestRunner(
-                    runtime_manager=None,  # Not needed for ensemble-based injection
-                    ensembles=ensemble_dict,
-                    simpy_env=None
-                )
 
-                result = runner.run_failure_injection_trial(
-                    trial_number=1,
-                    device_id=event.device,
-                    wait_for_detection=True
-                )
+    contention_info = {}
+    for device, schedule in contention_scenarios.items():
+        # schedule is {sq_id: {'mode': 'timesliced', 'total_duration': float}}
+        contention_info[device] = {
+            'contending_sqs': list(schedule.keys()),
+            'num_contending': len(schedule),
+            'total_contention_time': sum(
+                s.get('total_duration', 0) for s in schedule.values()
+            ),
+        }
 
-                if result.recovery_metrics:
-                    new_mapping = runtime_adapter.current_mapping
-                    adapt_time = result.recovery_metrics.total_recovery_latency_s * 1000
-                else:
-                    new_mapping = None
-                    adapt_time = 0.0
-                
-                if new_mapping:
-                    runtime_adapter.current_mapping = new_mapping
-                    adaptation_events += 1
-                    recovery_latency_ms = adapt_time
-                    
-                    event_timeline.append({
-                        'timestamp_sec': time.time() - execution_start,
-                        'type': 'adaptation',
-                        'failed_device': event.device,
-                        'adaptation_time_ms': adapt_time,
-                        'remapped_tasks': len([sq for sq, dev in mapping.items() 
-                                               if dev == event.device])
-                    })
-                    
-                    logger.info(f"  Adaptation complete in {adapt_time:.2f}ms")
-            
-            elif event.event_type == 'recovery':
-                logger.info(f"[{event_timestamp:.2f}s] Injecting RECOVERY: {event.device}")
-                
-                event_timeline.append({
-                    'timestamp_sec': event_timestamp,
-                    'type': 'inject_recovery',
-                    'device': event.device
-                })
-                
-                # Re-add device to topology
-                if event.device not in ensemble_dict:
-                    ens_info = TTEnsembleInfo(
-                        name=event.device,
-                        address=f"127.0.0.1:5000",
-                        components={'type': 'jetson_nano'}
-                    )
-                    ensemble_dict[event.device] = ens_info
-                
-                # Call on_device_join for rebalancing assessment
-                rebalance = runtime_adapter.on_device_join(
-                    device_id=event.device,
-                    ensemble_info=ensemble_dict[event.device]
-                )
-                
-                if rebalance:
-                    adaptation_events += 1
-                    event_timeline.append({
-                        'timestamp_sec': time.time() - execution_start,
-                        'type': 'rebalance',
-                        'device': event.device
-                    })
-                
-                logger.info(f"  Device {event.device} recovered")
-            
-            elif event.event_type == 'glitch':
-                logger.info(f"[{event_timestamp:.2f}s] Injecting GLITCH: {event.device} for {event.duration}s")
-                
-                event_timeline.append({
-                    'timestamp_sec': event_timestamp,
-                    'type': 'inject_glitch',
-                    'device': event.device,
-                    'duration': event.duration
-                })
-                
-                # Simulate glitch: check if system incorrectly triggers adaptation
-                # A well-designed system should NOT adapt during brief glitches
-                # due to grace period / stability tracking
-                
-                # Wait for glitch duration
-                time.sleep(event.duration)
-                
-                event_timeline.append({
-                    'timestamp_sec': time.time() - execution_start,
-                    'type': 'glitch_ended',
-                    'device': event.device
-                })
-                
-                logger.info(f"  Glitch ended for {event.device}")
-            
-            elif event.event_type == 'new_device':
-                logger.info(f"[{event_timestamp:.2f}s] Injecting NEW DEVICE: {event.device}")
-                
-                event_timeline.append({
-                    'timestamp_sec': event_timestamp,
-                    'type': 'inject_new_device',
-                    'device': event.device,
-                    'device_type': event.device_type
-                })
-                
-                # Create new device info
-                new_ens_info = TTEnsembleInfo(
-                    name=event.device,
-                    address=f"127.0.0.1:5000",
-                    components={'type': event.device_type}
-                )
-                ensemble_dict[event.device] = new_ens_info
-                
-                # Call on_device_join
-                integration = runtime_adapter.on_device_join(
-                    device_id=event.device,
-                    ensemble_info=new_ens_info
-                )
-                
-                event_timeline.append({
-                    'timestamp_sec': time.time() - execution_start,
-                    'type': 'device_integrated',
-                    'device': event.device
-                })
-                
-                logger.info(f"  New device {event.device} integrated")
-        
-        # Small delay to let any async operations complete
-        time.sleep(0.5)
-    
-    execution_end = time.time()
-    actual_execution_time = (execution_end - execution_start) * 1000
-    
-    # Calculate final metrics using ObjectiveCalculator with final mapping
-    final_mapping = runtime_adapter.current_mapping if hasattr(runtime_adapter, 'current_mapping') else mapping
-    
-    app_data = {'eval_app': {'graph': graph, 'priority': 0}}
-    unified_graph = UnifiedPlacementGraph(app_data, ensemble_dict)
-    
-    calculator = ObjectiveCalculator()
-    makespan_sec = calculator.calculate_makespan(final_mapping, unified_graph)
-    energy_joules = calculator.calculate_energy(final_mapping, unified_graph)
-    
-    logger.info(f"Real execution complete: {actual_execution_time:.2f}ms, "
-                f"{adaptation_events} adaptations")
-    
+    # Effective parallelism:
+    # (sum of all individual SQ execution times) / makespan
+    # Higher = more parallelism exploited
+    # Uses ObjectiveCalculator's _get_execution_time for consistency
+    total_sequential_time = 0.0
+    dag = graph.get_dag()
+    for sq_name in mapping:
+        if sq_name in dag.nodes:
+            sq = dag.nodes[sq_name]['sq']
+            device = mapping[sq_name]
+            exec_time = calculator._get_execution_time(sq, device)
+            total_sequential_time += exec_time
+
+    effective_parallelism = (total_sequential_time / makespan_sec) if makespan_sec > 0 else 0.0
+
     return {
+        'makespan_sec': makespan_sec,
         'makespan_ms': makespan_sec * 1000,
         'energy_joules': energy_joules,
-        'sq_execution_times': {},
-        'communication_times': {},
-        'deadlines_met': 0,
-        'deadlines_missed': 0,
-        'adaptation_events': adaptation_events,
-        'recovery_latency_ms': recovery_latency_ms,
-        'false_positives': false_positives,
-        'event_timeline': event_timeline,
-        'actual_execution_time_ms': actual_execution_time
+        'device_distribution': device_distribution,
+        'contention_devices': len(contention_scenarios),
+        'contention_info': contention_info,
+        'effective_parallelism': effective_parallelism,
+        'total_sequential_time_sec': total_sequential_time,
+        'num_sqs': len(mapping),
+        'num_devices_used': len(device_load),
     }
 
 
-# =============================================================================
-# RESULTS AGGREGATION
-# =============================================================================
+# ============================================================================
+# TRIAL RUNNER
+# ============================================================================
 
-def aggregate_results(trials: List[TrialMetrics],
-                       app_name: str,
-                       deployment_name: str,
-                       objective: str,
-                       mode: str = 'simulation',
-                       events_file: str = '',
-                       scenario: str = '') -> EvaluationResults:
-    """Aggregate metrics across all trials."""
-    
-    makespans = [t.makespan_ms for t in trials]
-    energies = [t.energy_joules for t in trials]
-    
-    total_met = sum(t.deadlines_met for t in trials)
-    total_missed = sum(t.deadlines_missed for t in trials)
-    total_deadlines = total_met + total_missed
-    compliance_rate = total_met / total_deadlines if total_deadlines > 0 else 1.0
-    
-    # Adaptation aggregates
-    total_adaptation_events = sum(t.adaptation_events for t in trials)
-    recovery_latencies = [t.recovery_latency_ms for t in trials if t.recovery_latency_ms > 0]
-    avg_recovery = statistics.mean(recovery_latencies) if recovery_latencies else 0.0
-    total_false_positives = sum(t.false_positives for t in trials)
-    
-    return EvaluationResults(
-        app_name=app_name,
-        deployment_name=deployment_name,
-        objective=objective,
-        num_trials=len(trials),
-        avg_makespan_ms=statistics.mean(makespans),
-        std_makespan_ms=statistics.stdev(makespans) if len(makespans) > 1 else 0.0,
-        avg_energy_joules=statistics.mean(energies),
-        std_energy_joules=statistics.stdev(energies) if len(energies) > 1 else 0.0,
-        deadline_compliance_rate=compliance_rate,
-        trials=trials,
-        mode=mode,
-        events_file=events_file,
-        scenario=scenario,
-        total_adaptation_events=total_adaptation_events,
-        avg_recovery_latency_ms=avg_recovery,
-        total_false_positives=total_false_positives
+def run_single_trial(trial_id: int,
+                     strategy: str,
+                     graph: Graph.TTGraph,
+                     unified_graph: UnifiedPlacementGraph,
+                     ensemble_dict: Dict[str, TTEnsembleInfo],
+                     deployment_path: str,
+                     profile_manager: DeviceProfileManager,
+                     qpf_trials: int) -> Dict[str, Any]:
+    """
+    Run one evaluation trial: generate placement, evaluate metrics.
+
+    Each trial gets a unique seed (trial_id) for reproducibility.
+    Deterministic strategies (static, greedy) produce the same mapping
+    regardless of seed — this is recorded honestly in the results.
+    """
+    seed = trial_id
+
+    # Generate placement
+    placement_result = generate_placement(
+        strategy, graph, unified_graph, ensemble_dict,
+        deployment_path, seed=seed, qpf_trials=qpf_trials
+    )
+    mapping = placement_result['mapping']
+
+    if not mapping:
+        logger.warning(f"Trial {trial_id}: empty mapping for {strategy}")
+        return {'trial_id': trial_id, 'error': 'empty_mapping'}
+
+    # Evaluate the placement
+    metrics = evaluate_placement(
+        mapping, graph, unified_graph, deployment_path, profile_manager
     )
 
+    # Assemble trial record
+    trial_record = {
+        'trial_id': trial_id,
+        'seed': seed,
+        'strategy': strategy,
+        'timestamp': datetime.now().isoformat(),
+        'mapping': mapping,
+        'metrics': metrics,
+    }
 
-def write_results(results: EvaluationResults, output_path: str):
-    """Write evaluation results to file."""
-    
-    # Ensure output directory exists
-    os.makedirs(os.path.dirname(output_path) if os.path.dirname(output_path) else '.', exist_ok=True)
-    
-    # Write human-readable summary
-    with open(output_path, 'w') as f:
-        f.write("=" * 60 + "\n")
-        f.write("TTPython Evaluation Results\n")
-        f.write("=" * 60 + "\n\n")
-        
-        f.write(f"Application: {results.app_name}\n")
-        f.write(f"Deployment: {results.deployment_name}\n")
-        f.write(f"Objective: {results.objective}\n")
-        f.write(f"Trials: {results.num_trials}\n")
-        f.write(f"Mode: {results.mode}\n")
-        
-        if results.events_file:
-            f.write(f"Events: {results.events_file}\n")
-            f.write(f"Scenario: {results.scenario}\n")
-        
-        f.write("\n--- Metrics Summary ---\n")
-        if results.num_trials == 1:
-            f.write(f"Makespan: {results.avg_makespan_ms:.2f} ms\n")
-            f.write(f"Energy: {results.avg_energy_joules:.4f} J\n")
+    # Include convergence data for QPF (but not the full per-trial history — too large)
+    if placement_result['convergence_summary']:
+        trial_record['convergence_summary'] = placement_result['convergence_summary']
+
+    return trial_record
+
+
+def run_experiment_cell(workload_name: str,
+                        strategy: str,
+                        graph: Graph.TTGraph,
+                        unified_graph: UnifiedPlacementGraph,
+                        ensemble_dict: Dict[str, TTEnsembleInfo],
+                        deployment_path: str,
+                        profile_manager: DeviceProfileManager,
+                        num_trials: int,
+                        qpf_trials: int) -> Dict[str, Any]:
+    """
+    Run all trials for one workload × strategy cell.
+
+    For deterministic strategies (static, greedy), runs 1 trial and reports
+    it honestly — repeating identical results would be misleading.
+
+    For stochastic strategies (qpf_*, random), runs num_trials with
+    different seeds.
+    """
+    is_deterministic = strategy in ('static', 'greedy')
+    effective_trials = 1 if is_deterministic else num_trials
+
+    trials = []
+    for i in range(effective_trials):
+        trial_id = i + 1
+        print(f"    Trial {trial_id}/{effective_trials}...", end=' ', flush=True)
+
+        trial = run_single_trial(
+            trial_id, strategy, graph, unified_graph,
+            ensemble_dict, deployment_path, profile_manager, qpf_trials
+        )
+        trials.append(trial)
+
+        if 'error' not in trial:
+            m = trial['metrics']
+            print(f"makespan={m['makespan_ms']:.2f}ms  energy={m['energy_joules']:.4f}J")
         else:
-            f.write(f"Avg Makespan: {results.avg_makespan_ms:.2f} ms (±{results.std_makespan_ms:.2f})\n")
-            f.write(f"Avg Energy: {results.avg_energy_joules:.4f} J (±{results.std_energy_joules:.4f})\n")
-        f.write(f"Deadline Compliance: {results.deadline_compliance_rate * 100:.1f}%\n")
-        
-        # Adaptation metrics (if applicable)
-        if results.mode == 'real' and results.events_file:
-            f.write("\n--- Adaptation Metrics ---\n")
-            f.write(f"Total Adaptation Events: {results.total_adaptation_events}\n")
-            f.write(f"Avg Recovery Latency: {results.avg_recovery_latency_ms:.2f} ms\n")
-            f.write(f"Total False Positives: {results.total_false_positives}\n")
-        
-        f.write("\n--- Per-Trial Data ---\n")
-        for trial in results.trials:
-            line = f"Trial {trial.trial_id}: makespan={trial.makespan_ms:.2f}ms, energy={trial.energy_joules:.4f}J"
-            if trial.adaptation_events > 0:
-                line += f", adaptations={trial.adaptation_events}"
-            if trial.recovery_latency_ms > 0:
-                line += f", recovery={trial.recovery_latency_ms:.2f}ms"
-            f.write(line + "\n")
-    
-    # Write JSON for programmatic access
-    json_path = output_path.replace('.txt', '.json')
-    with open(json_path, 'w') as f:
-        # Convert dataclass to dict, handling nested dataclasses
-        results_dict = asdict(results)
-        json.dump(results_dict, f, indent=2)
-    
-    print(f"Results written to: {output_path}")
-    print(f"JSON data written to: {json_path}")
+            print(f"ERROR: {trial['error']}")
+
+    # Aggregate statistics
+    valid_trials = [t for t in trials if 'error' not in t]
+    if not valid_trials:
+        return {'workload': workload_name, 'strategy': strategy, 'error': 'all_trials_failed'}
+
+    makespans = [t['metrics']['makespan_ms'] for t in valid_trials]
+    energies = [t['metrics']['energy_joules'] for t in valid_trials]
+
+    aggregate = {
+        'workload': workload_name,
+        'strategy': strategy,
+        'is_deterministic': is_deterministic,
+        'num_trials': len(valid_trials),
+        'makespan_ms': {
+            'mean': statistics.mean(makespans),
+            'median': statistics.median(makespans),
+            'std': statistics.stdev(makespans) if len(makespans) > 1 else 0.0,
+            'min': min(makespans),
+            'max': max(makespans),
+        },
+        'energy_joules': {
+            'mean': statistics.mean(energies),
+            'median': statistics.median(energies),
+            'std': statistics.stdev(energies) if len(energies) > 1 else 0.0,
+            'min': min(energies),
+            'max': max(energies),
+        },
+        'contention_devices_mean': statistics.mean(
+            [t['metrics']['contention_devices'] for t in valid_trials]
+        ),
+        'effective_parallelism_mean': statistics.mean(
+            [t['metrics']['effective_parallelism'] for t in valid_trials]
+        ),
+        'devices_used_mean': statistics.mean(
+            [t['metrics']['num_devices_used'] for t in valid_trials]
+        ),
+    }
+
+    return {
+        'workload': workload_name,
+        'strategy': strategy,
+        'aggregate': aggregate,
+        'trials': trials,
+    }
 
 
-# =============================================================================
+# ============================================================================
+# RESULT STORAGE
+# ============================================================================
+
+def get_git_hash() -> str:
+    """Get current git commit hash for provenance tracking."""
+    try:
+        result = subprocess.run(
+            ['git', 'rev-parse', '--short', 'HEAD'],
+            capture_output=True, text=True, timeout=5
+        )
+        return result.stdout.strip() if result.returncode == 0 else 'unknown'
+    except Exception:
+        return 'unknown'
+
+
+def create_results_directory(experiment_name: str, base_dir: str = 'evals/results') -> str:
+    """
+    Create timestamped results directory.
+
+    Format: evals/results/YYYY-MM-DD_HH-MM-SS_<experiment_name>/
+    """
+    timestamp = datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
+    dir_name = f"{timestamp}_{experiment_name}"
+    full_path = os.path.join(base_dir, dir_name)
+    os.makedirs(full_path, exist_ok=True)
+    return full_path
+
+
+def write_metadata(results_dir: str,
+                   experiment_name: str,
+                   deployment_path: str,
+                   workload_names: List[str],
+                   strategies: List[str],
+                   num_trials: int,
+                   qpf_trials: int,
+                   profile_manager: DeviceProfileManager):
+    """Write experiment metadata for provenance."""
+    device_profiles = {}
+    for name, profile in profile_manager.profiles.items():
+        device_profiles[name] = {
+            'type': getattr(profile, 'device_type', 'unknown'),
+            'cpu_speed': profile.cpu_speed,
+            'memory_size': profile.memory_size,
+            'supports_concurrent': getattr(profile, 'supports_concurrent', False),
+        }
+
+    metadata = {
+        'experiment': experiment_name,
+        'timestamp': datetime.now().isoformat(),
+        'git_hash': get_git_hash(),
+        'python_version': platform.python_version(),
+        'platform': platform.platform(),
+        'deployment': os.path.basename(deployment_path),
+        'deployment_path': deployment_path,
+        'device_profiles': device_profiles,
+        'workloads': workload_names,
+        'strategies': strategies,
+        'trials_per_stochastic_cell': num_trials,
+        'qpf_internal_trials': qpf_trials,
+        'notes': 'Deterministic strategies (static, greedy) run 1 trial. '
+                 'Stochastic strategies (qpf_*, random) run N trials with seed=trial_id.',
+    }
+
+    path = os.path.join(results_dir, 'metadata.json')
+    with open(path, 'w') as f:
+        json.dump(metadata, f, indent=2)
+    print(f"\nMetadata written: {path}")
+
+
+def write_cell_results(results_dir: str, cell_data: Dict[str, Any]):
+    """Write results for one workload × strategy cell."""
+    workload = cell_data['workload']
+    strategy = cell_data['strategy']
+    filename = f"{workload}_{strategy}.json"
+    path = os.path.join(results_dir, filename)
+
+    # Strip raw convergence history from trials to keep files manageable
+    # (summaries are preserved)
+    output = deepcopy(cell_data)
+    for trial in output.get('trials', []):
+        trial.pop('convergence', None)
+
+    with open(path, 'w') as f:
+        json.dump(output, f, indent=2, default=str)
+
+    return path
+
+
+def write_summary(results_dir: str, all_results: List[Dict[str, Any]]):
+    """
+    Write cross-workload summary comparing all strategies.
+
+    This is the data that feeds the paper's tables and figures.
+    """
+    summary = {
+        'timestamp': datetime.now().isoformat(),
+        'comparison': []
+    }
+
+    for cell in all_results:
+        if 'error' in cell:
+            continue
+        agg = cell.get('aggregate', {})
+        summary['comparison'].append({
+            'workload': cell['workload'],
+            'strategy': cell['strategy'],
+            'is_deterministic': agg.get('is_deterministic', False),
+            'num_trials': agg.get('num_trials', 0),
+            'makespan_ms_mean': agg.get('makespan_ms', {}).get('mean', 0),
+            'makespan_ms_std': agg.get('makespan_ms', {}).get('std', 0),
+            'energy_joules_mean': agg.get('energy_joules', {}).get('mean', 0),
+            'energy_joules_std': agg.get('energy_joules', {}).get('std', 0),
+            'contention_devices_mean': agg.get('contention_devices_mean', 0),
+            'effective_parallelism_mean': agg.get('effective_parallelism_mean', 0),
+            'devices_used_mean': agg.get('devices_used_mean', 0),
+        })
+
+    path = os.path.join(results_dir, 'summary.json')
+    with open(path, 'w') as f:
+        json.dump(summary, f, indent=2)
+    print(f"Summary written: {path}")
+
+    # Also print a human-readable comparison table
+    print("\n" + "=" * 90)
+    print("  RESULTS SUMMARY")
+    print("=" * 90)
+    print(f"  {'Workload':<20} {'Strategy':<18} {'Makespan(ms)':<16} "
+          f"{'Energy(J)':<14} {'Contention':<12} {'Parallelism'}")
+    print(f"  {'-' * 86}")
+
+    for row in sorted(summary['comparison'],
+                      key=lambda r: (r['workload'], r['makespan_ms_mean'])):
+        ms = row['makespan_ms_mean']
+        ms_std = row['makespan_ms_std']
+        en = row['energy_joules_mean']
+        cont = row['contention_devices_mean']
+        par = row['effective_parallelism_mean']
+        n = row['num_trials']
+
+        ms_str = f"{ms:.2f}" if n == 1 else f"{ms:.2f}±{ms_std:.2f}"
+        print(f"  {row['workload']:<20} {row['strategy']:<18} {ms_str:<16} "
+              f"{en:<14.4f} {cont:<12.1f} {par:.2f}")
+
+    print("=" * 90)
+
+
+# ============================================================================
 # MAIN
-# =============================================================================
+# ============================================================================
 
 def main():
     parser = argparse.ArgumentParser(
-        description='TTPython Evaluation Runner',
+        description='TTPython QPF Evaluation Runner',
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
-IMPORTANT: Run this script from the main TTPython repo directory!
-
 Examples:
-  # Basic QPF evaluation (simulation)
-  python evaluation.py --app evals/workloads/eval_3cav_fusion.py \\
-                       --deployment evals/deployments/deployment_3cav.yaml \\
-                       --objective qpf_makespan
+  # Full experiment
+  python evaluation.py \\
+      --deployment evals/deployments/cluster_c2_heterogeneous.yaml \\
+      --workloads evals/workloads/eval_etl.py evals/workloads/eval_stats.py \\
+      --strategies qpf_makespan qpf_energy random static greedy \\
+      --trials 30
 
-  # Compare random vs QPF
-  python evaluation.py --app evals/workloads/eval_3cav_fusion.py \\
-                       --deployment evals/deployments/deployment_3cav.yaml \\
-                       --objective random --output evals/results/results_random.txt
-  
-  # Runtime adaptation with failure injection
-  python evaluation.py --app evals/workloads/eval_3cav_fusion.py \\
-                       --deployment evals/deployments/deployment_3cav.yaml \\
-                       --objective qpf_makespan --real \\
-                       --events evals/events/scenario_1_failure.yaml \\
-                       --trials 5 --output evals/results/adapt_failure.txt
+  # Quick test
+  python evaluation.py \\
+      --deployment evals/deployments/cluster_c2_heterogeneous.yaml \\
+      --workloads evals/workloads/eval_etl.py \\
+      --strategies qpf_makespan random \\
+      --trials 3
 
-  # Use pre-compiled graph
-  python evaluation.py --pickle eval_3cav.pickle \\
-                       --deployment evals/deployments/deployment_3cav.yaml \\
-                       --objective qpf_makespan
+  # Pre-compiled pickles
+  python evaluation.py \\
+      --deployment evals/deployments/cluster_c2_heterogeneous.yaml \\
+      --pickles output/eval_etl.pickle output/eval_stats.pickle \\
+      --strategies qpf_makespan random static greedy \\
+      --trials 30
         """)
-    
-    # Input options (mutually exclusive: app or pickle)
+
+    # Input: workloads (source files or pickles)
     input_group = parser.add_mutually_exclusive_group(required=True)
-    input_group.add_argument('--app', type=str,
-                              help='Path to TTPython application (.py file)')
-    input_group.add_argument('--pickle', type=str,
-                              help='Path to pre-compiled graph (.pickle file)')
-    
-    # Required arguments
-    parser.add_argument('--deployment', type=str, required=True,
-                        help='Path to deployment YAML file')
-    
-    # Infrastructure config (with defaults)
-    parser.add_argument('--device-types', type=str, default='device_types.yaml',
-                        help='Path to device_types.yaml (default: device_types.yaml)')
-    parser.add_argument('--network-types', type=str, default='network_types.yaml',
-                        help='Path to network_types.yaml (default: network_types.yaml)')
-    
-    # Mapping objective
-    parser.add_argument('--objective', type=str, default='qpf_makespan',
-                        choices=['random', 'static', 'qpf_makespan', 'qpf_energy'],
-                        help='Mapping objective (default: qpf_makespan)')
-    
-    # Trial configuration
-    parser.add_argument('--trials', type=int, default=1,
-                        help='Number of evaluation trials (default: 1)')
-    parser.add_argument('--qpf-trials', type=int, default=100,
-                        help='Number of QPF optimization trials (default: 100)')
-    
+    input_group.add_argument('--workloads', nargs='+',
+                             help='Paths to TTPython workload .py files')
+    input_group.add_argument('--pickles', nargs='+',
+                             help='Paths to pre-compiled .pickle files')
+
+    # Deployment
+    parser.add_argument('--deployment', required=True,
+                        help='Path to deployment YAML')
+
+    # Infrastructure config
+    parser.add_argument('--device-types', default='device_types.yaml',
+                        help='Path to device_types.yaml')
+    parser.add_argument('--network-types', default='network_types.yaml',
+                        help='Path to network_types.yaml')
+
+    # Strategies
+    parser.add_argument('--strategies', nargs='+',
+                        default=['qpf_makespan', 'qpf_energy', 'random', 'static', 'greedy'],
+                        choices=['qpf_makespan', 'qpf_energy', 'random', 'static', 'greedy'],
+                        help='Placement strategies to evaluate')
+
+    # Trials
+    parser.add_argument('--trials', type=int, default=30,
+                        help='Trials per stochastic strategy (default: 30)')
+    parser.add_argument('--qpf-trials', type=int, default=1000,
+                        help='QPF internal optimization trials (default: 1000)')
+
+    # Experiment name
+    parser.add_argument('--experiment', default='placement_quality',
+                        help='Experiment name for results directory')
+
     # Output
-    parser.add_argument('--output', type=str, default='./evaluation_results.txt',
-                        help='Output file for results (default: ./evaluation_results.txt)')
-    
-    # Execution mode
-    parser.add_argument('--simulate', action='store_true', default=True,
-                        help='Simulate execution (default: True)')
-    parser.add_argument('--real', action='store_true',
-                        help='Use real TTPython runtime (requires devices)')
-    
-    # Runtime adaptation - event injection
-    parser.add_argument('--events', type=str, default=None,
-                        help='Path to event injection YAML file for adaptation testing')
-    
+    parser.add_argument('--results-dir', default='evals/results',
+                        help='Base directory for results')
+
     # Logging
     parser.add_argument('-d', '--debug', action='store_true',
                         help='Enable debug logging')
-    
+
     args = parser.parse_args()
-    
+
     # Setup logging
-    logger = DebugLogger.get_logger('evaluation')
     DebugLogger.set_base_logger_info()
     if args.debug:
         DebugLogger.set_base_logger_debug()
-    
-    # Determine execution mode
-    simulate = not args.real
-    
-    # Validate event injection availability
-    if args.events and not EVENT_INJECTION_AVAILABLE:
-        print("ERROR: Event injection requested but event_injector.py not found.")
-        print("       Place event_injector.py in evals/ directory.")
-        sys.exit(1)
-    
-    if args.events and simulate:
-        print("WARNING: Event injection only works with --real mode.")
-        print("         Enabling real execution mode automatically.")
-        simulate = False
-    
+
     print("=" * 60)
-    print("TTPython Evaluation Runner")
-    print("=" * 60)
-    
-    # Initialize TTPython infrastructure
-    profile_manager, topology = initialize_infrastructure(
-        args.device_types,
-        args.network_types,
-        args.deployment,
-        logger
-    )
-    
-    # Load or compile graph
-    if args.app:
-        graph = compile_application(args.app, logger)
-        app_name = os.path.basename(args.app)
-    else:
-        graph = load_pickled_graph(args.pickle, logger)
-        app_name = os.path.basename(args.pickle)
-    
-    deployment_name = os.path.basename(args.deployment)
-    
-    # Load event configuration if provided
-    scenario_name = ''
-    if args.events:
-        if not os.path.exists(args.events):
-            print(f"ERROR: Events file not found: {args.events}")
-            sys.exit(1)
-        with open(args.events, 'r') as f:
-            events_config = yaml.safe_load(f)
-        scenario_name = events_config.get('scenario', 'unknown')
-    
-    print(f"\nApplication: {app_name}")
-    print(f"Deployment: {deployment_name}")
-    print(f"Objective: {args.objective}")
-    print(f"Trials: {args.trials}")
-    print(f"Mode: {'Simulation' if simulate else 'Real Execution'}")
-    if args.events:
-        print(f"Events: {os.path.basename(args.events)}")
-        print(f"Scenario: {scenario_name}")
-    print()
-    
-    # Generate mapping
-    mapping = generate_mapping(graph, args.deployment, args.objective, 
-                                logger, trials=args.qpf_trials)
-    
-    print("Mapping generated:")
-    for sq_name, device in mapping.items():
-        print(f"  {sq_name} -> {device}")
-    print()
-    
-    # Run trials
-    trial_results = []
-    for i in range(args.trials):
-        print(f"Running trial {i+1}/{args.trials}...", end=' ')
-        
-        # Create fresh event injector for each trial if events provided
-        trial_event_injector = None
-        if args.events and EVENT_INJECTION_AVAILABLE:
-            trial_event_injector = EventInjector(runtime_manager=None, logger=logger)
-            trial_event_injector.load_events(args.events)
-        
-        metrics = run_trial(
-            graph, mapping, profile_manager, topology,
-            trial_id=i+1, objective=args.objective,
-            logger=logger, simulate=simulate,
-            event_injector=trial_event_injector
-        )
-        trial_results.append(metrics)
-        
-        # Print trial summary
-        summary = f"makespan={metrics.makespan_ms:.2f}ms, energy={metrics.energy_joules:.4f}J"
-        if metrics.adaptation_events > 0:
-            summary += f", adaptations={metrics.adaptation_events}"
-        if metrics.recovery_latency_ms > 0:
-            summary += f", recovery={metrics.recovery_latency_ms:.2f}ms"
-        print(summary)
-    
-    # Aggregate and write results
-    results = aggregate_results(
-        trial_results, app_name, deployment_name, args.objective,
-        mode='real' if not simulate else 'simulation',
-        events_file=os.path.basename(args.events) if args.events else '',
-        scenario=scenario_name
-    )
-    write_results(results, args.output)
-    
-    print("\n" + "=" * 60)
-    print("Evaluation Complete")
+    print("  TTPython QPF Evaluation Runner")
     print("=" * 60)
 
-    # Print summary
-    if args.trials == 1:
-        print(f"Makespan: {results.avg_makespan_ms:.2f} ms")
-        print(f"Energy: {results.avg_energy_joules:.4f} J")
+    # ----------------------------------------------------------------
+    # Step 1: Initialize TTPython infrastructure
+    # ----------------------------------------------------------------
+    print(f"\nDeployment: {args.deployment}")
+    profile_manager, topology = setup_infrastructure(
+        args.device_types, args.network_types, args.deployment
+    )
+    ensemble_dict = build_ensemble_dict(args.deployment)
+
+    print(f"Devices: {list(ensemble_dict.keys())}")
+    for name, profile in profile_manager.profiles.items():
+        print(f"  {name}: cpu_speed={profile.cpu_speed}x, "
+              f"memory={profile.memory_size / (1024**3):.1f}GB")
+
+    # ----------------------------------------------------------------
+    # Step 2: Compile or load workloads
+    # ----------------------------------------------------------------
+    workloads = {}  # {name: TTGraph}
+
+    if args.workloads:
+        for app_path in args.workloads:
+            name = os.path.splitext(os.path.basename(app_path))[0]
+            graph = compile_workload(app_path, args.deployment)
+            workloads[name] = graph
     else:
-        print(f"Avg Makespan: {results.avg_makespan_ms:.2f} ms (±{results.std_makespan_ms:.2f})")
-        print(f"Avg Energy: {results.avg_energy_joules:.4f} J (±{results.std_energy_joules:.4f})")
-    
-    # Print adaptation summary if applicable
-    if args.events:
-        print(f"\nAdaptation Metrics:")
-        print(f"  Scenario: {scenario_name}")
-        print(f"  Total Adaptation Events: {results.total_adaptation_events}")
-        print(f"  Avg Recovery Latency: {results.avg_recovery_latency_ms:.2f} ms")
-        print(f"  False Positives: {results.total_false_positives}")
+        for pickle_path in args.pickles:
+            name = os.path.splitext(os.path.basename(pickle_path))[0]
+            graph = load_pickle(pickle_path)
+            workloads[name] = graph
+
+    print(f"\nWorkloads: {list(workloads.keys())}")
+    for name, graph in workloads.items():
+        print(f"  {name}: {len(graph.sqs)} SQs")
+
+    print(f"Strategies: {args.strategies}")
+    print(f"Trials per stochastic cell: {args.trials}")
+    print(f"QPF internal trials: {args.qpf_trials}")
+
+    # ----------------------------------------------------------------
+    # Step 3: Create results directory
+    # ----------------------------------------------------------------
+    results_dir = create_results_directory(args.experiment, args.results_dir)
+    print(f"\nResults directory: {results_dir}")
+
+    # Write metadata
+    write_metadata(
+        results_dir, args.experiment, args.deployment,
+        list(workloads.keys()), args.strategies,
+        args.trials, args.qpf_trials, profile_manager
+    )
+
+    # ----------------------------------------------------------------
+    # Step 4: Run all workload × strategy cells
+    # ----------------------------------------------------------------
+    all_results = []
+    total_cells = len(workloads) * len(args.strategies)
+    cell_num = 0
+
+    for workload_name, graph in workloads.items():
+        # Build unified graph for this workload
+        unified_graph = build_unified_graph(graph, ensemble_dict, workload_name)
+
+        for strategy in args.strategies:
+            cell_num += 1
+            print(f"\n[{cell_num}/{total_cells}] {workload_name} × {strategy}")
+            print(f"  {'─' * 50}")
+
+            # Need to reinitialize profiles for each cell because
+            # SmartMapper may modify global state
+            initialize_profiles(args.device_types, args.deployment)
+            profile_manager = get_profile_manager()
+
+            cell_result = run_experiment_cell(
+                workload_name, strategy, graph, unified_graph,
+                ensemble_dict, args.deployment, profile_manager,
+                args.trials, args.qpf_trials
+            )
+
+            # Write individual cell results
+            path = write_cell_results(results_dir, cell_result)
+            print(f"  Results: {path}")
+
+            all_results.append(cell_result)
+
+    # ----------------------------------------------------------------
+    # Step 5: Write summary
+    # ----------------------------------------------------------------
+    write_summary(results_dir, all_results)
+
+    print(f"\nAll results saved to: {results_dir}")
+    print("Done.")
 
 
 if __name__ == '__main__':

@@ -1,0 +1,105 @@
+{
+  "workload": "eval_train",
+  "strategy": "greedy",
+  "aggregate": {
+    "workload": "eval_train",
+    "strategy": "greedy",
+    "is_deterministic": true,
+    "num_trials": 1,
+    "makespan_ms": {
+      "mean": 282.4645390070922,
+      "median": 282.4645390070922,
+      "std": 0.0,
+      "min": 282.4645390070922,
+      "max": 282.4645390070922
+    },
+    "energy_joules": {
+      "mean": 11.298581560283687,
+      "median": 11.298581560283687,
+      "std": 0.0,
+      "min": 11.298581560283687,
+      "max": 11.298581560283687
+    },
+    "contention_devices_mean": 1,
+    "effective_parallelism_mean": 1.0,
+    "devices_used_mean": 1
+  },
+  "trials": [
+    {
+      "trial_id": 1,
+      "seed": 1,
+      "strategy": "greedy",
+      "timestamp": "2026-03-13T23:46:35.153170",
+      "mapping": {
+        "CONST-67": "cloud0",
+        "READ_TTCLOCK-68": "cloud0",
+        "CONST-69": "cloud0",
+        "CONST-70": "cloud0",
+        "CONST-75": "cloud0",
+        "MULT-71": "cloud0",
+        "ADD-72": "cloud0",
+        "VALUES_TO_TTTIME-73": "cloud0",
+        "COPY_TTTIME-74": "cloud0",
+        "train_timer_spout-76": "cloud0",
+        "azure_table_range_query-77": "cloud0",
+        "linear_regression_train-78": "cloud0",
+        "annotate_dt_class-79": "cloud0",
+        "decision_tree_train-80": "cloud0",
+        "azure_blob_upload-81": "cloud0",
+        "mqtt_publish_train-82": "cloud0",
+        "train_sink-83": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.2824645390070922,
+        "makespan_ms": 282.4645390070922,
+        "energy_joules": 11.298581560283687,
+        "device_distribution": {
+          "cloud0": {
+            "sq_count": 17,
+            "sq_names": [
+              "CONST-67",
+              "READ_TTCLOCK-68",
+              "CONST-69",
+              "CONST-70",
+              "CONST-75",
+              "MULT-71",
+              "ADD-72",
+              "VALUES_TO_TTTIME-73",
+              "COPY_TTTIME-74",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "decision_tree_train-80",
+              "azure_blob_upload-81",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          }
+        },
+        "contention_devices": 1,
+        "contention_info": {
+          "cloud0": {
+            "contending_sqs": [
+              "eval_train_CONST-67",
+              "eval_train_READ_TTCLOCK-68",
+              "eval_train_CONST-69",
+              "eval_train_CONST-75",
+              "eval_train_CONST-70",
+              "eval_train_MULT-71",
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 9,
+            "total_contention_time": 0.17695567375886526
+          }
+        },
+        "effective_parallelism": 1.0,
+        "total_sequential_time_sec": 0.2824645390070922,
+        "num_sqs": 17,
+        "num_devices_used": 1
+      }
+    }
+  ]
+}

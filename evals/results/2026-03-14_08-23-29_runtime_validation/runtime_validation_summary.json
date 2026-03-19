@@ -1,0 +1,98 @@
+[
+  {
+    "workload": "eval_etl",
+    "strategy": "qpf_makespan",
+    "predicted_ms": 290.7,
+    "actual_median_ms": 180.33289909362793,
+    "n": 99,
+    "ratio": 0.6203402101603989
+  },
+  {
+    "workload": "eval_etl",
+    "strategy": "static",
+    "predicted_ms": 442.1,
+    "actual_median_ms": 162.33718395233154,
+    "n": 100,
+    "ratio": 0.367195620792426
+  },
+  {
+    "workload": "eval_etl",
+    "strategy": "random",
+    "predicted_ms": 288.9,
+    "actual_median_ms": 161.46671772003174,
+    "n": 100,
+    "ratio": 0.5589017574248243
+  },
+  {
+    "workload": "eval_etl",
+    "strategy": "greedy",
+    "predicted_ms": 287.7,
+    "actual_median_ms": 141.20721817016602,
+    "n": 100,
+    "ratio": 0.4908141055619257
+  },
+  {
+    "workload": "eval_stats",
+    "strategy": "qpf_makespan",
+    "predicted_ms": 265.7,
+    "actual_median_ms": 135.58125495910645,
+    "n": 100,
+    "ratio": 0.5102794691723992
+  },
+  {
+    "workload": "eval_stats",
+    "strategy": "static",
+    "predicted_ms": 511.0,
+    "actual_median_ms": 109.35938358306885,
+    "n": 100,
+    "ratio": 0.21401053538761028
+  },
+  {
+    "workload": "eval_stats",
+    "strategy": "random",
+    "predicted_ms": 334.4,
+    "actual_median_ms": 109.52901840209961,
+    "n": 100,
+    "ratio": 0.3275389306282883
+  },
+  {
+    "workload": "eval_stats",
+    "strategy": "greedy",
+    "predicted_ms": 352.7,
+    "actual_median_ms": 113.83843421936035,
+    "n": 100,
+    "ratio": 0.32276278485784055
+  },
+  {
+    "workload": "eval_train",
+    "strategy": "qpf_makespan",
+    "predicted_ms": 224.1,
+    "actual_median_ms": 796.0314750671387,
+    "n": 6,
+    "ratio": 3.5521261716516674
+  },
+  {
+    "workload": "eval_train",
+    "strategy": "static",
+    "predicted_ms": 418.0,
+    "actual_median_ms": 810.1291656494141,
+    "n": 6,
+    "ratio": 1.9381080517928566
+  },
+  {
+    "workload": "eval_train",
+    "strategy": "random",
+    "predicted_ms": 311.5,
+    "actual_median_ms": 796.3296175003052,
+    "n": 6,
+    "ratio": 2.5564353691823603
+  },
+  {
+    "workload": "eval_train",
+    "strategy": "greedy",
+    "predicted_ms": 282.5,
+    "actual_median_ms": 814.3998384475708,
+    "n": 6,
+    "ratio": 2.882831286540074
+  }
+]

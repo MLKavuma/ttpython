@@ -336,23 +336,8 @@ def _embed_task_characterization(graph):
         
         # Use structural analysis result or fallback to complexity-based heuristic
         sq.criticality = sq_analysis.get('final_criticality', _fallback_heuristic_criticality(sq))
-        sq.structural_importance_score = sq_analysis.get('structural_score', 0.0)
-        sq.architectural_criticality = sq_analysis.get('architectural_criticality', 'normal')
         
-        # Enhanced metadata for runtime decisions
-        sq.dependency_metrics = {
-            'input_dependencies': sq_analysis.get('input_dependencies', 0),
-            'output_dependencies': sq_analysis.get('output_dependencies', 0),
-            'bottleneck_score': sq_analysis.get('bottleneck_score', 0.0),
-            'pipeline_position': sq_analysis.get('pipeline_position', 0.0)
-        }
-        
-        # Infer resource requirements from structural characteristics
-        # Must be called after criticality is set (used in inference)
-        sq.resource_requirements = sq._infer_resource_requirements()
-        
-        logger.debug(f"SQ {sq.sq_name}: criticality={sq.criticality}, "
-                    f"resources={sq.resource_requirements}")
+        logger.debug(f"SQ {sq.sq_name}: criticality={sq.criticality}")
     
     # Step 4: Enhanced critical path analysis
     graph.critical_path_sqs = _find_enhanced_critical_path(graph, dependency_graph, criticality_analysis)
@@ -639,23 +624,23 @@ def _calculate_bottleneck_score(sq_name, dependency_graph):
     return convergence_score + fanout_score + critical_path_score
 
 def _calculate_pipeline_position(sq_name, dependency_graph):
-    """Calculate position in processing pipeline (input sources = high priority).""" 
+    """Calculate position in processing pipeline (input sources = high importance).""" 
     sq_data = dependency_graph.get(sq_name, {})
     dependencies = sq_data.get('dependencies', [])
     dependents = sq_data.get('dependents', [])
     
-    # Input sources (no dependencies) get highest priority
+    # Input sources (no dependencies) get highest importance
     if not dependencies:
-        return 5.0  # High priority for data sources
+        return 5.0  # High importance for data sources
     
-    # Pure outputs (no dependents) get lower priority  
+    # Pure outputs (no dependents) get lower importance  
     if not dependents:
-        return 1.0  # Lower priority for final outputs
+        return 1.0  # Lower importance for final outputs
     
     # Calculate depth from sources using graph traversal
     max_depth = _calculate_depth_from_sources(sq_name, dependency_graph)
     
-    # Earlier in pipeline = higher priority
+    # Earlier in pipeline = higher importance
     return max(5.0 - max_depth * 0.5, 1.0)
 
 def _calculate_depth_from_sources(sq_name, dependency_graph, visited=None, current_depth=0):

@@ -1,0 +1,5341 @@
+{
+  "workload": "eval_taxi",
+  "strategy": "qpf_energy",
+  "aggregate": {
+    "workload": "eval_taxi",
+    "strategy": "qpf_energy",
+    "is_deterministic": false,
+    "num_trials": 30,
+    "makespan_ms": {
+      "mean": 621.008809656816,
+      "median": 622.2168860858735,
+      "std": 38.6653103932515,
+      "min": 544.5535045949284,
+      "max": 726.3029737827293
+    },
+    "energy_joules": {
+      "mean": 10.317946554546285,
+      "median": 10.340988063606854,
+      "std": 0.18421172401860725,
+      "min": 9.907772044405814,
+      "max": 10.624660907831128
+    },
+    "contention_devices_mean": 2.8,
+    "effective_parallelism_mean": 1.311750032642898,
+    "devices_used_mean": 3
+  },
+  "trials": [
+    {
+      "trial_id": 1,
+      "seed": 1,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:53:29.894323",
+      "mapping": {
+        "CONST-139": "mid0",
+        "READ_TTCLOCK-140": "cloud0",
+        "CONST-141": "mid0",
+        "CONST-142": "mid0",
+        "MULT-143": "cloud0",
+        "ADD-144": "mid0",
+        "VALUES_TO_TTTIME-145": "cloud0",
+        "COPY_TTTIME-146": "edge0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "edge0",
+        "taxi_range-150": "mid0",
+        "taxi_bloom-151": "edge0",
+        "taxi_interp-152": "mid0",
+        "taxi_join_etl-153": "mid0",
+        "taxi_annotate-154": "mid0",
+        "taxi_csv_senml-155": "edge0",
+        "s_avg-156": "mid0",
+        "s_kalman-157": "mid0",
+        "s_linreg-158": "edge0",
+        "s_moment-159": "edge0",
+        "s_distinct-160": "cloud0",
+        "s_sliding-161": "edge0",
+        "s_join-162": "edge0",
+        "s_publish-163": "mid0",
+        "p_dt-164": "mid0",
+        "p_block_avg-165": "edge0",
+        "p_error-166": "mid0",
+        "p_kalman-167": "edge0",
+        "p_linreg-168": "edge0",
+        "p_join-169": "edge0",
+        "p_dt_final-170": "edge0",
+        "p_publish-171": "mid0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "mid0",
+        "taxi_fusion-178": "mid0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.6319080875050315,
+        "makespan_ms": 631.9080875050315,
+        "energy_joules": 10.18335090464971,
+        "device_distribution": {
+          "mid0": {
+            "sq_count": 16,
+            "sq_names": [
+              "CONST-139",
+              "CONST-141",
+              "CONST-142",
+              "ADD-144",
+              "taxi_range-150",
+              "taxi_interp-152",
+              "taxi_join_etl-153",
+              "taxi_annotate-154",
+              "s_avg-156",
+              "s_kalman-157",
+              "s_publish-163",
+              "p_dt-164",
+              "p_error-166",
+              "p_publish-171",
+              "tr_publish-177",
+              "taxi_fusion-178"
+            ]
+          },
+          "cloud0": {
+            "sq_count": 13,
+            "sq_names": [
+              "READ_TTCLOCK-140",
+              "MULT-143",
+              "VALUES_TO_TTTIME-145",
+              "s_distinct-160",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          },
+          "edge0": {
+            "sq_count": 15,
+            "sq_names": [
+              "COPY_TTTIME-146",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_parse-149",
+              "taxi_bloom-151",
+              "taxi_csv_senml-155",
+              "s_linreg-158",
+              "s_moment-159",
+              "s_sliding-161",
+              "s_join-162",
+              "p_block_avg-165",
+              "p_kalman-167",
+              "p_linreg-168",
+              "p_join-169",
+              "p_dt_final-170"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "mid0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-139",
+              "eval_taxi_CONST-141",
+              "eval_taxi_CONST-142",
+              "eval_taxi_p_dt-164",
+              "eval_taxi_s_avg-156",
+              "eval_taxi_s_kalman-157"
+            ],
+            "num_contending": 6,
+            "total_contention_time": 0.0709375
+          },
+          "cloud0": {
+            "contending_sqs": [
+              "eval_taxi_READ_TTCLOCK-140",
+              "eval_taxi_MULT-143"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.010590425531914895
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_p_block_avg-165",
+              "eval_taxi_s_linreg-158",
+              "eval_taxi_s_moment-159",
+              "eval_taxi_p_kalman-167",
+              "eval_taxi_p_linreg-168",
+              "eval_taxi_s_sliding-161",
+              "eval_taxi_p_join-169",
+              "eval_taxi_s_join-162",
+              "eval_taxi_p_dt_final-170"
+            ],
+            "num_contending": 9,
+            "total_contention_time": 0.3077563291139241
+          }
+        },
+        "effective_parallelism": 1.283980655172809,
+        "total_sequential_time_sec": 0.811357760203707,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 11.766461083694542,
+        "final_score": 10.18335090464971,
+        "total_improvements": 8,
+        "improvement_trials": [
+          1,
+          4,
+          10,
+          51,
+          88,
+          150,
+          155,
+          472
+        ],
+        "first_improvement": 1,
+        "last_improvement": 472,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 2,
+      "seed": 2,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:53:31.243030",
+      "mapping": {
+        "CONST-139": "edge0",
+        "READ_TTCLOCK-140": "cloud0",
+        "CONST-141": "edge0",
+        "CONST-142": "cloud0",
+        "MULT-143": "mid0",
+        "ADD-144": "mid0",
+        "VALUES_TO_TTTIME-145": "edge0",
+        "COPY_TTTIME-146": "mid0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "mid0",
+        "taxi_range-150": "mid0",
+        "taxi_bloom-151": "edge0",
+        "taxi_interp-152": "edge0",
+        "taxi_join_etl-153": "edge0",
+        "taxi_annotate-154": "mid0",
+        "taxi_csv_senml-155": "edge0",
+        "s_avg-156": "mid0",
+        "s_kalman-157": "mid0",
+        "s_linreg-158": "mid0",
+        "s_moment-159": "edge0",
+        "s_distinct-160": "mid0",
+        "s_sliding-161": "mid0",
+        "s_join-162": "edge0",
+        "s_publish-163": "mid0",
+        "p_dt-164": "mid0",
+        "p_block_avg-165": "edge0",
+        "p_error-166": "mid0",
+        "p_kalman-167": "edge0",
+        "p_linreg-168": "mid0",
+        "p_join-169": "mid0",
+        "p_dt_final-170": "edge0",
+        "p_publish-171": "mid0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "mid0",
+        "taxi_fusion-178": "edge0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.5993614162280603,
+        "makespan_ms": 599.3614162280603,
+        "energy_joules": 9.907772044405814,
+        "device_distribution": {
+          "edge0": {
+            "sq_count": 15,
+            "sq_names": [
+              "CONST-139",
+              "CONST-141",
+              "VALUES_TO_TTTIME-145",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_bloom-151",
+              "taxi_interp-152",
+              "taxi_join_etl-153",
+              "taxi_csv_senml-155",
+              "s_moment-159",
+              "s_join-162",
+              "p_block_avg-165",
+              "p_kalman-167",
+              "p_dt_final-170",
+              "taxi_fusion-178"
+            ]
+          },
+          "cloud0": {
+            "sq_count": 11,
+            "sq_names": [
+              "READ_TTCLOCK-140",
+              "CONST-142",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          },
+          "mid0": {
+            "sq_count": 18,
+            "sq_names": [
+              "MULT-143",
+              "ADD-144",
+              "COPY_TTTIME-146",
+              "taxi_parse-149",
+              "taxi_range-150",
+              "taxi_annotate-154",
+              "s_avg-156",
+              "s_kalman-157",
+              "s_linreg-158",
+              "s_distinct-160",
+              "s_sliding-161",
+              "s_publish-163",
+              "p_dt-164",
+              "p_error-166",
+              "p_linreg-168",
+              "p_join-169",
+              "p_publish-171",
+              "tr_publish-177"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-139",
+              "eval_taxi_CONST-147",
+              "eval_taxi_CONST-141",
+              "eval_taxi_s_moment-159",
+              "eval_taxi_p_kalman-167",
+              "eval_taxi_s_join-162",
+              "eval_taxi_p_dt_final-170"
+            ],
+            "num_contending": 7,
+            "total_contention_time": 0.15027531645569622
+          },
+          "cloud0": {
+            "contending_sqs": [
+              "eval_taxi_READ_TTCLOCK-140",
+              "eval_taxi_CONST-142"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.010492907801418441
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_taxi_p_dt-164",
+              "eval_taxi_s_avg-156",
+              "eval_taxi_s_kalman-157",
+              "eval_taxi_s_linreg-158",
+              "eval_taxi_p_error-166",
+              "eval_taxi_tr_publish-177",
+              "eval_taxi_s_distinct-160",
+              "eval_taxi_p_linreg-168",
+              "eval_taxi_s_sliding-161",
+              "eval_taxi_p_join-169"
+            ],
+            "num_contending": 10,
+            "total_contention_time": 0.2048125
+          }
+        },
+        "effective_parallelism": 1.3264850258164114,
+        "total_sequential_time_sec": 0.7950439436786394,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 12.512013542147836,
+        "final_score": 9.907772044405814,
+        "total_improvements": 8,
+        "improvement_trials": [
+          1,
+          3,
+          13,
+          14,
+          16,
+          47,
+          71,
+          72
+        ],
+        "first_improvement": 1,
+        "last_improvement": 72,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 3,
+      "seed": 3,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:53:32.588900",
+      "mapping": {
+        "CONST-139": "cloud0",
+        "READ_TTCLOCK-140": "edge0",
+        "CONST-141": "edge0",
+        "CONST-142": "edge0",
+        "MULT-143": "edge0",
+        "ADD-144": "cloud0",
+        "VALUES_TO_TTTIME-145": "edge0",
+        "COPY_TTTIME-146": "mid0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "edge0",
+        "taxi_range-150": "edge0",
+        "taxi_bloom-151": "edge0",
+        "taxi_interp-152": "mid0",
+        "taxi_join_etl-153": "edge0",
+        "taxi_annotate-154": "cloud0",
+        "taxi_csv_senml-155": "mid0",
+        "s_avg-156": "edge0",
+        "s_kalman-157": "edge0",
+        "s_linreg-158": "mid0",
+        "s_moment-159": "mid0",
+        "s_distinct-160": "mid0",
+        "s_sliding-161": "edge0",
+        "s_join-162": "edge0",
+        "s_publish-163": "mid0",
+        "p_dt-164": "mid0",
+        "p_block_avg-165": "edge0",
+        "p_error-166": "edge0",
+        "p_kalman-167": "edge0",
+        "p_linreg-168": "mid0",
+        "p_join-169": "mid0",
+        "p_dt_final-170": "edge0",
+        "p_publish-171": "cloud0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "mid0",
+        "taxi_fusion-178": "mid0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.6410704618117181,
+        "makespan_ms": 641.0704618117181,
+        "energy_joules": 10.217348193204288,
+        "device_distribution": {
+          "cloud0": {
+            "sq_count": 13,
+            "sq_names": [
+              "CONST-139",
+              "ADD-144",
+              "taxi_annotate-154",
+              "p_publish-171",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          },
+          "edge0": {
+            "sq_count": 19,
+            "sq_names": [
+              "READ_TTCLOCK-140",
+              "CONST-141",
+              "CONST-142",
+              "MULT-143",
+              "VALUES_TO_TTTIME-145",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_parse-149",
+              "taxi_range-150",
+              "taxi_bloom-151",
+              "taxi_join_etl-153",
+              "s_avg-156",
+              "s_kalman-157",
+              "s_sliding-161",
+              "s_join-162",
+              "p_block_avg-165",
+              "p_error-166",
+              "p_kalman-167",
+              "p_dt_final-170"
+            ]
+          },
+          "mid0": {
+            "sq_count": 12,
+            "sq_names": [
+              "COPY_TTTIME-146",
+              "taxi_interp-152",
+              "taxi_csv_senml-155",
+              "s_linreg-158",
+              "s_moment-159",
+              "s_distinct-160",
+              "s_publish-163",
+              "p_dt-164",
+              "p_linreg-168",
+              "p_join-169",
+              "tr_publish-177",
+              "taxi_fusion-178"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_READ_TTCLOCK-140",
+              "eval_taxi_CONST-141",
+              "eval_taxi_CONST-142",
+              "eval_taxi_CONST-147",
+              "eval_taxi_MULT-143",
+              "eval_taxi_s_avg-156",
+              "eval_taxi_p_block_avg-165",
+              "eval_taxi_s_kalman-157",
+              "eval_taxi_p_error-166",
+              "eval_taxi_s_join-162",
+              "eval_taxi_p_dt_final-170"
+            ],
+            "num_contending": 11,
+            "total_contention_time": 0.23653481012658228
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_taxi_s_linreg-158",
+              "eval_taxi_tr_publish-177",
+              "eval_taxi_s_moment-159",
+              "eval_taxi_s_distinct-160",
+              "eval_taxi_p_linreg-168"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.101125
+          }
+        },
+        "effective_parallelism": 1.2813173350450502,
+        "total_sequential_time_sec": 0.8214146957046903,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 12.494675478978792,
+        "final_score": 10.217348193204288,
+        "total_improvements": 10,
+        "improvement_trials": [
+          1,
+          3,
+          5,
+          7,
+          29,
+          39,
+          93,
+          148,
+          274,
+          281
+        ],
+        "first_improvement": 1,
+        "last_improvement": 281,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 4,
+      "seed": 4,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:53:33.941719",
+      "mapping": {
+        "CONST-139": "cloud0",
+        "READ_TTCLOCK-140": "edge0",
+        "CONST-141": "edge0",
+        "CONST-142": "edge0",
+        "MULT-143": "cloud0",
+        "ADD-144": "mid0",
+        "VALUES_TO_TTTIME-145": "mid0",
+        "COPY_TTTIME-146": "cloud0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "mid0",
+        "taxi_range-150": "mid0",
+        "taxi_bloom-151": "mid0",
+        "taxi_interp-152": "edge0",
+        "taxi_join_etl-153": "edge0",
+        "taxi_annotate-154": "mid0",
+        "taxi_csv_senml-155": "edge0",
+        "s_avg-156": "mid0",
+        "s_kalman-157": "edge0",
+        "s_linreg-158": "edge0",
+        "s_moment-159": "edge0",
+        "s_distinct-160": "edge0",
+        "s_sliding-161": "edge0",
+        "s_join-162": "edge0",
+        "s_publish-163": "mid0",
+        "p_dt-164": "edge0",
+        "p_block_avg-165": "mid0",
+        "p_error-166": "mid0",
+        "p_kalman-167": "edge0",
+        "p_linreg-168": "edge0",
+        "p_join-169": "cloud0",
+        "p_dt_final-170": "mid0",
+        "p_publish-171": "mid0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "mid0",
+        "taxi_fusion-178": "edge0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.6326993834754548,
+        "makespan_ms": 632.6993834754549,
+        "energy_joules": 9.999894515047833,
+        "device_distribution": {
+          "cloud0": {
+            "sq_count": 13,
+            "sq_names": [
+              "CONST-139",
+              "MULT-143",
+              "COPY_TTTIME-146",
+              "p_join-169",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          },
+          "edge0": {
+            "sq_count": 18,
+            "sq_names": [
+              "READ_TTCLOCK-140",
+              "CONST-141",
+              "CONST-142",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_interp-152",
+              "taxi_join_etl-153",
+              "taxi_csv_senml-155",
+              "s_kalman-157",
+              "s_linreg-158",
+              "s_moment-159",
+              "s_distinct-160",
+              "s_sliding-161",
+              "s_join-162",
+              "p_dt-164",
+              "p_kalman-167",
+              "p_linreg-168",
+              "taxi_fusion-178"
+            ]
+          },
+          "mid0": {
+            "sq_count": 13,
+            "sq_names": [
+              "ADD-144",
+              "VALUES_TO_TTTIME-145",
+              "taxi_parse-149",
+              "taxi_range-150",
+              "taxi_bloom-151",
+              "taxi_annotate-154",
+              "s_avg-156",
+              "s_publish-163",
+              "p_block_avg-165",
+              "p_error-166",
+              "p_dt_final-170",
+              "p_publish-171",
+              "tr_publish-177"
+            ]
+          }
+        },
+        "contention_devices": 1,
+        "contention_info": {
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_READ_TTCLOCK-140",
+              "eval_taxi_CONST-141",
+              "eval_taxi_CONST-142",
+              "eval_taxi_CONST-147",
+              "eval_taxi_p_dt-164",
+              "eval_taxi_s_kalman-157",
+              "eval_taxi_s_linreg-158",
+              "eval_taxi_p_kalman-167",
+              "eval_taxi_s_moment-159",
+              "eval_taxi_p_linreg-168",
+              "eval_taxi_s_distinct-160"
+            ],
+            "num_contending": 11,
+            "total_contention_time": 0.2717278481012658
+          }
+        },
+        "effective_parallelism": 1.3185549715895113,
+        "total_sequential_time_sec": 0.8342489176031797,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 11.591936770389314,
+        "final_score": 9.999894515047833,
+        "total_improvements": 7,
+        "improvement_trials": [
+          1,
+          5,
+          34,
+          41,
+          61,
+          87,
+          297
+        ],
+        "first_improvement": 1,
+        "last_improvement": 297,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 5,
+      "seed": 5,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:53:35.296120",
+      "mapping": {
+        "CONST-139": "edge0",
+        "READ_TTCLOCK-140": "mid0",
+        "CONST-141": "cloud0",
+        "CONST-142": "edge0",
+        "MULT-143": "edge0",
+        "ADD-144": "edge0",
+        "VALUES_TO_TTTIME-145": "edge0",
+        "COPY_TTTIME-146": "edge0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "edge0",
+        "taxi_range-150": "edge0",
+        "taxi_bloom-151": "mid0",
+        "taxi_interp-152": "cloud0",
+        "taxi_join_etl-153": "edge0",
+        "taxi_annotate-154": "edge0",
+        "taxi_csv_senml-155": "mid0",
+        "s_avg-156": "mid0",
+        "s_kalman-157": "edge0",
+        "s_linreg-158": "mid0",
+        "s_moment-159": "edge0",
+        "s_distinct-160": "cloud0",
+        "s_sliding-161": "edge0",
+        "s_join-162": "mid0",
+        "s_publish-163": "mid0",
+        "p_dt-164": "mid0",
+        "p_block_avg-165": "edge0",
+        "p_error-166": "edge0",
+        "p_kalman-167": "mid0",
+        "p_linreg-168": "mid0",
+        "p_join-169": "mid0",
+        "p_dt_final-170": "mid0",
+        "p_publish-171": "mid0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "mid0",
+        "taxi_fusion-178": "mid0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.5957611672276767,
+        "makespan_ms": 595.7611672276767,
+        "energy_joules": 10.28779614843069,
+        "device_distribution": {
+          "edge0": {
+            "sq_count": 17,
+            "sq_names": [
+              "CONST-139",
+              "CONST-142",
+              "MULT-143",
+              "ADD-144",
+              "VALUES_TO_TTTIME-145",
+              "COPY_TTTIME-146",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_parse-149",
+              "taxi_range-150",
+              "taxi_join_etl-153",
+              "taxi_annotate-154",
+              "s_kalman-157",
+              "s_moment-159",
+              "s_sliding-161",
+              "p_block_avg-165",
+              "p_error-166"
+            ]
+          },
+          "mid0": {
+            "sq_count": 15,
+            "sq_names": [
+              "READ_TTCLOCK-140",
+              "taxi_bloom-151",
+              "taxi_csv_senml-155",
+              "s_avg-156",
+              "s_linreg-158",
+              "s_join-162",
+              "s_publish-163",
+              "p_dt-164",
+              "p_kalman-167",
+              "p_linreg-168",
+              "p_join-169",
+              "p_dt_final-170",
+              "p_publish-171",
+              "tr_publish-177",
+              "taxi_fusion-178"
+            ]
+          },
+          "cloud0": {
+            "sq_count": 12,
+            "sq_names": [
+              "CONST-141",
+              "taxi_interp-152",
+              "s_distinct-160",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-139",
+              "eval_taxi_CONST-147",
+              "eval_taxi_CONST-142",
+              "eval_taxi_s_kalman-157",
+              "eval_taxi_p_block_avg-165",
+              "eval_taxi_p_error-166",
+              "eval_taxi_s_moment-159"
+            ],
+            "num_contending": 7,
+            "total_contention_time": 0.1535126582278481
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_taxi_p_dt-164",
+              "eval_taxi_s_avg-156",
+              "eval_taxi_tr_publish-177",
+              "eval_taxi_p_kalman-167",
+              "eval_taxi_p_dt_final-170",
+              "eval_taxi_s_join-162",
+              "eval_taxi_p_publish-171",
+              "eval_taxi_s_publish-163"
+            ],
+            "num_contending": 8,
+            "total_contention_time": 0.161625
+          }
+        },
+        "effective_parallelism": 1.317213277455584,
+        "total_sequential_time_sec": 0.7847445196647324,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 10.92434087476134,
+        "final_score": 10.28779614843069,
+        "total_improvements": 5,
+        "improvement_trials": [
+          1,
+          27,
+          45,
+          427,
+          695
+        ],
+        "first_improvement": 1,
+        "last_improvement": 695,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 6,
+      "seed": 6,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:53:36.654157",
+      "mapping": {
+        "CONST-139": "edge0",
+        "READ_TTCLOCK-140": "edge0",
+        "CONST-141": "edge0",
+        "CONST-142": "cloud0",
+        "MULT-143": "cloud0",
+        "ADD-144": "cloud0",
+        "VALUES_TO_TTTIME-145": "edge0",
+        "COPY_TTTIME-146": "cloud0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "edge0",
+        "taxi_range-150": "cloud0",
+        "taxi_bloom-151": "mid0",
+        "taxi_interp-152": "mid0",
+        "taxi_join_etl-153": "edge0",
+        "taxi_annotate-154": "edge0",
+        "taxi_csv_senml-155": "mid0",
+        "s_avg-156": "edge0",
+        "s_kalman-157": "cloud0",
+        "s_linreg-158": "edge0",
+        "s_moment-159": "edge0",
+        "s_distinct-160": "mid0",
+        "s_sliding-161": "edge0",
+        "s_join-162": "mid0",
+        "s_publish-163": "mid0",
+        "p_dt-164": "mid0",
+        "p_block_avg-165": "cloud0",
+        "p_error-166": "edge0",
+        "p_kalman-167": "edge0",
+        "p_linreg-168": "edge0",
+        "p_join-169": "edge0",
+        "p_dt_final-170": "edge0",
+        "p_publish-171": "mid0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "mid0",
+        "taxi_fusion-178": "mid0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.6485613292847245,
+        "makespan_ms": 648.5613292847246,
+        "energy_joules": 10.58282679028854,
+        "device_distribution": {
+          "edge0": {
+            "sq_count": 18,
+            "sq_names": [
+              "CONST-139",
+              "READ_TTCLOCK-140",
+              "CONST-141",
+              "VALUES_TO_TTTIME-145",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_parse-149",
+              "taxi_join_etl-153",
+              "taxi_annotate-154",
+              "s_avg-156",
+              "s_linreg-158",
+              "s_moment-159",
+              "s_sliding-161",
+              "p_error-166",
+              "p_kalman-167",
+              "p_linreg-168",
+              "p_join-169",
+              "p_dt_final-170"
+            ]
+          },
+          "cloud0": {
+            "sq_count": 16,
+            "sq_names": [
+              "CONST-142",
+              "MULT-143",
+              "ADD-144",
+              "COPY_TTTIME-146",
+              "taxi_range-150",
+              "s_kalman-157",
+              "p_block_avg-165",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          },
+          "mid0": {
+            "sq_count": 10,
+            "sq_names": [
+              "taxi_bloom-151",
+              "taxi_interp-152",
+              "taxi_csv_senml-155",
+              "s_distinct-160",
+              "s_join-162",
+              "s_publish-163",
+              "p_dt-164",
+              "p_publish-171",
+              "tr_publish-177",
+              "taxi_fusion-178"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-139",
+              "eval_taxi_CONST-141",
+              "eval_taxi_CONST-147",
+              "eval_taxi_READ_TTCLOCK-140",
+              "eval_taxi_p_error-166",
+              "eval_taxi_s_linreg-158",
+              "eval_taxi_p_kalman-167",
+              "eval_taxi_s_moment-159",
+              "eval_taxi_p_linreg-168",
+              "eval_taxi_s_sliding-161",
+              "eval_taxi_p_join-169",
+              "eval_taxi_p_dt_final-170"
+            ],
+            "num_contending": 12,
+            "total_contention_time": 0.30566772151898736
+          },
+          "cloud0": {
+            "contending_sqs": [
+              "eval_taxi_tr_lr_train-173",
+              "eval_taxi_p_block_avg-165",
+              "eval_taxi_s_kalman-157",
+              "eval_taxi_tr_dt_train-174",
+              "eval_taxi_tr_blob_upload-175"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.09156914893617023
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_taxi_s_publish-163",
+              "eval_taxi_p_publish-171"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.0375
+          }
+        },
+        "effective_parallelism": 1.2662492443390054,
+        "total_sequential_time_sec": 0.8212402931142833,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 13.067623834263173,
+        "final_score": 10.58282679028854,
+        "total_improvements": 12,
+        "improvement_trials": [
+          1,
+          2,
+          3,
+          6,
+          18,
+          19,
+          26,
+          69,
+          84,
+          97,
+          192,
+          313
+        ],
+        "first_improvement": 1,
+        "last_improvement": 313,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 7,
+      "seed": 7,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:53:38.011910",
+      "mapping": {
+        "CONST-139": "mid0",
+        "READ_TTCLOCK-140": "edge0",
+        "CONST-141": "edge0",
+        "CONST-142": "mid0",
+        "MULT-143": "edge0",
+        "ADD-144": "edge0",
+        "VALUES_TO_TTTIME-145": "mid0",
+        "COPY_TTTIME-146": "cloud0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "edge0",
+        "taxi_range-150": "edge0",
+        "taxi_bloom-151": "edge0",
+        "taxi_interp-152": "mid0",
+        "taxi_join_etl-153": "edge0",
+        "taxi_annotate-154": "edge0",
+        "taxi_csv_senml-155": "mid0",
+        "s_avg-156": "edge0",
+        "s_kalman-157": "edge0",
+        "s_linreg-158": "edge0",
+        "s_moment-159": "mid0",
+        "s_distinct-160": "edge0",
+        "s_sliding-161": "edge0",
+        "s_join-162": "cloud0",
+        "s_publish-163": "mid0",
+        "p_dt-164": "cloud0",
+        "p_block_avg-165": "mid0",
+        "p_error-166": "edge0",
+        "p_kalman-167": "mid0",
+        "p_linreg-168": "mid0",
+        "p_join-169": "edge0",
+        "p_dt_final-170": "edge0",
+        "p_publish-171": "mid0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "mid0",
+        "taxi_fusion-178": "edge0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.662457287258037,
+        "makespan_ms": 662.457287258037,
+        "energy_joules": 10.225678189436035,
+        "device_distribution": {
+          "mid0": {
+            "sq_count": 12,
+            "sq_names": [
+              "CONST-139",
+              "CONST-142",
+              "VALUES_TO_TTTIME-145",
+              "taxi_interp-152",
+              "taxi_csv_senml-155",
+              "s_moment-159",
+              "s_publish-163",
+              "p_block_avg-165",
+              "p_kalman-167",
+              "p_linreg-168",
+              "p_publish-171",
+              "tr_publish-177"
+            ]
+          },
+          "edge0": {
+            "sq_count": 20,
+            "sq_names": [
+              "READ_TTCLOCK-140",
+              "CONST-141",
+              "MULT-143",
+              "ADD-144",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_parse-149",
+              "taxi_range-150",
+              "taxi_bloom-151",
+              "taxi_join_etl-153",
+              "taxi_annotate-154",
+              "s_avg-156",
+              "s_kalman-157",
+              "s_linreg-158",
+              "s_distinct-160",
+              "s_sliding-161",
+              "p_error-166",
+              "p_join-169",
+              "p_dt_final-170",
+              "taxi_fusion-178"
+            ]
+          },
+          "cloud0": {
+            "sq_count": 12,
+            "sq_names": [
+              "COPY_TTTIME-146",
+              "s_join-162",
+              "p_dt-164",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "mid0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-139",
+              "eval_taxi_CONST-142",
+              "eval_taxi_p_kalman-167",
+              "eval_taxi_tr_publish-177",
+              "eval_taxi_s_moment-159",
+              "eval_taxi_p_linreg-168",
+              "eval_taxi_p_publish-171",
+              "eval_taxi_s_publish-163"
+            ],
+            "num_contending": 8,
+            "total_contention_time": 0.12385416666666668
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_READ_TTCLOCK-140",
+              "eval_taxi_CONST-141",
+              "eval_taxi_CONST-147",
+              "eval_taxi_MULT-143",
+              "eval_taxi_s_kalman-157",
+              "eval_taxi_p_error-166",
+              "eval_taxi_s_linreg-158",
+              "eval_taxi_p_join-169",
+              "eval_taxi_s_distinct-160",
+              "eval_taxi_p_dt_final-170",
+              "eval_taxi_s_sliding-161"
+            ],
+            "num_contending": 11,
+            "total_contention_time": 0.2653227848101266
+          },
+          "cloud0": {
+            "contending_sqs": [
+              "eval_taxi_p_dt-164",
+              "eval_taxi_tr_table_range-172",
+              "eval_taxi_tr_lr_train-173"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.05798404255319149
+          }
+        },
+        "effective_parallelism": 1.2735739379042323,
+        "total_sequential_time_sec": 0.8436883360265734,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 12.395288974655209,
+        "final_score": 10.225678189436035,
+        "total_improvements": 8,
+        "improvement_trials": [
+          1,
+          4,
+          22,
+          26,
+          121,
+          167,
+          321,
+          924
+        ],
+        "first_improvement": 1,
+        "last_improvement": 924,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 8,
+      "seed": 8,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:53:39.369673",
+      "mapping": {
+        "CONST-139": "edge0",
+        "READ_TTCLOCK-140": "mid0",
+        "CONST-141": "mid0",
+        "CONST-142": "edge0",
+        "MULT-143": "cloud0",
+        "ADD-144": "cloud0",
+        "VALUES_TO_TTTIME-145": "edge0",
+        "COPY_TTTIME-146": "mid0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "edge0",
+        "taxi_range-150": "edge0",
+        "taxi_bloom-151": "mid0",
+        "taxi_interp-152": "mid0",
+        "taxi_join_etl-153": "edge0",
+        "taxi_annotate-154": "cloud0",
+        "taxi_csv_senml-155": "mid0",
+        "s_avg-156": "mid0",
+        "s_kalman-157": "cloud0",
+        "s_linreg-158": "edge0",
+        "s_moment-159": "mid0",
+        "s_distinct-160": "edge0",
+        "s_sliding-161": "edge0",
+        "s_join-162": "edge0",
+        "s_publish-163": "cloud0",
+        "p_dt-164": "edge0",
+        "p_block_avg-165": "edge0",
+        "p_error-166": "mid0",
+        "p_kalman-167": "edge0",
+        "p_linreg-168": "edge0",
+        "p_join-169": "mid0",
+        "p_dt_final-170": "edge0",
+        "p_publish-171": "mid0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "mid0",
+        "taxi_fusion-178": "edge0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.6247015899577081,
+        "makespan_ms": 624.701589957708,
+        "energy_joules": 10.459736401333497,
+        "device_distribution": {
+          "edge0": {
+            "sq_count": 18,
+            "sq_names": [
+              "CONST-139",
+              "CONST-142",
+              "VALUES_TO_TTTIME-145",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_parse-149",
+              "taxi_range-150",
+              "taxi_join_etl-153",
+              "s_linreg-158",
+              "s_distinct-160",
+              "s_sliding-161",
+              "s_join-162",
+              "p_dt-164",
+              "p_block_avg-165",
+              "p_kalman-167",
+              "p_linreg-168",
+              "p_dt_final-170",
+              "taxi_fusion-178"
+            ]
+          },
+          "mid0": {
+            "sq_count": 12,
+            "sq_names": [
+              "READ_TTCLOCK-140",
+              "CONST-141",
+              "COPY_TTTIME-146",
+              "taxi_bloom-151",
+              "taxi_interp-152",
+              "taxi_csv_senml-155",
+              "s_avg-156",
+              "s_moment-159",
+              "p_error-166",
+              "p_join-169",
+              "p_publish-171",
+              "tr_publish-177"
+            ]
+          },
+          "cloud0": {
+            "sq_count": 14,
+            "sq_names": [
+              "MULT-143",
+              "ADD-144",
+              "taxi_annotate-154",
+              "s_kalman-157",
+              "s_publish-163",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-139",
+              "eval_taxi_CONST-147",
+              "eval_taxi_CONST-142",
+              "eval_taxi_p_block_avg-165",
+              "eval_taxi_s_linreg-158",
+              "eval_taxi_p_kalman-167",
+              "eval_taxi_s_distinct-160",
+              "eval_taxi_s_sliding-161",
+              "eval_taxi_p_linreg-168",
+              "eval_taxi_s_join-162",
+              "eval_taxi_p_dt_final-170"
+            ],
+            "num_contending": 11,
+            "total_contention_time": 0.2805
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_taxi_READ_TTCLOCK-140",
+              "eval_taxi_CONST-141",
+              "eval_taxi_p_error-166",
+              "eval_taxi_s_moment-159",
+              "eval_taxi_tr_publish-177"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.07489583333333334
+          },
+          "cloud0": {
+            "contending_sqs": [
+              "eval_taxi_tr_lr_train-173",
+              "eval_taxi_s_kalman-157",
+              "eval_taxi_tr_dt_train-174"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.05505851063829788
+          }
+        },
+        "effective_parallelism": 1.3293362805233537,
+        "total_sequential_time_sec": 0.830438488031405,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 11.938572273013444,
+        "final_score": 10.459736401333497,
+        "total_improvements": 6,
+        "improvement_trials": [
+          1,
+          3,
+          25,
+          42,
+          59,
+          589
+        ],
+        "first_improvement": 1,
+        "last_improvement": 589,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 9,
+      "seed": 9,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:53:40.720229",
+      "mapping": {
+        "CONST-139": "cloud0",
+        "READ_TTCLOCK-140": "edge0",
+        "CONST-141": "edge0",
+        "CONST-142": "cloud0",
+        "MULT-143": "mid0",
+        "ADD-144": "mid0",
+        "VALUES_TO_TTTIME-145": "cloud0",
+        "COPY_TTTIME-146": "edge0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "edge0",
+        "taxi_range-150": "edge0",
+        "taxi_bloom-151": "edge0",
+        "taxi_interp-152": "edge0",
+        "taxi_join_etl-153": "mid0",
+        "taxi_annotate-154": "mid0",
+        "taxi_csv_senml-155": "edge0",
+        "s_avg-156": "mid0",
+        "s_kalman-157": "edge0",
+        "s_linreg-158": "cloud0",
+        "s_moment-159": "edge0",
+        "s_distinct-160": "mid0",
+        "s_sliding-161": "edge0",
+        "s_join-162": "cloud0",
+        "s_publish-163": "mid0",
+        "p_dt-164": "edge0",
+        "p_block_avg-165": "mid0",
+        "p_error-166": "edge0",
+        "p_kalman-167": "mid0",
+        "p_linreg-168": "mid0",
+        "p_join-169": "edge0",
+        "p_dt_final-170": "edge0",
+        "p_publish-171": "mid0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "mid0",
+        "taxi_fusion-178": "mid0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.6028630959443723,
+        "makespan_ms": 602.8630959443723,
+        "energy_joules": 10.331553589676698,
+        "device_distribution": {
+          "cloud0": {
+            "sq_count": 14,
+            "sq_names": [
+              "CONST-139",
+              "CONST-142",
+              "VALUES_TO_TTTIME-145",
+              "s_linreg-158",
+              "s_join-162",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          },
+          "edge0": {
+            "sq_count": 17,
+            "sq_names": [
+              "READ_TTCLOCK-140",
+              "CONST-141",
+              "COPY_TTTIME-146",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_parse-149",
+              "taxi_range-150",
+              "taxi_bloom-151",
+              "taxi_interp-152",
+              "taxi_csv_senml-155",
+              "s_kalman-157",
+              "s_moment-159",
+              "s_sliding-161",
+              "p_dt-164",
+              "p_error-166",
+              "p_join-169",
+              "p_dt_final-170"
+            ]
+          },
+          "mid0": {
+            "sq_count": 13,
+            "sq_names": [
+              "MULT-143",
+              "ADD-144",
+              "taxi_join_etl-153",
+              "taxi_annotate-154",
+              "s_avg-156",
+              "s_distinct-160",
+              "s_publish-163",
+              "p_block_avg-165",
+              "p_kalman-167",
+              "p_linreg-168",
+              "p_publish-171",
+              "tr_publish-177",
+              "taxi_fusion-178"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "cloud0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-139",
+              "eval_taxi_CONST-142",
+              "eval_taxi_tr_blob_upload-175",
+              "eval_taxi_s_linreg-158",
+              "eval_taxi_tr_join-176"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.058315602836879435
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_READ_TTCLOCK-140",
+              "eval_taxi_CONST-141",
+              "eval_taxi_CONST-147",
+              "eval_taxi_p_dt-164",
+              "eval_taxi_s_kalman-157",
+              "eval_taxi_p_error-166",
+              "eval_taxi_s_moment-159",
+              "eval_taxi_s_sliding-161",
+              "eval_taxi_p_join-169"
+            ],
+            "num_contending": 9,
+            "total_contention_time": 0.23702215189873418
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_taxi_tr_publish-177",
+              "eval_taxi_p_kalman-167",
+              "eval_taxi_s_distinct-160",
+              "eval_taxi_p_linreg-168"
+            ],
+            "num_contending": 4,
+            "total_contention_time": 0.078375
+          }
+        },
+        "effective_parallelism": 1.3597394859812941,
+        "total_sequential_time_sec": 0.8197367561964923,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 12.55340857807115,
+        "final_score": 10.331553589676698,
+        "total_improvements": 8,
+        "improvement_trials": [
+          1,
+          2,
+          7,
+          9,
+          18,
+          29,
+          80,
+          88
+        ],
+        "first_improvement": 1,
+        "last_improvement": 88,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 10,
+      "seed": 10,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:53:42.069476",
+      "mapping": {
+        "CONST-139": "edge0",
+        "READ_TTCLOCK-140": "cloud0",
+        "CONST-141": "edge0",
+        "CONST-142": "mid0",
+        "MULT-143": "edge0",
+        "ADD-144": "mid0",
+        "VALUES_TO_TTTIME-145": "mid0",
+        "COPY_TTTIME-146": "edge0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "mid0",
+        "taxi_range-150": "mid0",
+        "taxi_bloom-151": "mid0",
+        "taxi_interp-152": "edge0",
+        "taxi_join_etl-153": "edge0",
+        "taxi_annotate-154": "edge0",
+        "taxi_csv_senml-155": "edge0",
+        "s_avg-156": "edge0",
+        "s_kalman-157": "edge0",
+        "s_linreg-158": "cloud0",
+        "s_moment-159": "edge0",
+        "s_distinct-160": "mid0",
+        "s_sliding-161": "cloud0",
+        "s_join-162": "edge0",
+        "s_publish-163": "cloud0",
+        "p_dt-164": "edge0",
+        "p_block_avg-165": "edge0",
+        "p_error-166": "mid0",
+        "p_kalman-167": "edge0",
+        "p_linreg-168": "mid0",
+        "p_join-169": "mid0",
+        "p_dt_final-170": "edge0",
+        "p_publish-171": "mid0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "mid0",
+        "taxi_fusion-178": "edge0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.6424045350974219,
+        "makespan_ms": 642.4045350974219,
+        "energy_joules": 10.530505902483952,
+        "device_distribution": {
+          "edge0": {
+            "sq_count": 19,
+            "sq_names": [
+              "CONST-139",
+              "CONST-141",
+              "MULT-143",
+              "COPY_TTTIME-146",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_interp-152",
+              "taxi_join_etl-153",
+              "taxi_annotate-154",
+              "taxi_csv_senml-155",
+              "s_avg-156",
+              "s_kalman-157",
+              "s_moment-159",
+              "s_join-162",
+              "p_dt-164",
+              "p_block_avg-165",
+              "p_kalman-167",
+              "p_dt_final-170",
+              "taxi_fusion-178"
+            ]
+          },
+          "cloud0": {
+            "sq_count": 13,
+            "sq_names": [
+              "READ_TTCLOCK-140",
+              "s_linreg-158",
+              "s_sliding-161",
+              "s_publish-163",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          },
+          "mid0": {
+            "sq_count": 12,
+            "sq_names": [
+              "CONST-142",
+              "ADD-144",
+              "VALUES_TO_TTTIME-145",
+              "taxi_parse-149",
+              "taxi_range-150",
+              "taxi_bloom-151",
+              "s_distinct-160",
+              "p_error-166",
+              "p_linreg-168",
+              "p_join-169",
+              "p_publish-171",
+              "tr_publish-177"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-139",
+              "eval_taxi_CONST-147",
+              "eval_taxi_CONST-141",
+              "eval_taxi_p_dt-164",
+              "eval_taxi_s_avg-156",
+              "eval_taxi_s_kalman-157",
+              "eval_taxi_p_block_avg-165",
+              "eval_taxi_s_moment-159",
+              "eval_taxi_p_kalman-167",
+              "eval_taxi_s_join-162",
+              "eval_taxi_p_dt_final-170"
+            ],
+            "num_contending": 11,
+            "total_contention_time": 0.2921962025316456
+          },
+          "cloud0": {
+            "contending_sqs": [
+              "eval_taxi_tr_blob_upload-175",
+              "eval_taxi_s_linreg-158",
+              "eval_taxi_tr_join-176"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.05441489361702128
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_taxi_p_error-166",
+              "eval_taxi_tr_publish-177",
+              "eval_taxi_s_distinct-160",
+              "eval_taxi_p_linreg-168"
+            ],
+            "num_contending": 4,
+            "total_contention_time": 0.08031250000000001
+          }
+        },
+        "effective_parallelism": 1.2943399144165317,
+        "total_sequential_time_sec": 0.8314898309787889,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 11.851324010507033,
+        "final_score": 10.530505902483952,
+        "total_improvements": 8,
+        "improvement_trials": [
+          1,
+          4,
+          23,
+          46,
+          56,
+          214,
+          330,
+          608
+        ],
+        "first_improvement": 1,
+        "last_improvement": 608,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 11,
+      "seed": 11,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:53:43.420637",
+      "mapping": {
+        "CONST-139": "cloud0",
+        "READ_TTCLOCK-140": "edge0",
+        "CONST-141": "cloud0",
+        "CONST-142": "cloud0",
+        "MULT-143": "mid0",
+        "ADD-144": "cloud0",
+        "VALUES_TO_TTTIME-145": "mid0",
+        "COPY_TTTIME-146": "edge0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "edge0",
+        "taxi_range-150": "mid0",
+        "taxi_bloom-151": "cloud0",
+        "taxi_interp-152": "edge0",
+        "taxi_join_etl-153": "mid0",
+        "taxi_annotate-154": "edge0",
+        "taxi_csv_senml-155": "cloud0",
+        "s_avg-156": "mid0",
+        "s_kalman-157": "edge0",
+        "s_linreg-158": "edge0",
+        "s_moment-159": "edge0",
+        "s_distinct-160": "edge0",
+        "s_sliding-161": "edge0",
+        "s_join-162": "mid0",
+        "s_publish-163": "mid0",
+        "p_dt-164": "edge0",
+        "p_block_avg-165": "mid0",
+        "p_error-166": "edge0",
+        "p_kalman-167": "edge0",
+        "p_linreg-168": "mid0",
+        "p_join-169": "edge0",
+        "p_dt_final-170": "mid0",
+        "p_publish-171": "mid0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "mid0",
+        "taxi_fusion-178": "mid0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.6479229690324414,
+        "makespan_ms": 647.9229690324414,
+        "energy_joules": 10.274341196229857,
+        "device_distribution": {
+          "cloud0": {
+            "sq_count": 15,
+            "sq_names": [
+              "CONST-139",
+              "CONST-141",
+              "CONST-142",
+              "ADD-144",
+              "taxi_bloom-151",
+              "taxi_csv_senml-155",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          },
+          "edge0": {
+            "sq_count": 16,
+            "sq_names": [
+              "READ_TTCLOCK-140",
+              "COPY_TTTIME-146",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_parse-149",
+              "taxi_interp-152",
+              "taxi_annotate-154",
+              "s_kalman-157",
+              "s_linreg-158",
+              "s_moment-159",
+              "s_distinct-160",
+              "s_sliding-161",
+              "p_dt-164",
+              "p_error-166",
+              "p_kalman-167",
+              "p_join-169"
+            ]
+          },
+          "mid0": {
+            "sq_count": 13,
+            "sq_names": [
+              "MULT-143",
+              "VALUES_TO_TTTIME-145",
+              "taxi_range-150",
+              "taxi_join_etl-153",
+              "s_avg-156",
+              "s_join-162",
+              "s_publish-163",
+              "p_block_avg-165",
+              "p_linreg-168",
+              "p_dt_final-170",
+              "p_publish-171",
+              "tr_publish-177",
+              "taxi_fusion-178"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "cloud0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-139",
+              "eval_taxi_CONST-141",
+              "eval_taxi_CONST-142"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.0058510638297872355
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_READ_TTCLOCK-140",
+              "eval_taxi_CONST-147",
+              "eval_taxi_p_dt-164",
+              "eval_taxi_s_kalman-157",
+              "eval_taxi_s_linreg-158",
+              "eval_taxi_p_error-166",
+              "eval_taxi_s_moment-159",
+              "eval_taxi_p_kalman-167",
+              "eval_taxi_s_distinct-160",
+              "eval_taxi_p_join-169",
+              "eval_taxi_s_sliding-161"
+            ],
+            "num_contending": 11,
+            "total_contention_time": 0.3334810126582279
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_taxi_p_dt_final-170",
+              "eval_taxi_s_join-162",
+              "eval_taxi_p_publish-171",
+              "eval_taxi_s_publish-163"
+            ],
+            "num_contending": 4,
+            "total_contention_time": 0.0781875
+          }
+        },
+        "effective_parallelism": 1.2643923506024606,
+        "total_sequential_time_sec": 0.8192288458242538,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 12.43509586716255,
+        "final_score": 10.274341196229857,
+        "total_improvements": 9,
+        "improvement_trials": [
+          1,
+          2,
+          48,
+          51,
+          87,
+          111,
+          185,
+          187,
+          970
+        ],
+        "first_improvement": 1,
+        "last_improvement": 970,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 12,
+      "seed": 12,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:53:44.768706",
+      "mapping": {
+        "CONST-139": "cloud0",
+        "READ_TTCLOCK-140": "edge0",
+        "CONST-141": "edge0",
+        "CONST-142": "edge0",
+        "MULT-143": "mid0",
+        "ADD-144": "mid0",
+        "VALUES_TO_TTTIME-145": "cloud0",
+        "COPY_TTTIME-146": "edge0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "edge0",
+        "taxi_range-150": "edge0",
+        "taxi_bloom-151": "mid0",
+        "taxi_interp-152": "mid0",
+        "taxi_join_etl-153": "edge0",
+        "taxi_annotate-154": "edge0",
+        "taxi_csv_senml-155": "edge0",
+        "s_avg-156": "mid0",
+        "s_kalman-157": "cloud0",
+        "s_linreg-158": "mid0",
+        "s_moment-159": "edge0",
+        "s_distinct-160": "mid0",
+        "s_sliding-161": "mid0",
+        "s_join-162": "edge0",
+        "s_publish-163": "mid0",
+        "p_dt-164": "mid0",
+        "p_block_avg-165": "cloud0",
+        "p_error-166": "mid0",
+        "p_kalman-167": "edge0",
+        "p_linreg-168": "cloud0",
+        "p_join-169": "edge0",
+        "p_dt_final-170": "edge0",
+        "p_publish-171": "mid0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "mid0",
+        "taxi_fusion-178": "edge0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.5916682711649977,
+        "makespan_ms": 591.6682711649977,
+        "energy_joules": 10.624660907831128,
+        "device_distribution": {
+          "cloud0": {
+            "sq_count": 14,
+            "sq_names": [
+              "CONST-139",
+              "VALUES_TO_TTTIME-145",
+              "s_kalman-157",
+              "p_block_avg-165",
+              "p_linreg-168",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          },
+          "edge0": {
+            "sq_count": 17,
+            "sq_names": [
+              "READ_TTCLOCK-140",
+              "CONST-141",
+              "CONST-142",
+              "COPY_TTTIME-146",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_parse-149",
+              "taxi_range-150",
+              "taxi_join_etl-153",
+              "taxi_annotate-154",
+              "taxi_csv_senml-155",
+              "s_moment-159",
+              "s_join-162",
+              "p_kalman-167",
+              "p_join-169",
+              "p_dt_final-170",
+              "taxi_fusion-178"
+            ]
+          },
+          "mid0": {
+            "sq_count": 13,
+            "sq_names": [
+              "MULT-143",
+              "ADD-144",
+              "taxi_bloom-151",
+              "taxi_interp-152",
+              "s_avg-156",
+              "s_linreg-158",
+              "s_distinct-160",
+              "s_sliding-161",
+              "s_publish-163",
+              "p_dt-164",
+              "p_error-166",
+              "p_publish-171",
+              "tr_publish-177"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "cloud0": {
+            "contending_sqs": [
+              "eval_taxi_tr_lr_train-173",
+              "eval_taxi_s_kalman-157",
+              "eval_taxi_p_block_avg-165",
+              "eval_taxi_tr_dt_train-174"
+            ],
+            "num_contending": 4,
+            "total_contention_time": 0.07401595744680853
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_READ_TTCLOCK-140",
+              "eval_taxi_CONST-141",
+              "eval_taxi_CONST-142",
+              "eval_taxi_CONST-147",
+              "eval_taxi_s_moment-159",
+              "eval_taxi_p_kalman-167",
+              "eval_taxi_p_join-169",
+              "eval_taxi_s_join-162",
+              "eval_taxi_p_dt_final-170"
+            ],
+            "num_contending": 9,
+            "total_contention_time": 0.19685126582278484
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_taxi_p_dt-164",
+              "eval_taxi_s_avg-156",
+              "eval_taxi_s_linreg-158",
+              "eval_taxi_p_error-166",
+              "eval_taxi_tr_publish-177",
+              "eval_taxi_s_distinct-160",
+              "eval_taxi_s_publish-163",
+              "eval_taxi_p_publish-171"
+            ],
+            "num_contending": 8,
+            "total_contention_time": 0.16225
+          }
+        },
+        "effective_parallelism": 1.363458752182464,
+        "total_sequential_time_sec": 0.8067152827085834,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 12.305512235317224,
+        "final_score": 10.624660907831128,
+        "total_improvements": 8,
+        "improvement_trials": [
+          1,
+          3,
+          10,
+          14,
+          21,
+          22,
+          370,
+          683
+        ],
+        "first_improvement": 1,
+        "last_improvement": 683,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 13,
+      "seed": 13,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:53:46.072136",
+      "mapping": {
+        "CONST-139": "cloud0",
+        "READ_TTCLOCK-140": "edge0",
+        "CONST-141": "mid0",
+        "CONST-142": "edge0",
+        "MULT-143": "cloud0",
+        "ADD-144": "edge0",
+        "VALUES_TO_TTTIME-145": "mid0",
+        "COPY_TTTIME-146": "edge0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "mid0",
+        "taxi_range-150": "edge0",
+        "taxi_bloom-151": "mid0",
+        "taxi_interp-152": "mid0",
+        "taxi_join_etl-153": "edge0",
+        "taxi_annotate-154": "mid0",
+        "taxi_csv_senml-155": "edge0",
+        "s_avg-156": "mid0",
+        "s_kalman-157": "edge0",
+        "s_linreg-158": "cloud0",
+        "s_moment-159": "edge0",
+        "s_distinct-160": "cloud0",
+        "s_sliding-161": "edge0",
+        "s_join-162": "edge0",
+        "s_publish-163": "mid0",
+        "p_dt-164": "mid0",
+        "p_block_avg-165": "mid0",
+        "p_error-166": "mid0",
+        "p_kalman-167": "mid0",
+        "p_linreg-168": "edge0",
+        "p_join-169": "mid0",
+        "p_dt_final-170": "edge0",
+        "p_publish-171": "mid0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "mid0",
+        "taxi_fusion-178": "mid0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.5871044639680729,
+        "makespan_ms": 587.1044639680729,
+        "energy_joules": 10.355431727349773,
+        "device_distribution": {
+          "cloud0": {
+            "sq_count": 13,
+            "sq_names": [
+              "CONST-139",
+              "MULT-143",
+              "s_linreg-158",
+              "s_distinct-160",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          },
+          "edge0": {
+            "sq_count": 15,
+            "sq_names": [
+              "READ_TTCLOCK-140",
+              "CONST-142",
+              "ADD-144",
+              "COPY_TTTIME-146",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_range-150",
+              "taxi_join_etl-153",
+              "taxi_csv_senml-155",
+              "s_kalman-157",
+              "s_moment-159",
+              "s_sliding-161",
+              "s_join-162",
+              "p_linreg-168",
+              "p_dt_final-170"
+            ]
+          },
+          "mid0": {
+            "sq_count": 16,
+            "sq_names": [
+              "CONST-141",
+              "VALUES_TO_TTTIME-145",
+              "taxi_parse-149",
+              "taxi_bloom-151",
+              "taxi_interp-152",
+              "taxi_annotate-154",
+              "s_avg-156",
+              "s_publish-163",
+              "p_dt-164",
+              "p_block_avg-165",
+              "p_error-166",
+              "p_kalman-167",
+              "p_join-169",
+              "p_publish-171",
+              "tr_publish-177",
+              "taxi_fusion-178"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "cloud0": {
+            "contending_sqs": [
+              "eval_taxi_tr_blob_upload-175",
+              "eval_taxi_s_linreg-158",
+              "eval_taxi_tr_join-176"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.05441489361702128
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_READ_TTCLOCK-140",
+              "eval_taxi_CONST-142",
+              "eval_taxi_CONST-147",
+              "eval_taxi_s_moment-159",
+              "eval_taxi_p_linreg-168",
+              "eval_taxi_s_sliding-161",
+              "eval_taxi_p_dt_final-170",
+              "eval_taxi_s_join-162"
+            ],
+            "num_contending": 8,
+            "total_contention_time": 0.19618987341772154
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_taxi_p_dt-164",
+              "eval_taxi_s_avg-156"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.04425
+          }
+        },
+        "effective_parallelism": 1.3332903985636064,
+        "total_sequential_time_sec": 0.7827807447624644,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 11.981491005633607,
+        "final_score": 10.355431727349773,
+        "total_improvements": 8,
+        "improvement_trials": [
+          1,
+          5,
+          25,
+          71,
+          83,
+          365,
+          692,
+          885
+        ],
+        "first_improvement": 1,
+        "last_improvement": 885,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 14,
+      "seed": 14,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:53:47.375914",
+      "mapping": {
+        "CONST-139": "mid0",
+        "READ_TTCLOCK-140": "mid0",
+        "CONST-141": "edge0",
+        "CONST-142": "mid0",
+        "MULT-143": "mid0",
+        "ADD-144": "cloud0",
+        "VALUES_TO_TTTIME-145": "mid0",
+        "COPY_TTTIME-146": "edge0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "cloud0",
+        "taxi_range-150": "edge0",
+        "taxi_bloom-151": "edge0",
+        "taxi_interp-152": "mid0",
+        "taxi_join_etl-153": "mid0",
+        "taxi_annotate-154": "edge0",
+        "taxi_csv_senml-155": "edge0",
+        "s_avg-156": "edge0",
+        "s_kalman-157": "mid0",
+        "s_linreg-158": "edge0",
+        "s_moment-159": "edge0",
+        "s_distinct-160": "edge0",
+        "s_sliding-161": "edge0",
+        "s_join-162": "mid0",
+        "s_publish-163": "mid0",
+        "p_dt-164": "mid0",
+        "p_block_avg-165": "edge0",
+        "p_error-166": "cloud0",
+        "p_kalman-167": "cloud0",
+        "p_linreg-168": "edge0",
+        "p_join-169": "mid0",
+        "p_dt_final-170": "mid0",
+        "p_publish-171": "mid0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "mid0",
+        "taxi_fusion-178": "edge0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.6060870197736046,
+        "makespan_ms": 606.0870197736045,
+        "energy_joules": 10.516582097860981,
+        "device_distribution": {
+          "mid0": {
+            "sq_count": 15,
+            "sq_names": [
+              "CONST-139",
+              "READ_TTCLOCK-140",
+              "CONST-142",
+              "MULT-143",
+              "VALUES_TO_TTTIME-145",
+              "taxi_interp-152",
+              "taxi_join_etl-153",
+              "s_kalman-157",
+              "s_join-162",
+              "s_publish-163",
+              "p_dt-164",
+              "p_join-169",
+              "p_dt_final-170",
+              "p_publish-171",
+              "tr_publish-177"
+            ]
+          },
+          "edge0": {
+            "sq_count": 16,
+            "sq_names": [
+              "CONST-141",
+              "COPY_TTTIME-146",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_range-150",
+              "taxi_bloom-151",
+              "taxi_annotate-154",
+              "taxi_csv_senml-155",
+              "s_avg-156",
+              "s_linreg-158",
+              "s_moment-159",
+              "s_distinct-160",
+              "s_sliding-161",
+              "p_block_avg-165",
+              "p_linreg-168",
+              "taxi_fusion-178"
+            ]
+          },
+          "cloud0": {
+            "sq_count": 13,
+            "sq_names": [
+              "ADD-144",
+              "taxi_parse-149",
+              "p_error-166",
+              "p_kalman-167",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "mid0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-139",
+              "eval_taxi_CONST-142",
+              "eval_taxi_READ_TTCLOCK-140",
+              "eval_taxi_MULT-143",
+              "eval_taxi_p_publish-171",
+              "eval_taxi_s_join-162"
+            ],
+            "num_contending": 6,
+            "total_contention_time": 0.05297916666666667
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-141",
+              "eval_taxi_CONST-147",
+              "eval_taxi_s_avg-156",
+              "eval_taxi_p_block_avg-165",
+              "eval_taxi_s_linreg-158",
+              "eval_taxi_s_moment-159",
+              "eval_taxi_p_linreg-168",
+              "eval_taxi_s_distinct-160"
+            ],
+            "num_contending": 8,
+            "total_contention_time": 0.2122721518987342
+          },
+          "cloud0": {
+            "contending_sqs": [
+              "eval_taxi_tr_blob_upload-175",
+              "eval_taxi_p_error-166",
+              "eval_taxi_tr_join-176",
+              "eval_taxi_p_kalman-167"
+            ],
+            "num_contending": 4,
+            "total_contention_time": 0.07518617021276597
+          }
+        },
+        "effective_parallelism": 1.3426258118674457,
+        "total_sequential_time_sec": 0.8137480769858565,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 12.492216249432936,
+        "final_score": 10.516582097860981,
+        "total_improvements": 8,
+        "improvement_trials": [
+          1,
+          2,
+          9,
+          14,
+          54,
+          344,
+          667,
+          976
+        ],
+        "first_improvement": 1,
+        "last_improvement": 976,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 15,
+      "seed": 15,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:53:48.684098",
+      "mapping": {
+        "CONST-139": "mid0",
+        "READ_TTCLOCK-140": "mid0",
+        "CONST-141": "edge0",
+        "CONST-142": "edge0",
+        "MULT-143": "mid0",
+        "ADD-144": "edge0",
+        "VALUES_TO_TTTIME-145": "mid0",
+        "COPY_TTTIME-146": "mid0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "edge0",
+        "taxi_range-150": "mid0",
+        "taxi_bloom-151": "edge0",
+        "taxi_interp-152": "edge0",
+        "taxi_join_etl-153": "mid0",
+        "taxi_annotate-154": "mid0",
+        "taxi_csv_senml-155": "mid0",
+        "s_avg-156": "edge0",
+        "s_kalman-157": "mid0",
+        "s_linreg-158": "edge0",
+        "s_moment-159": "mid0",
+        "s_distinct-160": "edge0",
+        "s_sliding-161": "mid0",
+        "s_join-162": "mid0",
+        "s_publish-163": "mid0",
+        "p_dt-164": "edge0",
+        "p_block_avg-165": "mid0",
+        "p_error-166": "mid0",
+        "p_kalman-167": "cloud0",
+        "p_linreg-168": "mid0",
+        "p_join-169": "mid0",
+        "p_dt_final-170": "edge0",
+        "p_publish-171": "cloud0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "mid0",
+        "taxi_fusion-178": "mid0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.5512922945090877,
+        "makespan_ms": 551.2922945090877,
+        "energy_joules": 10.35042253753701,
+        "device_distribution": {
+          "mid0": {
+            "sq_count": 20,
+            "sq_names": [
+              "CONST-139",
+              "READ_TTCLOCK-140",
+              "MULT-143",
+              "VALUES_TO_TTTIME-145",
+              "COPY_TTTIME-146",
+              "taxi_range-150",
+              "taxi_join_etl-153",
+              "taxi_annotate-154",
+              "taxi_csv_senml-155",
+              "s_kalman-157",
+              "s_moment-159",
+              "s_sliding-161",
+              "s_join-162",
+              "s_publish-163",
+              "p_block_avg-165",
+              "p_error-166",
+              "p_linreg-168",
+              "p_join-169",
+              "tr_publish-177",
+              "taxi_fusion-178"
+            ]
+          },
+          "edge0": {
+            "sq_count": 13,
+            "sq_names": [
+              "CONST-141",
+              "CONST-142",
+              "ADD-144",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_parse-149",
+              "taxi_bloom-151",
+              "taxi_interp-152",
+              "s_avg-156",
+              "s_linreg-158",
+              "s_distinct-160",
+              "p_dt-164",
+              "p_dt_final-170"
+            ]
+          },
+          "cloud0": {
+            "sq_count": 11,
+            "sq_names": [
+              "p_kalman-167",
+              "p_publish-171",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "mid0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-139",
+              "eval_taxi_READ_TTCLOCK-140",
+              "eval_taxi_MULT-143",
+              "eval_taxi_s_kalman-157",
+              "eval_taxi_p_block_avg-165",
+              "eval_taxi_tr_publish-177",
+              "eval_taxi_s_moment-159",
+              "eval_taxi_p_linreg-168"
+            ],
+            "num_contending": 8,
+            "total_contention_time": 0.11583333333333334
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-141",
+              "eval_taxi_CONST-147",
+              "eval_taxi_CONST-142",
+              "eval_taxi_p_dt-164",
+              "eval_taxi_s_avg-156",
+              "eval_taxi_s_distinct-160",
+              "eval_taxi_p_dt_final-170"
+            ],
+            "num_contending": 7,
+            "total_contention_time": 0.15236392405063293
+          },
+          "cloud0": {
+            "contending_sqs": [
+              "eval_taxi_tr_join-176",
+              "eval_taxi_p_kalman-167"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.03668617021276596
+          }
+        },
+        "effective_parallelism": 1.3860983967994238,
+        "total_sequential_time_sec": 0.7641453655869223,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 12.005156126186947,
+        "final_score": 10.35042253753701,
+        "total_improvements": 9,
+        "improvement_trials": [
+          1,
+          13,
+          14,
+          21,
+          27,
+          56,
+          103,
+          420,
+          670
+        ],
+        "first_improvement": 1,
+        "last_improvement": 670,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 16,
+      "seed": 16,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:53:49.998493",
+      "mapping": {
+        "CONST-139": "edge0",
+        "READ_TTCLOCK-140": "mid0",
+        "CONST-141": "cloud0",
+        "CONST-142": "cloud0",
+        "MULT-143": "mid0",
+        "ADD-144": "mid0",
+        "VALUES_TO_TTTIME-145": "cloud0",
+        "COPY_TTTIME-146": "edge0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "mid0",
+        "taxi_range-150": "mid0",
+        "taxi_bloom-151": "mid0",
+        "taxi_interp-152": "mid0",
+        "taxi_join_etl-153": "edge0",
+        "taxi_annotate-154": "mid0",
+        "taxi_csv_senml-155": "mid0",
+        "s_avg-156": "edge0",
+        "s_kalman-157": "edge0",
+        "s_linreg-158": "edge0",
+        "s_moment-159": "edge0",
+        "s_distinct-160": "edge0",
+        "s_sliding-161": "mid0",
+        "s_join-162": "cloud0",
+        "s_publish-163": "mid0",
+        "p_dt-164": "edge0",
+        "p_block_avg-165": "edge0",
+        "p_error-166": "cloud0",
+        "p_kalman-167": "edge0",
+        "p_linreg-168": "edge0",
+        "p_join-169": "edge0",
+        "p_dt_final-170": "mid0",
+        "p_publish-171": "mid0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "mid0",
+        "taxi_fusion-178": "mid0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.6566504348718752,
+        "makespan_ms": 656.6504348718753,
+        "energy_joules": 10.398615196139497,
+        "device_distribution": {
+          "edge0": {
+            "sq_count": 15,
+            "sq_names": [
+              "CONST-139",
+              "COPY_TTTIME-146",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_join_etl-153",
+              "s_avg-156",
+              "s_kalman-157",
+              "s_linreg-158",
+              "s_moment-159",
+              "s_distinct-160",
+              "p_dt-164",
+              "p_block_avg-165",
+              "p_kalman-167",
+              "p_linreg-168",
+              "p_join-169"
+            ]
+          },
+          "mid0": {
+            "sq_count": 15,
+            "sq_names": [
+              "READ_TTCLOCK-140",
+              "MULT-143",
+              "ADD-144",
+              "taxi_parse-149",
+              "taxi_range-150",
+              "taxi_bloom-151",
+              "taxi_interp-152",
+              "taxi_annotate-154",
+              "taxi_csv_senml-155",
+              "s_sliding-161",
+              "s_publish-163",
+              "p_dt_final-170",
+              "p_publish-171",
+              "tr_publish-177",
+              "taxi_fusion-178"
+            ]
+          },
+          "cloud0": {
+            "sq_count": 14,
+            "sq_names": [
+              "CONST-141",
+              "CONST-142",
+              "VALUES_TO_TTTIME-145",
+              "s_join-162",
+              "p_error-166",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-139",
+              "eval_taxi_CONST-147",
+              "eval_taxi_p_dt-164",
+              "eval_taxi_s_avg-156",
+              "eval_taxi_s_kalman-157",
+              "eval_taxi_p_block_avg-165",
+              "eval_taxi_s_linreg-158",
+              "eval_taxi_p_kalman-167",
+              "eval_taxi_s_moment-159",
+              "eval_taxi_p_linreg-168",
+              "eval_taxi_s_distinct-160",
+              "eval_taxi_p_join-169"
+            ],
+            "num_contending": 12,
+            "total_contention_time": 0.35200000000000004
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_taxi_READ_TTCLOCK-140",
+              "eval_taxi_MULT-143",
+              "eval_taxi_p_dt_final-170",
+              "eval_taxi_s_publish-163",
+              "eval_taxi_p_publish-171"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.07075000000000001
+          },
+          "cloud0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-141",
+              "eval_taxi_CONST-142",
+              "eval_taxi_tr_join-176",
+              "eval_taxi_p_error-166"
+            ],
+            "num_contending": 4,
+            "total_contention_time": 0.04240070921985816
+          }
+        },
+        "effective_parallelism": 1.2220838196735984,
+        "total_sequential_time_sec": 0.8024818716385508,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 12.370232689117255,
+        "final_score": 10.398615196139497,
+        "total_improvements": 8,
+        "improvement_trials": [
+          1,
+          2,
+          4,
+          12,
+          46,
+          123,
+          613,
+          663
+        ],
+        "first_improvement": 1,
+        "last_improvement": 663,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 17,
+      "seed": 17,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:53:51.425422",
+      "mapping": {
+        "CONST-139": "mid0",
+        "READ_TTCLOCK-140": "mid0",
+        "CONST-141": "mid0",
+        "CONST-142": "edge0",
+        "MULT-143": "cloud0",
+        "ADD-144": "edge0",
+        "VALUES_TO_TTTIME-145": "mid0",
+        "COPY_TTTIME-146": "edge0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "mid0",
+        "taxi_range-150": "cloud0",
+        "taxi_bloom-151": "edge0",
+        "taxi_interp-152": "mid0",
+        "taxi_join_etl-153": "edge0",
+        "taxi_annotate-154": "edge0",
+        "taxi_csv_senml-155": "mid0",
+        "s_avg-156": "cloud0",
+        "s_kalman-157": "mid0",
+        "s_linreg-158": "edge0",
+        "s_moment-159": "edge0",
+        "s_distinct-160": "edge0",
+        "s_sliding-161": "edge0",
+        "s_join-162": "mid0",
+        "s_publish-163": "mid0",
+        "p_dt-164": "edge0",
+        "p_block_avg-165": "mid0",
+        "p_error-166": "edge0",
+        "p_kalman-167": "cloud0",
+        "p_linreg-168": "mid0",
+        "p_join-169": "edge0",
+        "p_dt_final-170": "edge0",
+        "p_publish-171": "mid0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "mid0",
+        "taxi_fusion-178": "edge0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.6430753667747555,
+        "makespan_ms": 643.0753667747555,
+        "energy_joules": 10.478001911086455,
+        "device_distribution": {
+          "mid0": {
+            "sq_count": 14,
+            "sq_names": [
+              "CONST-139",
+              "READ_TTCLOCK-140",
+              "CONST-141",
+              "VALUES_TO_TTTIME-145",
+              "taxi_parse-149",
+              "taxi_interp-152",
+              "taxi_csv_senml-155",
+              "s_kalman-157",
+              "s_join-162",
+              "s_publish-163",
+              "p_block_avg-165",
+              "p_linreg-168",
+              "p_publish-171",
+              "tr_publish-177"
+            ]
+          },
+          "edge0": {
+            "sq_count": 17,
+            "sq_names": [
+              "CONST-142",
+              "ADD-144",
+              "COPY_TTTIME-146",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_bloom-151",
+              "taxi_join_etl-153",
+              "taxi_annotate-154",
+              "s_linreg-158",
+              "s_moment-159",
+              "s_distinct-160",
+              "s_sliding-161",
+              "p_dt-164",
+              "p_error-166",
+              "p_join-169",
+              "p_dt_final-170",
+              "taxi_fusion-178"
+            ]
+          },
+          "cloud0": {
+            "sq_count": 13,
+            "sq_names": [
+              "MULT-143",
+              "taxi_range-150",
+              "s_avg-156",
+              "p_kalman-167",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "mid0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-139",
+              "eval_taxi_CONST-141",
+              "eval_taxi_READ_TTCLOCK-140",
+              "eval_taxi_s_publish-163",
+              "eval_taxi_p_publish-171"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.050791666666666666
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-142",
+              "eval_taxi_CONST-147",
+              "eval_taxi_s_linreg-158",
+              "eval_taxi_p_error-166",
+              "eval_taxi_s_moment-159",
+              "eval_taxi_s_distinct-160",
+              "eval_taxi_p_join-169",
+              "eval_taxi_s_sliding-161",
+              "eval_taxi_p_dt_final-170"
+            ],
+            "num_contending": 9,
+            "total_contention_time": 0.2499715189873418
+          },
+          "cloud0": {
+            "contending_sqs": [
+              "eval_taxi_s_avg-156",
+              "eval_taxi_tr_table_range-172",
+              "eval_taxi_tr_lr_train-173"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.05447340425531916
+          }
+        },
+        "effective_parallelism": 1.2746616672288145,
+        "total_sequential_time_sec": 0.8197035191668912,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 13.036037609340028,
+        "final_score": 10.478001911086455,
+        "total_improvements": 8,
+        "improvement_trials": [
+          1,
+          2,
+          4,
+          5,
+          10,
+          49,
+          167,
+          534
+        ],
+        "first_improvement": 1,
+        "last_improvement": 534,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 18,
+      "seed": 18,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:53:52.748284",
+      "mapping": {
+        "CONST-139": "cloud0",
+        "READ_TTCLOCK-140": "edge0",
+        "CONST-141": "edge0",
+        "CONST-142": "cloud0",
+        "MULT-143": "mid0",
+        "ADD-144": "edge0",
+        "VALUES_TO_TTTIME-145": "mid0",
+        "COPY_TTTIME-146": "mid0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "mid0",
+        "taxi_range-150": "mid0",
+        "taxi_bloom-151": "mid0",
+        "taxi_interp-152": "mid0",
+        "taxi_join_etl-153": "edge0",
+        "taxi_annotate-154": "edge0",
+        "taxi_csv_senml-155": "edge0",
+        "s_avg-156": "mid0",
+        "s_kalman-157": "edge0",
+        "s_linreg-158": "edge0",
+        "s_moment-159": "mid0",
+        "s_distinct-160": "edge0",
+        "s_sliding-161": "edge0",
+        "s_join-162": "edge0",
+        "s_publish-163": "mid0",
+        "p_dt-164": "edge0",
+        "p_block_avg-165": "cloud0",
+        "p_error-166": "mid0",
+        "p_kalman-167": "edge0",
+        "p_linreg-168": "mid0",
+        "p_join-169": "edge0",
+        "p_dt_final-170": "mid0",
+        "p_publish-171": "cloud0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "mid0",
+        "taxi_fusion-178": "edge0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.5926978365512817,
+        "makespan_ms": 592.6978365512817,
+        "energy_joules": 10.24198113792575,
+        "device_distribution": {
+          "cloud0": {
+            "sq_count": 13,
+            "sq_names": [
+              "CONST-139",
+              "CONST-142",
+              "p_block_avg-165",
+              "p_publish-171",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          },
+          "edge0": {
+            "sq_count": 17,
+            "sq_names": [
+              "READ_TTCLOCK-140",
+              "CONST-141",
+              "ADD-144",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_join_etl-153",
+              "taxi_annotate-154",
+              "taxi_csv_senml-155",
+              "s_kalman-157",
+              "s_linreg-158",
+              "s_distinct-160",
+              "s_sliding-161",
+              "s_join-162",
+              "p_dt-164",
+              "p_kalman-167",
+              "p_join-169",
+              "taxi_fusion-178"
+            ]
+          },
+          "mid0": {
+            "sq_count": 14,
+            "sq_names": [
+              "MULT-143",
+              "VALUES_TO_TTTIME-145",
+              "COPY_TTTIME-146",
+              "taxi_parse-149",
+              "taxi_range-150",
+              "taxi_bloom-151",
+              "taxi_interp-152",
+              "s_avg-156",
+              "s_moment-159",
+              "s_publish-163",
+              "p_error-166",
+              "p_linreg-168",
+              "p_dt_final-170",
+              "tr_publish-177"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "cloud0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-139",
+              "eval_taxi_CONST-142",
+              "eval_taxi_tr_dt_train-174",
+              "eval_taxi_p_block_avg-165",
+              "eval_taxi_tr_blob_upload-175"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.05837411347517731
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_READ_TTCLOCK-140",
+              "eval_taxi_CONST-141",
+              "eval_taxi_CONST-147",
+              "eval_taxi_p_dt-164",
+              "eval_taxi_s_kalman-157",
+              "eval_taxi_s_linreg-158",
+              "eval_taxi_p_kalman-167",
+              "eval_taxi_s_distinct-160",
+              "eval_taxi_p_join-169",
+              "eval_taxi_s_sliding-161"
+            ],
+            "num_contending": 10,
+            "total_contention_time": 0.26187658227848104
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_taxi_tr_publish-177",
+              "eval_taxi_s_moment-159"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.0413125
+          }
+        },
+        "effective_parallelism": 1.3816598340883228,
+        "total_sequential_time_sec": 0.8189067945139518,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 12.195758254807599,
+        "final_score": 10.24198113792575,
+        "total_improvements": 8,
+        "improvement_trials": [
+          1,
+          4,
+          8,
+          9,
+          41,
+          164,
+          196,
+          363
+        ],
+        "first_improvement": 1,
+        "last_improvement": 363,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 19,
+      "seed": 19,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:53:54.077805",
+      "mapping": {
+        "CONST-139": "mid0",
+        "READ_TTCLOCK-140": "cloud0",
+        "CONST-141": "edge0",
+        "CONST-142": "mid0",
+        "MULT-143": "mid0",
+        "ADD-144": "edge0",
+        "VALUES_TO_TTTIME-145": "mid0",
+        "COPY_TTTIME-146": "mid0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "edge0",
+        "taxi_range-150": "edge0",
+        "taxi_bloom-151": "mid0",
+        "taxi_interp-152": "edge0",
+        "taxi_join_etl-153": "edge0",
+        "taxi_annotate-154": "edge0",
+        "taxi_csv_senml-155": "edge0",
+        "s_avg-156": "cloud0",
+        "s_kalman-157": "mid0",
+        "s_linreg-158": "edge0",
+        "s_moment-159": "mid0",
+        "s_distinct-160": "mid0",
+        "s_sliding-161": "mid0",
+        "s_join-162": "cloud0",
+        "s_publish-163": "mid0",
+        "p_dt-164": "mid0",
+        "p_block_avg-165": "edge0",
+        "p_error-166": "edge0",
+        "p_kalman-167": "edge0",
+        "p_linreg-168": "edge0",
+        "p_join-169": "edge0",
+        "p_dt_final-170": "edge0",
+        "p_publish-171": "mid0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "mid0",
+        "taxi_fusion-178": "mid0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.6123384650406679,
+        "makespan_ms": 612.3384650406679,
+        "energy_joules": 10.29237745141307,
+        "device_distribution": {
+          "mid0": {
+            "sq_count": 15,
+            "sq_names": [
+              "CONST-139",
+              "CONST-142",
+              "MULT-143",
+              "VALUES_TO_TTTIME-145",
+              "COPY_TTTIME-146",
+              "taxi_bloom-151",
+              "s_kalman-157",
+              "s_moment-159",
+              "s_distinct-160",
+              "s_sliding-161",
+              "s_publish-163",
+              "p_dt-164",
+              "p_publish-171",
+              "tr_publish-177",
+              "taxi_fusion-178"
+            ]
+          },
+          "cloud0": {
+            "sq_count": 12,
+            "sq_names": [
+              "READ_TTCLOCK-140",
+              "s_avg-156",
+              "s_join-162",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          },
+          "edge0": {
+            "sq_count": 17,
+            "sq_names": [
+              "CONST-141",
+              "ADD-144",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_parse-149",
+              "taxi_range-150",
+              "taxi_interp-152",
+              "taxi_join_etl-153",
+              "taxi_annotate-154",
+              "taxi_csv_senml-155",
+              "s_linreg-158",
+              "p_block_avg-165",
+              "p_error-166",
+              "p_kalman-167",
+              "p_linreg-168",
+              "p_join-169",
+              "p_dt_final-170"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "mid0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-139",
+              "eval_taxi_CONST-142",
+              "eval_taxi_p_dt-164",
+              "eval_taxi_s_kalman-157",
+              "eval_taxi_s_moment-159",
+              "eval_taxi_tr_publish-177",
+              "eval_taxi_s_distinct-160"
+            ],
+            "num_contending": 7,
+            "total_contention_time": 0.10866666666666668
+          },
+          "cloud0": {
+            "contending_sqs": [
+              "eval_taxi_s_avg-156",
+              "eval_taxi_tr_table_range-172",
+              "eval_taxi_tr_lr_train-173"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.05447340425531916
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-141",
+              "eval_taxi_CONST-147",
+              "eval_taxi_p_block_avg-165",
+              "eval_taxi_s_linreg-158",
+              "eval_taxi_p_error-166"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.11264556962025317
+          }
+        },
+        "effective_parallelism": 1.3405463103700326,
+        "total_sequential_time_sec": 0.8208680700079165,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 11.800000597845344,
+        "final_score": 10.29237745141307,
+        "total_improvements": 10,
+        "improvement_trials": [
+          1,
+          3,
+          43,
+          57,
+          90,
+          101,
+          134,
+          474,
+          484,
+          900
+        ],
+        "first_improvement": 1,
+        "last_improvement": 900,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 20,
+      "seed": 20,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:53:55.430352",
+      "mapping": {
+        "CONST-139": "mid0",
+        "READ_TTCLOCK-140": "mid0",
+        "CONST-141": "mid0",
+        "CONST-142": "edge0",
+        "MULT-143": "cloud0",
+        "ADD-144": "cloud0",
+        "VALUES_TO_TTTIME-145": "mid0",
+        "COPY_TTTIME-146": "mid0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "edge0",
+        "taxi_range-150": "mid0",
+        "taxi_bloom-151": "edge0",
+        "taxi_interp-152": "mid0",
+        "taxi_join_etl-153": "edge0",
+        "taxi_annotate-154": "mid0",
+        "taxi_csv_senml-155": "mid0",
+        "s_avg-156": "mid0",
+        "s_kalman-157": "mid0",
+        "s_linreg-158": "mid0",
+        "s_moment-159": "mid0",
+        "s_distinct-160": "edge0",
+        "s_sliding-161": "mid0",
+        "s_join-162": "edge0",
+        "s_publish-163": "mid0",
+        "p_dt-164": "cloud0",
+        "p_block_avg-165": "mid0",
+        "p_error-166": "mid0",
+        "p_kalman-167": "mid0",
+        "p_linreg-168": "edge0",
+        "p_join-169": "edge0",
+        "p_dt_final-170": "mid0",
+        "p_publish-171": "mid0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "cloud0",
+        "taxi_fusion-178": "edge0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.584665899629051,
+        "makespan_ms": 584.6658996290511,
+        "energy_joules": 10.463685073863724,
+        "device_distribution": {
+          "mid0": {
+            "sq_count": 20,
+            "sq_names": [
+              "CONST-139",
+              "READ_TTCLOCK-140",
+              "CONST-141",
+              "VALUES_TO_TTTIME-145",
+              "COPY_TTTIME-146",
+              "taxi_range-150",
+              "taxi_interp-152",
+              "taxi_annotate-154",
+              "taxi_csv_senml-155",
+              "s_avg-156",
+              "s_kalman-157",
+              "s_linreg-158",
+              "s_moment-159",
+              "s_sliding-161",
+              "s_publish-163",
+              "p_block_avg-165",
+              "p_error-166",
+              "p_kalman-167",
+              "p_dt_final-170",
+              "p_publish-171"
+            ]
+          },
+          "edge0": {
+            "sq_count": 11,
+            "sq_names": [
+              "CONST-142",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_parse-149",
+              "taxi_bloom-151",
+              "taxi_join_etl-153",
+              "s_distinct-160",
+              "s_join-162",
+              "p_linreg-168",
+              "p_join-169",
+              "taxi_fusion-178"
+            ]
+          },
+          "cloud0": {
+            "sq_count": 13,
+            "sq_names": [
+              "MULT-143",
+              "ADD-144",
+              "p_dt-164",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "tr_publish-177",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "mid0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-139",
+              "eval_taxi_CONST-141",
+              "eval_taxi_READ_TTCLOCK-140",
+              "eval_taxi_s_kalman-157",
+              "eval_taxi_p_block_avg-165",
+              "eval_taxi_s_linreg-158",
+              "eval_taxi_p_error-166",
+              "eval_taxi_s_moment-159",
+              "eval_taxi_p_kalman-167",
+              "eval_taxi_p_dt_final-170",
+              "eval_taxi_s_publish-163",
+              "eval_taxi_p_publish-171"
+            ],
+            "num_contending": 12,
+            "total_contention_time": 0.1994166666666667
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-142",
+              "eval_taxi_CONST-147",
+              "eval_taxi_s_distinct-160",
+              "eval_taxi_p_linreg-168",
+              "eval_taxi_p_join-169",
+              "eval_taxi_s_join-162"
+            ],
+            "num_contending": 6,
+            "total_contention_time": 0.13509810126582278
+          },
+          "cloud0": {
+            "contending_sqs": [
+              "eval_taxi_p_dt-164",
+              "eval_taxi_tr_table_range-172",
+              "eval_taxi_tr_lr_train-173"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.05798404255319149
+          }
+        },
+        "effective_parallelism": 1.2988010355918587,
+        "total_sequential_time_sec": 0.7593646759134571,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 11.342215965479978,
+        "final_score": 10.463685073863724,
+        "total_improvements": 8,
+        "improvement_trials": [
+          1,
+          12,
+          19,
+          50,
+          194,
+          635,
+          727,
+          763
+        ],
+        "first_improvement": 1,
+        "last_improvement": 763,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 21,
+      "seed": 21,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:53:56.772441",
+      "mapping": {
+        "CONST-139": "cloud0",
+        "READ_TTCLOCK-140": "mid0",
+        "CONST-141": "edge0",
+        "CONST-142": "mid0",
+        "MULT-143": "cloud0",
+        "ADD-144": "mid0",
+        "VALUES_TO_TTTIME-145": "edge0",
+        "COPY_TTTIME-146": "mid0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "mid0",
+        "taxi_range-150": "mid0",
+        "taxi_bloom-151": "cloud0",
+        "taxi_interp-152": "cloud0",
+        "taxi_join_etl-153": "edge0",
+        "taxi_annotate-154": "mid0",
+        "taxi_csv_senml-155": "edge0",
+        "s_avg-156": "mid0",
+        "s_kalman-157": "cloud0",
+        "s_linreg-158": "edge0",
+        "s_moment-159": "mid0",
+        "s_distinct-160": "mid0",
+        "s_sliding-161": "edge0",
+        "s_join-162": "edge0",
+        "s_publish-163": "mid0",
+        "p_dt-164": "edge0",
+        "p_block_avg-165": "mid0",
+        "p_error-166": "mid0",
+        "p_kalman-167": "edge0",
+        "p_linreg-168": "edge0",
+        "p_join-169": "edge0",
+        "p_dt_final-170": "edge0",
+        "p_publish-171": "mid0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "mid0",
+        "taxi_fusion-178": "edge0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.59309755333317,
+        "makespan_ms": 593.09755333317,
+        "energy_joules": 10.52548032925913,
+        "device_distribution": {
+          "cloud0": {
+            "sq_count": 14,
+            "sq_names": [
+              "CONST-139",
+              "MULT-143",
+              "taxi_bloom-151",
+              "taxi_interp-152",
+              "s_kalman-157",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          },
+          "mid0": {
+            "sq_count": 15,
+            "sq_names": [
+              "READ_TTCLOCK-140",
+              "CONST-142",
+              "ADD-144",
+              "COPY_TTTIME-146",
+              "taxi_parse-149",
+              "taxi_range-150",
+              "taxi_annotate-154",
+              "s_avg-156",
+              "s_moment-159",
+              "s_distinct-160",
+              "s_publish-163",
+              "p_block_avg-165",
+              "p_error-166",
+              "p_publish-171",
+              "tr_publish-177"
+            ]
+          },
+          "edge0": {
+            "sq_count": 15,
+            "sq_names": [
+              "CONST-141",
+              "VALUES_TO_TTTIME-145",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_join_etl-153",
+              "taxi_csv_senml-155",
+              "s_linreg-158",
+              "s_sliding-161",
+              "s_join-162",
+              "p_dt-164",
+              "p_kalman-167",
+              "p_linreg-168",
+              "p_join-169",
+              "p_dt_final-170",
+              "taxi_fusion-178"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "cloud0": {
+            "contending_sqs": [
+              "eval_taxi_tr_lr_train-173",
+              "eval_taxi_s_kalman-157",
+              "eval_taxi_tr_dt_train-174"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.05505851063829788
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_taxi_READ_TTCLOCK-140",
+              "eval_taxi_CONST-142",
+              "eval_taxi_p_error-166",
+              "eval_taxi_s_moment-159",
+              "eval_taxi_tr_publish-177",
+              "eval_taxi_s_distinct-160"
+            ],
+            "num_contending": 6,
+            "total_contention_time": 0.09364583333333334
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-141",
+              "eval_taxi_CONST-147",
+              "eval_taxi_p_linreg-168",
+              "eval_taxi_s_sliding-161",
+              "eval_taxi_p_join-169",
+              "eval_taxi_s_join-162",
+              "eval_taxi_p_dt_final-170"
+            ],
+            "num_contending": 7,
+            "total_contention_time": 0.17457278481012659
+          }
+        },
+        "effective_parallelism": 1.3579778510246792,
+        "total_sequential_time_sec": 0.8054133409233734,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 12.178593954271594,
+        "final_score": 10.52548032925913,
+        "total_improvements": 9,
+        "improvement_trials": [
+          1,
+          3,
+          5,
+          9,
+          13,
+          38,
+          82,
+          88,
+          304
+        ],
+        "first_improvement": 1,
+        "last_improvement": 304,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 22,
+      "seed": 22,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:53:58.117533",
+      "mapping": {
+        "CONST-139": "edge0",
+        "READ_TTCLOCK-140": "mid0",
+        "CONST-141": "mid0",
+        "CONST-142": "edge0",
+        "MULT-143": "edge0",
+        "ADD-144": "mid0",
+        "VALUES_TO_TTTIME-145": "edge0",
+        "COPY_TTTIME-146": "mid0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "edge0",
+        "taxi_range-150": "mid0",
+        "taxi_bloom-151": "mid0",
+        "taxi_interp-152": "edge0",
+        "taxi_join_etl-153": "mid0",
+        "taxi_annotate-154": "mid0",
+        "taxi_csv_senml-155": "mid0",
+        "s_avg-156": "mid0",
+        "s_kalman-157": "edge0",
+        "s_linreg-158": "edge0",
+        "s_moment-159": "edge0",
+        "s_distinct-160": "edge0",
+        "s_sliding-161": "edge0",
+        "s_join-162": "edge0",
+        "s_publish-163": "mid0",
+        "p_dt-164": "edge0",
+        "p_block_avg-165": "mid0",
+        "p_error-166": "cloud0",
+        "p_kalman-167": "cloud0",
+        "p_linreg-168": "edge0",
+        "p_join-169": "edge0",
+        "p_dt_final-170": "edge0",
+        "p_publish-171": "mid0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "cloud0",
+        "taxi_fusion-178": "edge0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.6490444099705376,
+        "makespan_ms": 649.0444099705376,
+        "energy_joules": 10.429264879584556,
+        "device_distribution": {
+          "edge0": {
+            "sq_count": 19,
+            "sq_names": [
+              "CONST-139",
+              "CONST-142",
+              "MULT-143",
+              "VALUES_TO_TTTIME-145",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_parse-149",
+              "taxi_interp-152",
+              "s_kalman-157",
+              "s_linreg-158",
+              "s_moment-159",
+              "s_distinct-160",
+              "s_sliding-161",
+              "s_join-162",
+              "p_dt-164",
+              "p_linreg-168",
+              "p_join-169",
+              "p_dt_final-170",
+              "taxi_fusion-178"
+            ]
+          },
+          "mid0": {
+            "sq_count": 13,
+            "sq_names": [
+              "READ_TTCLOCK-140",
+              "CONST-141",
+              "ADD-144",
+              "COPY_TTTIME-146",
+              "taxi_range-150",
+              "taxi_bloom-151",
+              "taxi_join_etl-153",
+              "taxi_annotate-154",
+              "taxi_csv_senml-155",
+              "s_avg-156",
+              "s_publish-163",
+              "p_block_avg-165",
+              "p_publish-171"
+            ]
+          },
+          "cloud0": {
+            "sq_count": 12,
+            "sq_names": [
+              "p_error-166",
+              "p_kalman-167",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "tr_publish-177",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-139",
+              "eval_taxi_CONST-147",
+              "eval_taxi_CONST-142",
+              "eval_taxi_p_dt-164",
+              "eval_taxi_s_kalman-157",
+              "eval_taxi_s_moment-159",
+              "eval_taxi_p_linreg-168",
+              "eval_taxi_s_distinct-160",
+              "eval_taxi_p_join-169",
+              "eval_taxi_s_sliding-161",
+              "eval_taxi_p_dt_final-170",
+              "eval_taxi_s_join-162"
+            ],
+            "num_contending": 12,
+            "total_contention_time": 0.3213322784810127
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_taxi_READ_TTCLOCK-140",
+              "eval_taxi_CONST-141",
+              "eval_taxi_p_publish-171",
+              "eval_taxi_s_publish-163"
+            ],
+            "num_contending": 4,
+            "total_contention_time": 0.04870833333333333
+          },
+          "cloud0": {
+            "contending_sqs": [
+              "eval_taxi_tr_blob_upload-175",
+              "eval_taxi_p_error-166",
+              "eval_taxi_tr_join-176",
+              "eval_taxi_p_kalman-167",
+              "eval_taxi_tr_publish-177"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.09273936170212767
+          }
+        },
+        "effective_parallelism": 1.28381342837999,
+        "total_sequential_time_sec": 0.8332519291351437,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 12.854854884736254,
+        "final_score": 10.429264879584556,
+        "total_improvements": 10,
+        "improvement_trials": [
+          1,
+          3,
+          4,
+          12,
+          13,
+          61,
+          153,
+          484,
+          545,
+          563
+        ],
+        "first_improvement": 1,
+        "last_improvement": 563,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 23,
+      "seed": 23,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:53:59.464273",
+      "mapping": {
+        "CONST-139": "cloud0",
+        "READ_TTCLOCK-140": "mid0",
+        "CONST-141": "edge0",
+        "CONST-142": "cloud0",
+        "MULT-143": "edge0",
+        "ADD-144": "edge0",
+        "VALUES_TO_TTTIME-145": "mid0",
+        "COPY_TTTIME-146": "cloud0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "mid0",
+        "taxi_range-150": "edge0",
+        "taxi_bloom-151": "mid0",
+        "taxi_interp-152": "edge0",
+        "taxi_join_etl-153": "edge0",
+        "taxi_annotate-154": "mid0",
+        "taxi_csv_senml-155": "edge0",
+        "s_avg-156": "cloud0",
+        "s_kalman-157": "edge0",
+        "s_linreg-158": "cloud0",
+        "s_moment-159": "edge0",
+        "s_distinct-160": "mid0",
+        "s_sliding-161": "cloud0",
+        "s_join-162": "mid0",
+        "s_publish-163": "mid0",
+        "p_dt-164": "edge0",
+        "p_block_avg-165": "edge0",
+        "p_error-166": "edge0",
+        "p_kalman-167": "edge0",
+        "p_linreg-168": "edge0",
+        "p_join-169": "edge0",
+        "p_dt_final-170": "edge0",
+        "p_publish-171": "mid0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "mid0",
+        "taxi_fusion-178": "edge0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.6583433696423868,
+        "makespan_ms": 658.3433696423868,
+        "energy_joules": 10.51958493887044,
+        "device_distribution": {
+          "cloud0": {
+            "sq_count": 15,
+            "sq_names": [
+              "CONST-139",
+              "CONST-142",
+              "COPY_TTTIME-146",
+              "s_avg-156",
+              "s_linreg-158",
+              "s_sliding-161",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          },
+          "mid0": {
+            "sq_count": 10,
+            "sq_names": [
+              "READ_TTCLOCK-140",
+              "VALUES_TO_TTTIME-145",
+              "taxi_parse-149",
+              "taxi_bloom-151",
+              "taxi_annotate-154",
+              "s_distinct-160",
+              "s_join-162",
+              "s_publish-163",
+              "p_publish-171",
+              "tr_publish-177"
+            ]
+          },
+          "edge0": {
+            "sq_count": 19,
+            "sq_names": [
+              "CONST-141",
+              "MULT-143",
+              "ADD-144",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_range-150",
+              "taxi_interp-152",
+              "taxi_join_etl-153",
+              "taxi_csv_senml-155",
+              "s_kalman-157",
+              "s_moment-159",
+              "p_dt-164",
+              "p_block_avg-165",
+              "p_error-166",
+              "p_kalman-167",
+              "p_linreg-168",
+              "p_join-169",
+              "p_dt_final-170",
+              "taxi_fusion-178"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "cloud0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-139",
+              "eval_taxi_CONST-142",
+              "eval_taxi_s_avg-156",
+              "eval_taxi_tr_table_range-172",
+              "eval_taxi_tr_lr_train-173",
+              "eval_taxi_tr_blob_upload-175",
+              "eval_taxi_s_linreg-158",
+              "eval_taxi_tr_join-176"
+            ],
+            "num_contending": 8,
+            "total_contention_time": 0.11278900709219859
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-141",
+              "eval_taxi_CONST-147",
+              "eval_taxi_p_dt-164",
+              "eval_taxi_s_kalman-157",
+              "eval_taxi_p_block_avg-165",
+              "eval_taxi_p_error-166",
+              "eval_taxi_s_moment-159",
+              "eval_taxi_p_kalman-167"
+            ],
+            "num_contending": 8,
+            "total_contention_time": 0.22428164556962027
+          }
+        },
+        "effective_parallelism": 1.2788920856448827,
+        "total_sequential_time_sec": 0.8419501250724319,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 12.09014760468846,
+        "final_score": 10.51958493887044,
+        "total_improvements": 4,
+        "improvement_trials": [
+          1,
+          3,
+          27,
+          86
+        ],
+        "first_improvement": 1,
+        "last_improvement": 86,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 24,
+      "seed": 24,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:54:00.804648",
+      "mapping": {
+        "CONST-139": "cloud0",
+        "READ_TTCLOCK-140": "edge0",
+        "CONST-141": "cloud0",
+        "CONST-142": "mid0",
+        "MULT-143": "mid0",
+        "ADD-144": "cloud0",
+        "VALUES_TO_TTTIME-145": "cloud0",
+        "COPY_TTTIME-146": "edge0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "mid0",
+        "taxi_range-150": "mid0",
+        "taxi_bloom-151": "cloud0",
+        "taxi_interp-152": "edge0",
+        "taxi_join_etl-153": "edge0",
+        "taxi_annotate-154": "mid0",
+        "taxi_csv_senml-155": "edge0",
+        "s_avg-156": "edge0",
+        "s_kalman-157": "edge0",
+        "s_linreg-158": "edge0",
+        "s_moment-159": "edge0",
+        "s_distinct-160": "mid0",
+        "s_sliding-161": "edge0",
+        "s_join-162": "mid0",
+        "s_publish-163": "mid0",
+        "p_dt-164": "edge0",
+        "p_block_avg-165": "edge0",
+        "p_error-166": "edge0",
+        "p_kalman-167": "edge0",
+        "p_linreg-168": "edge0",
+        "p_join-169": "edge0",
+        "p_dt_final-170": "mid0",
+        "p_publish-171": "mid0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "mid0",
+        "taxi_fusion-178": "edge0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.7263029737827292,
+        "makespan_ms": 726.3029737827293,
+        "energy_joules": 9.969846816478842,
+        "device_distribution": {
+          "cloud0": {
+            "sq_count": 14,
+            "sq_names": [
+              "CONST-139",
+              "CONST-141",
+              "ADD-144",
+              "VALUES_TO_TTTIME-145",
+              "taxi_bloom-151",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          },
+          "edge0": {
+            "sq_count": 19,
+            "sq_names": [
+              "READ_TTCLOCK-140",
+              "COPY_TTTIME-146",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_interp-152",
+              "taxi_join_etl-153",
+              "taxi_csv_senml-155",
+              "s_avg-156",
+              "s_kalman-157",
+              "s_linreg-158",
+              "s_moment-159",
+              "s_sliding-161",
+              "p_dt-164",
+              "p_block_avg-165",
+              "p_error-166",
+              "p_kalman-167",
+              "p_linreg-168",
+              "p_join-169",
+              "taxi_fusion-178"
+            ]
+          },
+          "mid0": {
+            "sq_count": 11,
+            "sq_names": [
+              "CONST-142",
+              "MULT-143",
+              "taxi_parse-149",
+              "taxi_range-150",
+              "taxi_annotate-154",
+              "s_distinct-160",
+              "s_join-162",
+              "s_publish-163",
+              "p_dt_final-170",
+              "p_publish-171",
+              "tr_publish-177"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "cloud0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-139",
+              "eval_taxi_CONST-141"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.003900709219858157
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_READ_TTCLOCK-140",
+              "eval_taxi_CONST-147",
+              "eval_taxi_p_dt-164",
+              "eval_taxi_s_avg-156",
+              "eval_taxi_s_kalman-157",
+              "eval_taxi_p_block_avg-165",
+              "eval_taxi_s_linreg-158",
+              "eval_taxi_p_error-166",
+              "eval_taxi_s_moment-159",
+              "eval_taxi_p_kalman-167",
+              "eval_taxi_p_linreg-168",
+              "eval_taxi_s_sliding-161",
+              "eval_taxi_p_join-169"
+            ],
+            "num_contending": 13,
+            "total_contention_time": 0.4039715189873418
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_taxi_s_join-162",
+              "eval_taxi_p_dt_final-170",
+              "eval_taxi_s_publish-163"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.059437500000000004
+          }
+        },
+        "effective_parallelism": 1.1859928799541164,
+        "total_sequential_time_sec": 0.8613901555958182,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 12.610164304811436,
+        "final_score": 9.969846816478842,
+        "total_improvements": 12,
+        "improvement_trials": [
+          1,
+          3,
+          4,
+          5,
+          13,
+          27,
+          54,
+          66,
+          112,
+          157,
+          246,
+          288
+        ],
+        "first_improvement": 1,
+        "last_improvement": 288,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 25,
+      "seed": 25,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:54:02.148024",
+      "mapping": {
+        "CONST-139": "cloud0",
+        "READ_TTCLOCK-140": "edge0",
+        "CONST-141": "edge0",
+        "CONST-142": "edge0",
+        "MULT-143": "mid0",
+        "ADD-144": "cloud0",
+        "VALUES_TO_TTTIME-145": "edge0",
+        "COPY_TTTIME-146": "edge0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "edge0",
+        "taxi_range-150": "mid0",
+        "taxi_bloom-151": "mid0",
+        "taxi_interp-152": "mid0",
+        "taxi_join_etl-153": "edge0",
+        "taxi_annotate-154": "mid0",
+        "taxi_csv_senml-155": "mid0",
+        "s_avg-156": "edge0",
+        "s_kalman-157": "mid0",
+        "s_linreg-158": "edge0",
+        "s_moment-159": "edge0",
+        "s_distinct-160": "mid0",
+        "s_sliding-161": "mid0",
+        "s_join-162": "cloud0",
+        "s_publish-163": "mid0",
+        "p_dt-164": "edge0",
+        "p_block_avg-165": "mid0",
+        "p_error-166": "mid0",
+        "p_kalman-167": "mid0",
+        "p_linreg-168": "mid0",
+        "p_join-169": "edge0",
+        "p_dt_final-170": "edge0",
+        "p_publish-171": "mid0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "mid0",
+        "taxi_fusion-178": "mid0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.5599907415880322,
+        "makespan_ms": 559.9907415880322,
+        "energy_joules": 10.097785530849025,
+        "device_distribution": {
+          "cloud0": {
+            "sq_count": 12,
+            "sq_names": [
+              "CONST-139",
+              "ADD-144",
+              "s_join-162",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          },
+          "edge0": {
+            "sq_count": 15,
+            "sq_names": [
+              "READ_TTCLOCK-140",
+              "CONST-141",
+              "CONST-142",
+              "VALUES_TO_TTTIME-145",
+              "COPY_TTTIME-146",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_parse-149",
+              "taxi_join_etl-153",
+              "s_avg-156",
+              "s_linreg-158",
+              "s_moment-159",
+              "p_dt-164",
+              "p_join-169",
+              "p_dt_final-170"
+            ]
+          },
+          "mid0": {
+            "sq_count": 17,
+            "sq_names": [
+              "MULT-143",
+              "taxi_range-150",
+              "taxi_bloom-151",
+              "taxi_interp-152",
+              "taxi_annotate-154",
+              "taxi_csv_senml-155",
+              "s_kalman-157",
+              "s_distinct-160",
+              "s_sliding-161",
+              "s_publish-163",
+              "p_block_avg-165",
+              "p_error-166",
+              "p_kalman-167",
+              "p_linreg-168",
+              "p_publish-171",
+              "tr_publish-177",
+              "taxi_fusion-178"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_READ_TTCLOCK-140",
+              "eval_taxi_CONST-141",
+              "eval_taxi_CONST-142",
+              "eval_taxi_CONST-147",
+              "eval_taxi_p_dt-164",
+              "eval_taxi_s_avg-156",
+              "eval_taxi_s_moment-159",
+              "eval_taxi_p_join-169"
+            ],
+            "num_contending": 8,
+            "total_contention_time": 0.16865506329113925
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_taxi_s_kalman-157",
+              "eval_taxi_p_block_avg-165",
+              "eval_taxi_p_kalman-167",
+              "eval_taxi_tr_publish-177",
+              "eval_taxi_p_linreg-168",
+              "eval_taxi_s_publish-163",
+              "eval_taxi_p_publish-171"
+            ],
+            "num_contending": 7,
+            "total_contention_time": 0.1378125
+          }
+        },
+        "effective_parallelism": 1.3909524524338446,
+        "total_sequential_time_sec": 0.7789204953521207,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 13.508707810965896,
+        "final_score": 10.097785530849025,
+        "total_improvements": 5,
+        "improvement_trials": [
+          1,
+          2,
+          8,
+          20,
+          25
+        ],
+        "first_improvement": 1,
+        "last_improvement": 25,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 26,
+      "seed": 26,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:54:03.491825",
+      "mapping": {
+        "CONST-139": "edge0",
+        "READ_TTCLOCK-140": "mid0",
+        "CONST-141": "mid0",
+        "CONST-142": "mid0",
+        "MULT-143": "mid0",
+        "ADD-144": "edge0",
+        "VALUES_TO_TTTIME-145": "edge0",
+        "COPY_TTTIME-146": "edge0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "edge0",
+        "taxi_range-150": "edge0",
+        "taxi_bloom-151": "mid0",
+        "taxi_interp-152": "mid0",
+        "taxi_join_etl-153": "mid0",
+        "taxi_annotate-154": "edge0",
+        "taxi_csv_senml-155": "edge0",
+        "s_avg-156": "mid0",
+        "s_kalman-157": "edge0",
+        "s_linreg-158": "edge0",
+        "s_moment-159": "mid0",
+        "s_distinct-160": "mid0",
+        "s_sliding-161": "edge0",
+        "s_join-162": "cloud0",
+        "s_publish-163": "mid0",
+        "p_dt-164": "mid0",
+        "p_block_avg-165": "cloud0",
+        "p_error-166": "edge0",
+        "p_kalman-167": "edge0",
+        "p_linreg-168": "edge0",
+        "p_join-169": "edge0",
+        "p_dt_final-170": "edge0",
+        "p_publish-171": "mid0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "cloud0",
+        "taxi_fusion-178": "edge0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.6676896863403115,
+        "makespan_ms": 667.6896863403115,
+        "energy_joules": 10.378831005655805,
+        "device_distribution": {
+          "edge0": {
+            "sq_count": 19,
+            "sq_names": [
+              "CONST-139",
+              "ADD-144",
+              "VALUES_TO_TTTIME-145",
+              "COPY_TTTIME-146",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_parse-149",
+              "taxi_range-150",
+              "taxi_annotate-154",
+              "taxi_csv_senml-155",
+              "s_kalman-157",
+              "s_linreg-158",
+              "s_sliding-161",
+              "p_error-166",
+              "p_kalman-167",
+              "p_linreg-168",
+              "p_join-169",
+              "p_dt_final-170",
+              "taxi_fusion-178"
+            ]
+          },
+          "mid0": {
+            "sq_count": 13,
+            "sq_names": [
+              "READ_TTCLOCK-140",
+              "CONST-141",
+              "CONST-142",
+              "MULT-143",
+              "taxi_bloom-151",
+              "taxi_interp-152",
+              "taxi_join_etl-153",
+              "s_avg-156",
+              "s_moment-159",
+              "s_distinct-160",
+              "s_publish-163",
+              "p_dt-164",
+              "p_publish-171"
+            ]
+          },
+          "cloud0": {
+            "sq_count": 12,
+            "sq_names": [
+              "s_join-162",
+              "p_block_avg-165",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "tr_publish-177",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-139",
+              "eval_taxi_CONST-147",
+              "eval_taxi_s_kalman-157",
+              "eval_taxi_p_error-166",
+              "eval_taxi_s_linreg-158",
+              "eval_taxi_p_kalman-167",
+              "eval_taxi_p_linreg-168",
+              "eval_taxi_s_sliding-161",
+              "eval_taxi_p_join-169"
+            ],
+            "num_contending": 9,
+            "total_contention_time": 0.2467341772151899
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_taxi_READ_TTCLOCK-140",
+              "eval_taxi_CONST-141",
+              "eval_taxi_CONST-142",
+              "eval_taxi_MULT-143",
+              "eval_taxi_p_dt-164",
+              "eval_taxi_s_avg-156"
+            ],
+            "num_contending": 6,
+            "total_contention_time": 0.059729166666666667
+          },
+          "cloud0": {
+            "contending_sqs": [
+              "eval_taxi_tr_lr_train-173",
+              "eval_taxi_p_block_avg-165",
+              "eval_taxi_tr_dt_train-174"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.054882978723404266
+          }
+        },
+        "effective_parallelism": 1.2478755304381677,
+        "total_sequential_time_sec": 0.83319362151001,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 13.091852217863071,
+        "final_score": 10.378831005655805,
+        "total_improvements": 9,
+        "improvement_trials": [
+          1,
+          2,
+          3,
+          4,
+          31,
+          53,
+          56,
+          274,
+          945
+        ],
+        "first_improvement": 1,
+        "last_improvement": 945,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 27,
+      "seed": 27,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:54:04.848082",
+      "mapping": {
+        "CONST-139": "cloud0",
+        "READ_TTCLOCK-140": "mid0",
+        "CONST-141": "mid0",
+        "CONST-142": "mid0",
+        "MULT-143": "cloud0",
+        "ADD-144": "mid0",
+        "VALUES_TO_TTTIME-145": "edge0",
+        "COPY_TTTIME-146": "cloud0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "mid0",
+        "taxi_range-150": "mid0",
+        "taxi_bloom-151": "edge0",
+        "taxi_interp-152": "edge0",
+        "taxi_join_etl-153": "mid0",
+        "taxi_annotate-154": "edge0",
+        "taxi_csv_senml-155": "edge0",
+        "s_avg-156": "edge0",
+        "s_kalman-157": "edge0",
+        "s_linreg-158": "edge0",
+        "s_moment-159": "edge0",
+        "s_distinct-160": "edge0",
+        "s_sliding-161": "edge0",
+        "s_join-162": "mid0",
+        "s_publish-163": "mid0",
+        "p_dt-164": "mid0",
+        "p_block_avg-165": "edge0",
+        "p_error-166": "cloud0",
+        "p_kalman-167": "mid0",
+        "p_linreg-168": "mid0",
+        "p_join-169": "mid0",
+        "p_dt_final-170": "mid0",
+        "p_publish-171": "mid0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "mid0",
+        "taxi_fusion-178": "edge0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.6101523581988918,
+        "makespan_ms": 610.1523581988918,
+        "energy_joules": 10.098983085384587,
+        "device_distribution": {
+          "cloud0": {
+            "sq_count": 13,
+            "sq_names": [
+              "CONST-139",
+              "MULT-143",
+              "COPY_TTTIME-146",
+              "p_error-166",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          },
+          "mid0": {
+            "sq_count": 16,
+            "sq_names": [
+              "READ_TTCLOCK-140",
+              "CONST-141",
+              "CONST-142",
+              "ADD-144",
+              "taxi_parse-149",
+              "taxi_range-150",
+              "taxi_join_etl-153",
+              "s_join-162",
+              "s_publish-163",
+              "p_dt-164",
+              "p_kalman-167",
+              "p_linreg-168",
+              "p_join-169",
+              "p_dt_final-170",
+              "p_publish-171",
+              "tr_publish-177"
+            ]
+          },
+          "edge0": {
+            "sq_count": 15,
+            "sq_names": [
+              "VALUES_TO_TTTIME-145",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_bloom-151",
+              "taxi_interp-152",
+              "taxi_annotate-154",
+              "taxi_csv_senml-155",
+              "s_avg-156",
+              "s_kalman-157",
+              "s_linreg-158",
+              "s_moment-159",
+              "s_distinct-160",
+              "s_sliding-161",
+              "p_block_avg-165",
+              "taxi_fusion-178"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "cloud0": {
+            "contending_sqs": [
+              "eval_taxi_tr_blob_upload-175",
+              "eval_taxi_p_error-166",
+              "eval_taxi_tr_join-176"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.056053191489361706
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_taxi_READ_TTCLOCK-140",
+              "eval_taxi_CONST-141",
+              "eval_taxi_CONST-142",
+              "eval_taxi_p_kalman-167",
+              "eval_taxi_tr_publish-177",
+              "eval_taxi_p_linreg-168"
+            ],
+            "num_contending": 6,
+            "total_contention_time": 0.07291666666666667
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_s_avg-156",
+              "eval_taxi_p_block_avg-165",
+              "eval_taxi_s_kalman-157"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.10181962025316454
+          }
+        },
+        "effective_parallelism": 1.3367184401865653,
+        "total_sequential_time_sec": 0.8156019085277771,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 12.234935831322025,
+        "final_score": 10.098983085384587,
+        "total_improvements": 8,
+        "improvement_trials": [
+          1,
+          2,
+          15,
+          28,
+          128,
+          190,
+          340,
+          487
+        ],
+        "first_improvement": 1,
+        "last_improvement": 487,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 28,
+      "seed": 28,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:54:06.199627",
+      "mapping": {
+        "CONST-139": "cloud0",
+        "READ_TTCLOCK-140": "cloud0",
+        "CONST-141": "edge0",
+        "CONST-142": "cloud0",
+        "MULT-143": "cloud0",
+        "ADD-144": "mid0",
+        "VALUES_TO_TTTIME-145": "edge0",
+        "COPY_TTTIME-146": "cloud0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "edge0",
+        "taxi_range-150": "edge0",
+        "taxi_bloom-151": "mid0",
+        "taxi_interp-152": "edge0",
+        "taxi_join_etl-153": "mid0",
+        "taxi_annotate-154": "mid0",
+        "taxi_csv_senml-155": "edge0",
+        "s_avg-156": "edge0",
+        "s_kalman-157": "edge0",
+        "s_linreg-158": "mid0",
+        "s_moment-159": "mid0",
+        "s_distinct-160": "edge0",
+        "s_sliding-161": "mid0",
+        "s_join-162": "cloud0",
+        "s_publish-163": "mid0",
+        "p_dt-164": "mid0",
+        "p_block_avg-165": "edge0",
+        "p_error-166": "edge0",
+        "p_kalman-167": "edge0",
+        "p_linreg-168": "edge0",
+        "p_join-169": "edge0",
+        "p_dt_final-170": "mid0",
+        "p_publish-171": "mid0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "mid0",
+        "taxi_fusion-178": "edge0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.6460661349334118,
+        "makespan_ms": 646.0661349334118,
+        "energy_joules": 10.164049680036758,
+        "device_distribution": {
+          "cloud0": {
+            "sq_count": 15,
+            "sq_names": [
+              "CONST-139",
+              "READ_TTCLOCK-140",
+              "CONST-142",
+              "MULT-143",
+              "COPY_TTTIME-146",
+              "s_join-162",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          },
+          "edge0": {
+            "sq_count": 17,
+            "sq_names": [
+              "CONST-141",
+              "VALUES_TO_TTTIME-145",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_parse-149",
+              "taxi_range-150",
+              "taxi_interp-152",
+              "taxi_csv_senml-155",
+              "s_avg-156",
+              "s_kalman-157",
+              "s_distinct-160",
+              "p_block_avg-165",
+              "p_error-166",
+              "p_kalman-167",
+              "p_linreg-168",
+              "p_join-169",
+              "taxi_fusion-178"
+            ]
+          },
+          "mid0": {
+            "sq_count": 12,
+            "sq_names": [
+              "ADD-144",
+              "taxi_bloom-151",
+              "taxi_join_etl-153",
+              "taxi_annotate-154",
+              "s_linreg-158",
+              "s_moment-159",
+              "s_sliding-161",
+              "s_publish-163",
+              "p_dt-164",
+              "p_dt_final-170",
+              "p_publish-171",
+              "tr_publish-177"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "cloud0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-139",
+              "eval_taxi_READ_TTCLOCK-140",
+              "eval_taxi_CONST-142",
+              "eval_taxi_MULT-143"
+            ],
+            "num_contending": 4,
+            "total_contention_time": 0.014491134751773051
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-141",
+              "eval_taxi_CONST-147",
+              "eval_taxi_s_avg-156",
+              "eval_taxi_p_block_avg-165",
+              "eval_taxi_s_kalman-157",
+              "eval_taxi_p_error-166",
+              "eval_taxi_p_kalman-167",
+              "eval_taxi_s_distinct-160",
+              "eval_taxi_p_linreg-168"
+            ],
+            "num_contending": 9,
+            "total_contention_time": 0.24579430379746836
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_taxi_s_moment-159",
+              "eval_taxi_tr_publish-177",
+              "eval_taxi_s_publish-163",
+              "eval_taxi_p_dt_final-170"
+            ],
+            "num_contending": 4,
+            "total_contention_time": 0.082
+          }
+        },
+        "effective_parallelism": 1.2806312851510755,
+        "total_sequential_time_sec": 0.8273725046723633,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 11.78207352871931,
+        "final_score": 10.164049680036758,
+        "total_improvements": 10,
+        "improvement_trials": [
+          1,
+          4,
+          7,
+          8,
+          12,
+          13,
+          23,
+          90,
+          93,
+          454
+        ],
+        "first_improvement": 1,
+        "last_improvement": 454,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 29,
+      "seed": 29,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:54:07.556050",
+      "mapping": {
+        "CONST-139": "cloud0",
+        "READ_TTCLOCK-140": "edge0",
+        "CONST-141": "edge0",
+        "CONST-142": "mid0",
+        "MULT-143": "mid0",
+        "ADD-144": "cloud0",
+        "VALUES_TO_TTTIME-145": "edge0",
+        "COPY_TTTIME-146": "edge0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "edge0",
+        "taxi_range-150": "mid0",
+        "taxi_bloom-151": "mid0",
+        "taxi_interp-152": "mid0",
+        "taxi_join_etl-153": "edge0",
+        "taxi_annotate-154": "edge0",
+        "taxi_csv_senml-155": "edge0",
+        "s_avg-156": "cloud0",
+        "s_kalman-157": "edge0",
+        "s_linreg-158": "cloud0",
+        "s_moment-159": "edge0",
+        "s_distinct-160": "edge0",
+        "s_sliding-161": "mid0",
+        "s_join-162": "mid0",
+        "s_publish-163": "mid0",
+        "p_dt-164": "mid0",
+        "p_block_avg-165": "mid0",
+        "p_error-166": "mid0",
+        "p_kalman-167": "edge0",
+        "p_linreg-168": "edge0",
+        "p_join-169": "mid0",
+        "p_dt_final-170": "edge0",
+        "p_publish-171": "mid0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "mid0",
+        "taxi_fusion-178": "edge0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.6197321822140391,
+        "makespan_ms": 619.7321822140391,
+        "energy_joules": 10.279913782985645,
+        "device_distribution": {
+          "cloud0": {
+            "sq_count": 13,
+            "sq_names": [
+              "CONST-139",
+              "ADD-144",
+              "s_avg-156",
+              "s_linreg-158",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          },
+          "edge0": {
+            "sq_count": 17,
+            "sq_names": [
+              "READ_TTCLOCK-140",
+              "CONST-141",
+              "VALUES_TO_TTTIME-145",
+              "COPY_TTTIME-146",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_parse-149",
+              "taxi_join_etl-153",
+              "taxi_annotate-154",
+              "taxi_csv_senml-155",
+              "s_kalman-157",
+              "s_moment-159",
+              "s_distinct-160",
+              "p_kalman-167",
+              "p_linreg-168",
+              "p_dt_final-170",
+              "taxi_fusion-178"
+            ]
+          },
+          "mid0": {
+            "sq_count": 14,
+            "sq_names": [
+              "CONST-142",
+              "MULT-143",
+              "taxi_range-150",
+              "taxi_bloom-151",
+              "taxi_interp-152",
+              "s_sliding-161",
+              "s_join-162",
+              "s_publish-163",
+              "p_dt-164",
+              "p_block_avg-165",
+              "p_error-166",
+              "p_join-169",
+              "p_publish-171",
+              "tr_publish-177"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "cloud0": {
+            "contending_sqs": [
+              "eval_taxi_s_avg-156",
+              "eval_taxi_tr_table_range-172",
+              "eval_taxi_tr_lr_train-173",
+              "eval_taxi_tr_blob_upload-175",
+              "eval_taxi_s_linreg-158",
+              "eval_taxi_tr_join-176"
+            ],
+            "num_contending": 6,
+            "total_contention_time": 0.10888829787234043
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_READ_TTCLOCK-140",
+              "eval_taxi_CONST-141",
+              "eval_taxi_CONST-147",
+              "eval_taxi_p_kalman-167",
+              "eval_taxi_s_moment-159",
+              "eval_taxi_p_linreg-168",
+              "eval_taxi_s_distinct-160"
+            ],
+            "num_contending": 7,
+            "total_contention_time": 0.1595348101265823
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_taxi_p_join-169",
+              "eval_taxi_s_sliding-161",
+              "eval_taxi_s_publish-163",
+              "eval_taxi_p_publish-171"
+            ],
+            "num_contending": 4,
+            "total_contention_time": 0.0766875
+          }
+        },
+        "effective_parallelism": 1.3122227111061124,
+        "total_sequential_time_sec": 0.8132266443046137,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 11.873036578766824,
+        "final_score": 10.279913782985645,
+        "total_improvements": 6,
+        "improvement_trials": [
+          1,
+          3,
+          5,
+          60,
+          68,
+          339
+        ],
+        "first_improvement": 1,
+        "last_improvement": 339,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 30,
+      "seed": 30,
+      "strategy": "qpf_energy",
+      "timestamp": "2026-03-14T14:54:08.904830",
+      "mapping": {
+        "CONST-139": "edge0",
+        "READ_TTCLOCK-140": "mid0",
+        "CONST-141": "cloud0",
+        "CONST-142": "mid0",
+        "MULT-143": "edge0",
+        "ADD-144": "edge0",
+        "VALUES_TO_TTTIME-145": "mid0",
+        "COPY_TTTIME-146": "edge0",
+        "CONST-147": "edge0",
+        "taxi_source-148": "edge0",
+        "taxi_parse-149": "mid0",
+        "taxi_range-150": "mid0",
+        "taxi_bloom-151": "cloud0",
+        "taxi_interp-152": "edge0",
+        "taxi_join_etl-153": "mid0",
+        "taxi_annotate-154": "mid0",
+        "taxi_csv_senml-155": "edge0",
+        "s_avg-156": "mid0",
+        "s_kalman-157": "mid0",
+        "s_linreg-158": "cloud0",
+        "s_moment-159": "edge0",
+        "s_distinct-160": "mid0",
+        "s_sliding-161": "mid0",
+        "s_join-162": "mid0",
+        "s_publish-163": "mid0",
+        "p_dt-164": "edge0",
+        "p_block_avg-165": "edge0",
+        "p_error-166": "mid0",
+        "p_kalman-167": "mid0",
+        "p_linreg-168": "mid0",
+        "p_join-169": "edge0",
+        "p_dt_final-170": "edge0",
+        "p_publish-171": "mid0",
+        "tr_table_range-172": "cloud0",
+        "tr_lr_train-173": "cloud0",
+        "tr_dt_train-174": "cloud0",
+        "tr_blob_upload-175": "cloud0",
+        "tr_join-176": "cloud0",
+        "tr_publish-177": "mid0",
+        "taxi_fusion-178": "edge0",
+        "taxi_alert-179": "cloud0",
+        "taxi_dashboard-180": "cloud0",
+        "taxi_mqtt-181": "cloud0",
+        "taxi_sink-182": "cloud0"
+      },
+      "metrics": {
+        "makespan_sec": 0.5445535045949285,
+        "makespan_ms": 544.5535045949284,
+        "energy_joules": 10.352094671089457,
+        "device_distribution": {
+          "edge0": {
+            "sq_count": 14,
+            "sq_names": [
+              "CONST-139",
+              "MULT-143",
+              "ADD-144",
+              "COPY_TTTIME-146",
+              "CONST-147",
+              "taxi_source-148",
+              "taxi_interp-152",
+              "taxi_csv_senml-155",
+              "s_moment-159",
+              "p_dt-164",
+              "p_block_avg-165",
+              "p_join-169",
+              "p_dt_final-170",
+              "taxi_fusion-178"
+            ]
+          },
+          "mid0": {
+            "sq_count": 18,
+            "sq_names": [
+              "READ_TTCLOCK-140",
+              "CONST-142",
+              "VALUES_TO_TTTIME-145",
+              "taxi_parse-149",
+              "taxi_range-150",
+              "taxi_join_etl-153",
+              "taxi_annotate-154",
+              "s_avg-156",
+              "s_kalman-157",
+              "s_distinct-160",
+              "s_sliding-161",
+              "s_join-162",
+              "s_publish-163",
+              "p_error-166",
+              "p_kalman-167",
+              "p_linreg-168",
+              "p_publish-171",
+              "tr_publish-177"
+            ]
+          },
+          "cloud0": {
+            "sq_count": 12,
+            "sq_names": [
+              "CONST-141",
+              "taxi_bloom-151",
+              "s_linreg-158",
+              "tr_table_range-172",
+              "tr_lr_train-173",
+              "tr_dt_train-174",
+              "tr_blob_upload-175",
+              "tr_join-176",
+              "taxi_alert-179",
+              "taxi_dashboard-180",
+              "taxi_mqtt-181",
+              "taxi_sink-182"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "edge0": {
+            "contending_sqs": [
+              "eval_taxi_CONST-139",
+              "eval_taxi_CONST-147",
+              "eval_taxi_MULT-143",
+              "eval_taxi_p_block_avg-165",
+              "eval_taxi_s_moment-159"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.08215189873417722
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_taxi_READ_TTCLOCK-140",
+              "eval_taxi_CONST-142",
+              "eval_taxi_p_error-166",
+              "eval_taxi_tr_publish-177",
+              "eval_taxi_p_kalman-167",
+              "eval_taxi_s_distinct-160",
+              "eval_taxi_p_linreg-168",
+              "eval_taxi_s_sliding-161"
+            ],
+            "num_contending": 8,
+            "total_contention_time": 0.13239583333333335
+          },
+          "cloud0": {
+            "contending_sqs": [
+              "eval_taxi_tr_dt_train-174",
+              "eval_taxi_s_linreg-158",
+              "eval_taxi_tr_blob_upload-175"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.05482446808510639
+          }
+        },
+        "effective_parallelism": 1.4190158097556933,
+        "total_sequential_time_sec": 0.772730032278073,
+        "num_sqs": 44,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 12.384634758349716,
+        "final_score": 10.352094671089457,
+        "total_improvements": 3,
+        "improvement_trials": [
+          1,
+          2,
+          4
+        ],
+        "first_improvement": 1,
+        "last_improvement": 4,
+        "deadline_rejections": null
+      }
+    }
+  ]
+}

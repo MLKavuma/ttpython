@@ -1,0 +1,39 @@
+EXPERIMENT: constraint_preservation
+  Description: Verifies constraint compliance per strategy after adaptation
+  Trials: 40
+  Summary:
+    qpf: {'total_violations': 0, 'avg_violations': 0, 'max_violations': 0, 'zero_violation_trials': 10}
+    static: {'total_violations': 0, 'avg_violations': 0, 'max_violations': 0, 'zero_violation_trials': 10}
+    random: {'total_violations': 61, 'avg_violations': 6.1, 'max_violations': 9, 'zero_violation_trials': 0}
+    trivial: {'total_violations': 60, 'avg_violations': 6, 'max_violations': 6, 'zero_violation_trials': 0}
+
+EXPERIMENT: adaptation_quality
+  Description: QPF adaptation quality vs optimal recomputation
+  Trials: 10
+  Summary:
+    qpf: {'mean_aq': 1.245724107973575, 'std_aq': 0.13923606582482687, 'min_aq': 1.0256844498329394, 'max_aq': 1.4392619958059947}
+
+EXPERIMENT: adaptation_overhead
+  Description: End-to-end adaptation latency measurement
+  Trials: 80
+  Summary:
+    qpf: {'mean_alat_ms': 1.31942165, 'std_alat_ms': 0.4819085380046907, 'p50_alat_ms': 1.415508, 'p95_alat_ms': 2.272007, 'p99_alat_ms': 2.272007, 'max_alat_ms': 2.272007, 'compliance_pct': 100.0}
+    static: {'mean_alat_ms': 1.6752384, 'std_alat_ms': 1.5092419351226907, 'p50_alat_ms': 0.544487, 'p95_alat_ms': 3.803222, 'p99_alat_ms': 3.803222, 'max_alat_ms': 3.803222, 'compliance_pct': 100.0}
+    random: {'mean_alat_ms': 1.2006601, 'std_alat_ms': 0.32068648038492936, 'p50_alat_ms': 1.203465, 'p95_alat_ms': 1.592349, 'p99_alat_ms': 1.592349, 'max_alat_ms': 1.592349, 'compliance_pct': 100.0}
+    trivial: {'mean_alat_ms': 3.5343042, 'std_alat_ms': 0.38750178410055847, 'p50_alat_ms': 3.636153, 'p95_alat_ms': 4.2195, 'p99_alat_ms': 4.2195, 'max_alat_ms': 4.2195, 'compliance_pct': 100.0}
+
+EXPERIMENT: sequential_multi_failure
+  Description: CAS trajectory under sequential device failures
+  Trials: 5
+  Summary:
+    qpf: {'num_trials': 5, 'max_failures_tested': 2, 'avg_collapse_point': None, 'min_collapse_point': None, 'trials_without_collapse': 5}
+
+EXPERIMENT: search_efficiency
+  Description: QPF search efficiency and convergence analysis
+  Trials: 40
+  Summary:
+    qpf_100_trials: {'mean_quality_gain_pct': 18.261440720668432, 'mean_improvements': 5.5, 'mean_last_improvement': 37.5, 'mean_trials_to_90_pct': 22.3, 'improvement_rate': 5.5}
+    qpf_500_trials: {'mean_quality_gain_pct': 21.497667612217757, 'mean_improvements': 7.1, 'mean_last_improvement': 148.9, 'mean_trials_to_90_pct': 116.9, 'improvement_rate': 1.42}
+    qpf_1000_trials: {'mean_quality_gain_pct': 22.156313713493244, 'mean_improvements': 7.7, 'mean_last_improvement': 431.7, 'mean_trials_to_90_pct': 182.7, 'improvement_rate': 0.77}
+    qpf_2000_trials: {'mean_quality_gain_pct': 22.85892333244371, 'mean_improvements': 8.2, 'mean_last_improvement': 942, 'mean_trials_to_90_pct': 411.7, 'improvement_rate': 0.4099999999999999}
+

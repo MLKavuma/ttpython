@@ -1,0 +1,4506 @@
+{
+  "workload": "eval_pred",
+  "strategy": "qpf_makespan",
+  "aggregate": {
+    "workload": "eval_pred",
+    "strategy": "qpf_makespan",
+    "is_deterministic": false,
+    "num_trials": 30,
+    "makespan_ms": {
+      "mean": 205.77116594749666,
+      "median": 205.11229001983668,
+      "std": 9.629208187881597,
+      "min": 189.5283078734177,
+      "max": 223.38849620220284
+    },
+    "energy_joules": {
+      "mean": 11.860107576895652,
+      "median": 11.893752764676861,
+      "std": 0.34170658918966196,
+      "min": 11.177544599695436,
+      "max": 12.405136229170257
+    },
+    "contention_devices_mean": 2.8333333333333335,
+    "effective_parallelism_mean": 1.2930407014648946,
+    "devices_used_mean": 3
+  },
+  "trials": [
+    {
+      "trial_id": 1,
+      "seed": 1,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:20.251524",
+      "mapping": {
+        "CONST-37": "mid0",
+        "CONST-38": "mid0",
+        "READ_TTCLOCK-39": "edge0",
+        "CONST-40": "mid0",
+        "CONST-41": "pc0",
+        "MULT-42": "mid0",
+        "ADD-43": "mid0",
+        "VALUES_TO_TTTIME-44": "edge0",
+        "COPY_TTTIME-45": "edge0",
+        "CONST-46": "edge0",
+        "CONST-47": "edge0",
+        "MULT-48": "edge0",
+        "ADD-49": "edge0",
+        "VALUES_TO_TTTIME-50": "mid0",
+        "COPY_TTTIME-51": "pc0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "mid0",
+        "linear_regression_predict-62": "pc0",
+        "block_window_average-63": "pc0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "pc0"
+      },
+      "metrics": {
+        "makespan_sec": 0.19515076031168832,
+        "makespan_ms": 195.15076031168832,
+        "energy_joules": 11.54233729706099,
+        "device_distribution": {
+          "mid0": {
+            "sq_count": 7,
+            "sq_names": [
+              "CONST-37",
+              "CONST-38",
+              "CONST-40",
+              "MULT-42",
+              "ADD-43",
+              "VALUES_TO_TTTIME-50",
+              "decision_tree_classify-61"
+            ]
+          },
+          "edge0": {
+            "sq_count": 10,
+            "sq_names": [
+              "READ_TTCLOCK-39",
+              "VALUES_TO_TTTIME-44",
+              "COPY_TTTIME-45",
+              "CONST-46",
+              "CONST-47",
+              "MULT-48",
+              "ADD-49",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60"
+            ]
+          },
+          "pc0": {
+            "sq_count": 13,
+            "sq_names": [
+              "CONST-41",
+              "COPY_TTTIME-51",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "linear_regression_predict-62",
+              "block_window_average-63",
+              "error_estimation-64",
+              "mqtt_publish_pred-65",
+              "pred_sink-66"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "mid0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_CONST-38",
+              "eval_pred_CONST-40",
+              "eval_pred_VALUES_TO_TTTIME-50",
+              "eval_pred_MULT-42",
+              "eval_pred_ADD-43"
+            ],
+            "num_contending": 6,
+            "total_contention_time": 0.017625000000000002
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_pred_READ_TTCLOCK-39",
+              "eval_pred_CONST-46",
+              "eval_pred_CONST-47",
+              "eval_pred_CONST-58",
+              "eval_pred_MULT-48"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.029344936708860764
+          },
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_CONST-41",
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54",
+              "eval_pred_block_window_average-63",
+              "eval_pred_linear_regression_predict-62"
+            ],
+            "num_contending": 9,
+            "total_contention_time": 0.07677901785714286
+          }
+        },
+        "effective_parallelism": 1.4041040605406223,
+        "total_sequential_time_sec": 0.2740119749712313,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.3356185641025809,
+        "final_score": 0.19515076031168832,
+        "total_improvements": 8,
+        "improvement_trials": [
+          1,
+          2,
+          3,
+          10,
+          87,
+          142,
+          227,
+          396
+        ],
+        "first_improvement": 1,
+        "last_improvement": 396,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 2,
+      "seed": 2,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:21.007092",
+      "mapping": {
+        "CONST-37": "mid0",
+        "CONST-38": "edge0",
+        "READ_TTCLOCK-39": "pc0",
+        "CONST-40": "edge0",
+        "CONST-41": "mid0",
+        "MULT-42": "edge0",
+        "ADD-43": "mid0",
+        "VALUES_TO_TTTIME-44": "mid0",
+        "COPY_TTTIME-45": "edge0",
+        "CONST-46": "pc0",
+        "CONST-47": "pc0",
+        "MULT-48": "edge0",
+        "ADD-49": "edge0",
+        "VALUES_TO_TTTIME-50": "mid0",
+        "COPY_TTTIME-51": "mid0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "mid0",
+        "linear_regression_predict-62": "pc0",
+        "block_window_average-63": "pc0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "pc0"
+      },
+      "metrics": {
+        "makespan_sec": 0.1992951572479588,
+        "makespan_ms": 199.2951572479588,
+        "energy_joules": 12.17856920929958,
+        "device_distribution": {
+          "mid0": {
+            "sq_count": 7,
+            "sq_names": [
+              "CONST-37",
+              "CONST-41",
+              "ADD-43",
+              "VALUES_TO_TTTIME-44",
+              "VALUES_TO_TTTIME-50",
+              "COPY_TTTIME-51",
+              "decision_tree_classify-61"
+            ]
+          },
+          "edge0": {
+            "sq_count": 9,
+            "sq_names": [
+              "CONST-38",
+              "CONST-40",
+              "MULT-42",
+              "COPY_TTTIME-45",
+              "MULT-48",
+              "ADD-49",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60"
+            ]
+          },
+          "pc0": {
+            "sq_count": 14,
+            "sq_names": [
+              "READ_TTCLOCK-39",
+              "CONST-46",
+              "CONST-47",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "linear_regression_predict-62",
+              "block_window_average-63",
+              "error_estimation-64",
+              "mqtt_publish_pred-65",
+              "pred_sink-66"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "mid0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_CONST-41",
+              "eval_pred_VALUES_TO_TTTIME-44",
+              "eval_pred_VALUES_TO_TTTIME-50"
+            ],
+            "num_contending": 4,
+            "total_contention_time": 0.018166666666666668
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_pred_CONST-38",
+              "eval_pred_CONST-58",
+              "eval_pred_CONST-40"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.010443037974683544
+          },
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_READ_TTCLOCK-39",
+              "eval_pred_CONST-46",
+              "eval_pred_CONST-47",
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54",
+              "eval_pred_block_window_average-63",
+              "eval_pred_linear_regression_predict-62"
+            ],
+            "num_contending": 11,
+            "total_contention_time": 0.08118229166666668
+          }
+        },
+        "effective_parallelism": 1.3148857845666304,
+        "total_sequential_time_sec": 0.26205036919831226,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.33564756419332564,
+        "final_score": 0.1992951572479588,
+        "total_improvements": 6,
+        "improvement_trials": [
+          1,
+          2,
+          8,
+          13,
+          18,
+          39
+        ],
+        "first_improvement": 1,
+        "last_improvement": 39,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 3,
+      "seed": 3,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:21.757948",
+      "mapping": {
+        "CONST-37": "pc0",
+        "CONST-38": "mid0",
+        "READ_TTCLOCK-39": "pc0",
+        "CONST-40": "edge0",
+        "CONST-41": "mid0",
+        "MULT-42": "pc0",
+        "ADD-43": "pc0",
+        "VALUES_TO_TTTIME-44": "pc0",
+        "COPY_TTTIME-45": "mid0",
+        "CONST-46": "edge0",
+        "CONST-47": "pc0",
+        "MULT-48": "pc0",
+        "ADD-49": "mid0",
+        "VALUES_TO_TTTIME-50": "edge0",
+        "COPY_TTTIME-51": "pc0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "mid0",
+        "linear_regression_predict-62": "pc0",
+        "block_window_average-63": "pc0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "pc0"
+      },
+      "metrics": {
+        "makespan_sec": 0.21857831562814403,
+        "makespan_ms": 218.57831562814403,
+        "energy_joules": 12.35387645243619,
+        "device_distribution": {
+          "pc0": {
+            "sq_count": 19,
+            "sq_names": [
+              "CONST-37",
+              "READ_TTCLOCK-39",
+              "MULT-42",
+              "ADD-43",
+              "VALUES_TO_TTTIME-44",
+              "CONST-47",
+              "MULT-48",
+              "COPY_TTTIME-51",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "linear_regression_predict-62",
+              "block_window_average-63",
+              "error_estimation-64",
+              "mqtt_publish_pred-65",
+              "pred_sink-66"
+            ]
+          },
+          "mid0": {
+            "sq_count": 5,
+            "sq_names": [
+              "CONST-38",
+              "CONST-41",
+              "COPY_TTTIME-45",
+              "ADD-49",
+              "decision_tree_classify-61"
+            ]
+          },
+          "edge0": {
+            "sq_count": 6,
+            "sq_names": [
+              "CONST-40",
+              "CONST-46",
+              "VALUES_TO_TTTIME-50",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_READ_TTCLOCK-39",
+              "eval_pred_CONST-47",
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_MULT-42",
+              "eval_pred_MULT-48",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54",
+              "eval_pred_block_window_average-63",
+              "eval_pred_linear_regression_predict-62"
+            ],
+            "num_contending": 13,
+            "total_contention_time": 0.08290104166666667
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_pred_CONST-38",
+              "eval_pred_CONST-41"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.0041666666666666675
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_pred_CONST-40",
+              "eval_pred_CONST-58",
+              "eval_pred_CONST-46",
+              "eval_pred_VALUES_TO_TTTIME-50",
+              "eval_pred_pred_data_spout-59"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.0462626582278481
+          }
+        },
+        "effective_parallelism": 1.1396134862434377,
+        "total_sequential_time_sec": 0.24909479629020773,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.3147839049238862,
+        "final_score": 0.21857831562814403,
+        "total_improvements": 6,
+        "improvement_trials": [
+          1,
+          5,
+          11,
+          44,
+          63,
+          747
+        ],
+        "first_improvement": 1,
+        "last_improvement": 747,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 4,
+      "seed": 4,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:22.502975",
+      "mapping": {
+        "CONST-37": "edge0",
+        "CONST-38": "pc0",
+        "READ_TTCLOCK-39": "pc0",
+        "CONST-40": "pc0",
+        "CONST-41": "mid0",
+        "MULT-42": "mid0",
+        "ADD-43": "edge0",
+        "VALUES_TO_TTTIME-44": "edge0",
+        "COPY_TTTIME-45": "edge0",
+        "CONST-46": "edge0",
+        "CONST-47": "pc0",
+        "MULT-48": "pc0",
+        "ADD-49": "pc0",
+        "VALUES_TO_TTTIME-50": "pc0",
+        "COPY_TTTIME-51": "mid0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "mid0",
+        "linear_regression_predict-62": "pc0",
+        "block_window_average-63": "pc0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "pc0"
+      },
+      "metrics": {
+        "makespan_sec": 0.21095998937859609,
+        "makespan_ms": 210.95998937859608,
+        "energy_joules": 12.11209034834435,
+        "device_distribution": {
+          "edge0": {
+            "sq_count": 8,
+            "sq_names": [
+              "CONST-37",
+              "ADD-43",
+              "VALUES_TO_TTTIME-44",
+              "COPY_TTTIME-45",
+              "CONST-46",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60"
+            ]
+          },
+          "pc0": {
+            "sq_count": 18,
+            "sq_names": [
+              "CONST-38",
+              "READ_TTCLOCK-39",
+              "CONST-40",
+              "CONST-47",
+              "MULT-48",
+              "ADD-49",
+              "VALUES_TO_TTTIME-50",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "linear_regression_predict-62",
+              "block_window_average-63",
+              "error_estimation-64",
+              "mqtt_publish_pred-65",
+              "pred_sink-66"
+            ]
+          },
+          "mid0": {
+            "sq_count": 4,
+            "sq_names": [
+              "CONST-41",
+              "MULT-42",
+              "COPY_TTTIME-51",
+              "decision_tree_classify-61"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "edge0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_CONST-58",
+              "eval_pred_CONST-46"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.010443037974683544
+          },
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_CONST-38",
+              "eval_pred_READ_TTCLOCK-39",
+              "eval_pred_CONST-40",
+              "eval_pred_CONST-47",
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54",
+              "eval_pred_block_window_average-63",
+              "eval_pred_linear_regression_predict-62"
+            ],
+            "num_contending": 12,
+            "total_contention_time": 0.08200074404761906
+          }
+        },
+        "effective_parallelism": 1.2145575434613478,
+        "total_sequential_time_sec": 0.2562230464682997,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.34956409323623205,
+        "final_score": 0.21095998937859609,
+        "total_improvements": 8,
+        "improvement_trials": [
+          1,
+          2,
+          5,
+          7,
+          11,
+          13,
+          156,
+          159
+        ],
+        "first_improvement": 1,
+        "last_improvement": 159,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 5,
+      "seed": 5,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:23.254064",
+      "mapping": {
+        "CONST-37": "pc0",
+        "CONST-38": "edge0",
+        "READ_TTCLOCK-39": "mid0",
+        "CONST-40": "mid0",
+        "CONST-41": "edge0",
+        "MULT-42": "mid0",
+        "ADD-43": "mid0",
+        "VALUES_TO_TTTIME-44": "mid0",
+        "COPY_TTTIME-45": "mid0",
+        "CONST-46": "edge0",
+        "CONST-47": "pc0",
+        "MULT-48": "pc0",
+        "ADD-49": "pc0",
+        "VALUES_TO_TTTIME-50": "pc0",
+        "COPY_TTTIME-51": "pc0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "mid0",
+        "linear_regression_predict-62": "edge0",
+        "block_window_average-63": "pc0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "pc0"
+      },
+      "metrics": {
+        "makespan_sec": 0.20192444269154472,
+        "makespan_ms": 201.92444269154473,
+        "energy_joules": 12.101799267494222,
+        "device_distribution": {
+          "pc0": {
+            "sq_count": 16,
+            "sq_names": [
+              "CONST-37",
+              "CONST-47",
+              "MULT-48",
+              "ADD-49",
+              "VALUES_TO_TTTIME-50",
+              "COPY_TTTIME-51",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "block_window_average-63",
+              "error_estimation-64",
+              "mqtt_publish_pred-65",
+              "pred_sink-66"
+            ]
+          },
+          "edge0": {
+            "sq_count": 7,
+            "sq_names": [
+              "CONST-38",
+              "CONST-41",
+              "CONST-46",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60",
+              "linear_regression_predict-62"
+            ]
+          },
+          "mid0": {
+            "sq_count": 7,
+            "sq_names": [
+              "READ_TTCLOCK-39",
+              "CONST-40",
+              "MULT-42",
+              "ADD-43",
+              "VALUES_TO_TTTIME-44",
+              "COPY_TTTIME-45",
+              "decision_tree_classify-61"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_CONST-47",
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54"
+            ],
+            "num_contending": 8,
+            "total_contention_time": 0.045997023809523814
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_pred_CONST-38",
+              "eval_pred_CONST-41",
+              "eval_pred_CONST-46",
+              "eval_pred_CONST-58"
+            ],
+            "num_contending": 4,
+            "total_contention_time": 0.013924050632911394
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_pred_READ_TTCLOCK-39",
+              "eval_pred_CONST-40",
+              "eval_pred_MULT-42"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.013395833333333336
+          }
+        },
+        "effective_parallelism": 1.4726375914817567,
+        "total_sequential_time_sec": 0.2973615249465724,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.29677483616340616,
+        "final_score": 0.20192444269154472,
+        "total_improvements": 5,
+        "improvement_trials": [
+          1,
+          3,
+          42,
+          51,
+          135
+        ],
+        "first_improvement": 1,
+        "last_improvement": 135,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 6,
+      "seed": 6,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:24.002418",
+      "mapping": {
+        "CONST-37": "mid0",
+        "CONST-38": "pc0",
+        "READ_TTCLOCK-39": "mid0",
+        "CONST-40": "mid0",
+        "CONST-41": "pc0",
+        "MULT-42": "edge0",
+        "ADD-43": "mid0",
+        "VALUES_TO_TTTIME-44": "edge0",
+        "COPY_TTTIME-45": "edge0",
+        "CONST-46": "edge0",
+        "CONST-47": "mid0",
+        "MULT-48": "edge0",
+        "ADD-49": "mid0",
+        "VALUES_TO_TTTIME-50": "mid0",
+        "COPY_TTTIME-51": "mid0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "pc0",
+        "linear_regression_predict-62": "mid0",
+        "block_window_average-63": "pc0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "pc0"
+      },
+      "metrics": {
+        "makespan_sec": 0.20000195574672586,
+        "makespan_ms": 200.00195574672586,
+        "energy_joules": 11.638939915834513,
+        "device_distribution": {
+          "mid0": {
+            "sq_count": 9,
+            "sq_names": [
+              "CONST-37",
+              "READ_TTCLOCK-39",
+              "CONST-40",
+              "ADD-43",
+              "CONST-47",
+              "ADD-49",
+              "VALUES_TO_TTTIME-50",
+              "COPY_TTTIME-51",
+              "linear_regression_predict-62"
+            ]
+          },
+          "pc0": {
+            "sq_count": 13,
+            "sq_names": [
+              "CONST-38",
+              "CONST-41",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "decision_tree_classify-61",
+              "block_window_average-63",
+              "error_estimation-64",
+              "mqtt_publish_pred-65",
+              "pred_sink-66"
+            ]
+          },
+          "edge0": {
+            "sq_count": 8,
+            "sq_names": [
+              "MULT-42",
+              "VALUES_TO_TTTIME-44",
+              "COPY_TTTIME-45",
+              "CONST-46",
+              "MULT-48",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "mid0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_CONST-40",
+              "eval_pred_CONST-47",
+              "eval_pred_READ_TTCLOCK-39",
+              "eval_pred_COPY_TTTIME-51",
+              "eval_pred_ADD-43"
+            ],
+            "num_contending": 6,
+            "total_contention_time": 0.022500000000000003
+          },
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_CONST-38",
+              "eval_pred_CONST-41",
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54",
+              "eval_pred_block_window_average-63",
+              "eval_pred_decision_tree_classify-61"
+            ],
+            "num_contending": 10,
+            "total_contention_time": 0.08034747023809526
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_pred_CONST-46",
+              "eval_pred_CONST-58"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.006962025316455697
+          }
+        },
+        "effective_parallelism": 1.3244258879065025,
+        "total_sequential_time_sec": 0.2648877678228944,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.2998993306449668,
+        "final_score": 0.20000195574672586,
+        "total_improvements": 11,
+        "improvement_trials": [
+          1,
+          4,
+          8,
+          24,
+          25,
+          27,
+          28,
+          85,
+          107,
+          219,
+          313
+        ],
+        "first_improvement": 1,
+        "last_improvement": 313,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 7,
+      "seed": 7,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:24.758658",
+      "mapping": {
+        "CONST-37": "edge0",
+        "CONST-38": "mid0",
+        "READ_TTCLOCK-39": "pc0",
+        "CONST-40": "mid0",
+        "CONST-41": "pc0",
+        "MULT-42": "edge0",
+        "ADD-43": "edge0",
+        "VALUES_TO_TTTIME-44": "edge0",
+        "COPY_TTTIME-45": "mid0",
+        "CONST-46": "pc0",
+        "CONST-47": "mid0",
+        "MULT-48": "edge0",
+        "ADD-49": "mid0",
+        "VALUES_TO_TTTIME-50": "edge0",
+        "COPY_TTTIME-51": "pc0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "pc0",
+        "linear_regression_predict-62": "mid0",
+        "block_window_average-63": "pc0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "pc0"
+      },
+      "metrics": {
+        "makespan_sec": 0.20830013734812866,
+        "makespan_ms": 208.30013734812866,
+        "energy_joules": 12.15577593856047,
+        "device_distribution": {
+          "edge0": {
+            "sq_count": 9,
+            "sq_names": [
+              "CONST-37",
+              "MULT-42",
+              "ADD-43",
+              "VALUES_TO_TTTIME-44",
+              "MULT-48",
+              "VALUES_TO_TTTIME-50",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60"
+            ]
+          },
+          "mid0": {
+            "sq_count": 6,
+            "sq_names": [
+              "CONST-38",
+              "CONST-40",
+              "COPY_TTTIME-45",
+              "CONST-47",
+              "ADD-49",
+              "linear_regression_predict-62"
+            ]
+          },
+          "pc0": {
+            "sq_count": 15,
+            "sq_names": [
+              "READ_TTCLOCK-39",
+              "CONST-41",
+              "CONST-46",
+              "COPY_TTTIME-51",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "decision_tree_classify-61",
+              "block_window_average-63",
+              "error_estimation-64",
+              "mqtt_publish_pred-65",
+              "pred_sink-66"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "edge0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_CONST-58",
+              "eval_pred_MULT-42",
+              "eval_pred_MULT-48",
+              "eval_pred_VALUES_TO_TTTIME-44",
+              "eval_pred_VALUES_TO_TTTIME-50"
+            ],
+            "num_contending": 6,
+            "total_contention_time": 0.037664556962025315
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_pred_CONST-38",
+              "eval_pred_CONST-40",
+              "eval_pred_CONST-47"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.006250000000000001
+          },
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_READ_TTCLOCK-39",
+              "eval_pred_CONST-41",
+              "eval_pred_CONST-46",
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54",
+              "eval_pred_block_window_average-63",
+              "eval_pred_decision_tree_classify-61"
+            ],
+            "num_contending": 11,
+            "total_contention_time": 0.08393229166666669
+          }
+        },
+        "effective_parallelism": 1.2468453525174954,
+        "total_sequential_time_sec": 0.2597180581812702,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.34771040726560354,
+        "final_score": 0.20830013734812866,
+        "total_improvements": 6,
+        "improvement_trials": [
+          1,
+          2,
+          3,
+          18,
+          252,
+          389
+        ],
+        "first_improvement": 1,
+        "last_improvement": 389,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 8,
+      "seed": 8,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:25.500110",
+      "mapping": {
+        "CONST-37": "mid0",
+        "CONST-38": "mid0",
+        "READ_TTCLOCK-39": "pc0",
+        "CONST-40": "edge0",
+        "CONST-41": "pc0",
+        "MULT-42": "edge0",
+        "ADD-43": "edge0",
+        "VALUES_TO_TTTIME-44": "mid0",
+        "COPY_TTTIME-45": "edge0",
+        "CONST-46": "edge0",
+        "CONST-47": "mid0",
+        "MULT-48": "pc0",
+        "ADD-49": "pc0",
+        "VALUES_TO_TTTIME-50": "pc0",
+        "COPY_TTTIME-51": "pc0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "pc0",
+        "linear_regression_predict-62": "mid0",
+        "block_window_average-63": "pc0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "pc0"
+      },
+      "metrics": {
+        "makespan_sec": 0.19958171011682832,
+        "makespan_ms": 199.58171011682833,
+        "energy_joules": 11.793122855755058,
+        "device_distribution": {
+          "mid0": {
+            "sq_count": 5,
+            "sq_names": [
+              "CONST-37",
+              "CONST-38",
+              "VALUES_TO_TTTIME-44",
+              "CONST-47",
+              "linear_regression_predict-62"
+            ]
+          },
+          "pc0": {
+            "sq_count": 17,
+            "sq_names": [
+              "READ_TTCLOCK-39",
+              "CONST-41",
+              "MULT-48",
+              "ADD-49",
+              "VALUES_TO_TTTIME-50",
+              "COPY_TTTIME-51",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "decision_tree_classify-61",
+              "block_window_average-63",
+              "error_estimation-64",
+              "mqtt_publish_pred-65",
+              "pred_sink-66"
+            ]
+          },
+          "edge0": {
+            "sq_count": 8,
+            "sq_names": [
+              "CONST-40",
+              "MULT-42",
+              "ADD-43",
+              "COPY_TTTIME-45",
+              "CONST-46",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "mid0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_CONST-38",
+              "eval_pred_CONST-47"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.006250000000000001
+          },
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_READ_TTCLOCK-39",
+              "eval_pred_CONST-41",
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54",
+              "eval_pred_block_window_average-63",
+              "eval_pred_decision_tree_classify-61"
+            ],
+            "num_contending": 10,
+            "total_contention_time": 0.0831138392857143
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_pred_CONST-40",
+              "eval_pred_CONST-58",
+              "eval_pred_CONST-46"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.010443037974683544
+          }
+        },
+        "effective_parallelism": 1.2476034172666395,
+        "total_sequential_time_sec": 0.24899882356567485,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.3118562089692586,
+        "final_score": 0.19958171011682832,
+        "total_improvements": 4,
+        "improvement_trials": [
+          1,
+          2,
+          136,
+          158
+        ],
+        "first_improvement": 1,
+        "last_improvement": 158,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 9,
+      "seed": 9,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:26.249187",
+      "mapping": {
+        "CONST-37": "pc0",
+        "CONST-38": "pc0",
+        "READ_TTCLOCK-39": "mid0",
+        "CONST-40": "mid0",
+        "CONST-41": "edge0",
+        "MULT-42": "mid0",
+        "ADD-43": "mid0",
+        "VALUES_TO_TTTIME-44": "mid0",
+        "COPY_TTTIME-45": "mid0",
+        "CONST-46": "pc0",
+        "CONST-47": "edge0",
+        "MULT-48": "pc0",
+        "ADD-49": "pc0",
+        "VALUES_TO_TTTIME-50": "mid0",
+        "COPY_TTTIME-51": "edge0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "mid0",
+        "linear_regression_predict-62": "pc0",
+        "block_window_average-63": "pc0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "pc0"
+      },
+      "metrics": {
+        "makespan_sec": 0.220023352,
+        "makespan_ms": 220.02335200000002,
+        "energy_joules": 12.016824768241769,
+        "device_distribution": {
+          "pc0": {
+            "sq_count": 16,
+            "sq_names": [
+              "CONST-37",
+              "CONST-38",
+              "CONST-46",
+              "MULT-48",
+              "ADD-49",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "linear_regression_predict-62",
+              "block_window_average-63",
+              "error_estimation-64",
+              "mqtt_publish_pred-65",
+              "pred_sink-66"
+            ]
+          },
+          "mid0": {
+            "sq_count": 8,
+            "sq_names": [
+              "READ_TTCLOCK-39",
+              "CONST-40",
+              "MULT-42",
+              "ADD-43",
+              "VALUES_TO_TTTIME-44",
+              "COPY_TTTIME-45",
+              "VALUES_TO_TTTIME-50",
+              "decision_tree_classify-61"
+            ]
+          },
+          "edge0": {
+            "sq_count": 6,
+            "sq_names": [
+              "CONST-41",
+              "CONST-47",
+              "COPY_TTTIME-51",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_CONST-38",
+              "eval_pred_CONST-46",
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54",
+              "eval_pred_block_window_average-63",
+              "eval_pred_linear_regression_predict-62"
+            ],
+            "num_contending": 11,
+            "total_contention_time": 0.07841592261904763
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_pred_READ_TTCLOCK-39",
+              "eval_pred_CONST-40",
+              "eval_pred_MULT-42"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.013395833333333336
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_pred_CONST-41",
+              "eval_pred_CONST-58",
+              "eval_pred_CONST-47",
+              "eval_pred_senml_parse_pred-60",
+              "eval_pred_COPY_TTTIME-51"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.07017721518987342
+          }
+        },
+        "effective_parallelism": 1.1795101882217625,
+        "total_sequential_time_sec": 0.2595197853307031,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.3253687599792865,
+        "final_score": 0.220023352,
+        "total_improvements": 6,
+        "improvement_trials": [
+          1,
+          2,
+          5,
+          12,
+          338,
+          795
+        ],
+        "first_improvement": 1,
+        "last_improvement": 795,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 10,
+      "seed": 10,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:27.005977",
+      "mapping": {
+        "CONST-37": "mid0",
+        "CONST-38": "edge0",
+        "READ_TTCLOCK-39": "pc0",
+        "CONST-40": "pc0",
+        "CONST-41": "pc0",
+        "MULT-42": "pc0",
+        "ADD-43": "edge0",
+        "VALUES_TO_TTTIME-44": "edge0",
+        "COPY_TTTIME-45": "mid0",
+        "CONST-46": "pc0",
+        "CONST-47": "mid0",
+        "MULT-48": "edge0",
+        "ADD-49": "mid0",
+        "VALUES_TO_TTTIME-50": "pc0",
+        "COPY_TTTIME-51": "pc0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "mid0",
+        "linear_regression_predict-62": "pc0",
+        "block_window_average-63": "pc0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "pc0"
+      },
+      "metrics": {
+        "makespan_sec": 0.19610206739667926,
+        "makespan_ms": 196.10206739667927,
+        "energy_joules": 11.957720132838842,
+        "device_distribution": {
+          "mid0": {
+            "sq_count": 5,
+            "sq_names": [
+              "CONST-37",
+              "COPY_TTTIME-45",
+              "CONST-47",
+              "ADD-49",
+              "decision_tree_classify-61"
+            ]
+          },
+          "edge0": {
+            "sq_count": 7,
+            "sq_names": [
+              "CONST-38",
+              "ADD-43",
+              "VALUES_TO_TTTIME-44",
+              "MULT-48",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60"
+            ]
+          },
+          "pc0": {
+            "sq_count": 18,
+            "sq_names": [
+              "READ_TTCLOCK-39",
+              "CONST-40",
+              "CONST-41",
+              "MULT-42",
+              "CONST-46",
+              "VALUES_TO_TTTIME-50",
+              "COPY_TTTIME-51",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "linear_regression_predict-62",
+              "block_window_average-63",
+              "error_estimation-64",
+              "mqtt_publish_pred-65",
+              "pred_sink-66"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "mid0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_CONST-47"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.0041666666666666675
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_pred_CONST-38",
+              "eval_pred_CONST-58",
+              "eval_pred_MULT-48",
+              "eval_pred_ADD-43"
+            ],
+            "num_contending": 4,
+            "total_contention_time": 0.014272151898734178
+          },
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_READ_TTCLOCK-39",
+              "eval_pred_CONST-40",
+              "eval_pred_CONST-41",
+              "eval_pred_CONST-46",
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_MULT-42",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54",
+              "eval_pred_block_window_average-63",
+              "eval_pred_linear_regression_predict-62"
+            ],
+            "num_contending": 13,
+            "total_contention_time": 0.08286011904761906
+          }
+        },
+        "effective_parallelism": 1.2838077635266498,
+        "total_sequential_time_sec": 0.25175735656748316,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.32113400824483535,
+        "final_score": 0.19610206739667926,
+        "total_improvements": 7,
+        "improvement_trials": [
+          1,
+          2,
+          6,
+          8,
+          31,
+          39,
+          191
+        ],
+        "first_improvement": 1,
+        "last_improvement": 191,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 11,
+      "seed": 11,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:27.757002",
+      "mapping": {
+        "CONST-37": "edge0",
+        "CONST-38": "pc0",
+        "READ_TTCLOCK-39": "edge0",
+        "CONST-40": "edge0",
+        "CONST-41": "edge0",
+        "MULT-42": "edge0",
+        "ADD-43": "mid0",
+        "VALUES_TO_TTTIME-44": "edge0",
+        "COPY_TTTIME-45": "edge0",
+        "CONST-46": "pc0",
+        "CONST-47": "mid0",
+        "MULT-48": "mid0",
+        "ADD-49": "edge0",
+        "VALUES_TO_TTTIME-50": "pc0",
+        "COPY_TTTIME-51": "pc0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "pc0",
+        "linear_regression_predict-62": "pc0",
+        "block_window_average-63": "pc0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "pc0"
+      },
+      "metrics": {
+        "makespan_sec": 0.21381959540884435,
+        "makespan_ms": 213.81959540884435,
+        "energy_joules": 11.177544599695436,
+        "device_distribution": {
+          "edge0": {
+            "sq_count": 11,
+            "sq_names": [
+              "CONST-37",
+              "READ_TTCLOCK-39",
+              "CONST-40",
+              "CONST-41",
+              "MULT-42",
+              "VALUES_TO_TTTIME-44",
+              "COPY_TTTIME-45",
+              "ADD-49",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60"
+            ]
+          },
+          "pc0": {
+            "sq_count": 16,
+            "sq_names": [
+              "CONST-38",
+              "CONST-46",
+              "VALUES_TO_TTTIME-50",
+              "COPY_TTTIME-51",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "decision_tree_classify-61",
+              "linear_regression_predict-62",
+              "block_window_average-63",
+              "error_estimation-64",
+              "mqtt_publish_pred-65",
+              "pred_sink-66"
+            ]
+          },
+          "mid0": {
+            "sq_count": 3,
+            "sq_names": [
+              "ADD-43",
+              "CONST-47",
+              "MULT-48"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "edge0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_CONST-40",
+              "eval_pred_CONST-41",
+              "eval_pred_CONST-58",
+              "eval_pred_READ_TTCLOCK-39",
+              "eval_pred_MULT-42",
+              "eval_pred_VALUES_TO_TTTIME-44",
+              "eval_pred_ADD-49"
+            ],
+            "num_contending": 8,
+            "total_contention_time": 0.04817721518987342
+          },
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_CONST-38",
+              "eval_pred_CONST-46",
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54",
+              "eval_pred_block_window_average-63",
+              "eval_pred_decision_tree_classify-61",
+              "eval_pred_linear_regression_predict-62",
+              "eval_pred_error_estimation-64"
+            ],
+            "num_contending": 12,
+            "total_contention_time": 0.10941889880952382
+          }
+        },
+        "effective_parallelism": 1.1459073269485334,
+        "total_sequential_time_sec": 0.24501744102416573,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.47899834649657513,
+        "final_score": 0.21381959540884435,
+        "total_improvements": 10,
+        "improvement_trials": [
+          1,
+          2,
+          5,
+          7,
+          8,
+          17,
+          122,
+          219,
+          367,
+          574
+        ],
+        "first_improvement": 1,
+        "last_improvement": 574,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 12,
+      "seed": 12,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:28.545425",
+      "mapping": {
+        "CONST-37": "mid0",
+        "CONST-38": "mid0",
+        "READ_TTCLOCK-39": "pc0",
+        "CONST-40": "pc0",
+        "CONST-41": "pc0",
+        "MULT-42": "pc0",
+        "ADD-43": "pc0",
+        "VALUES_TO_TTTIME-44": "mid0",
+        "COPY_TTTIME-45": "mid0",
+        "CONST-46": "edge0",
+        "CONST-47": "pc0",
+        "MULT-48": "mid0",
+        "ADD-49": "mid0",
+        "VALUES_TO_TTTIME-50": "pc0",
+        "COPY_TTTIME-51": "pc0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "mid0",
+        "linear_regression_predict-62": "mid0",
+        "block_window_average-63": "edge0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "pc0"
+      },
+      "metrics": {
+        "makespan_sec": 0.22338849620220286,
+        "makespan_ms": 223.38849620220284,
+        "energy_joules": 12.365982235281717,
+        "device_distribution": {
+          "mid0": {
+            "sq_count": 8,
+            "sq_names": [
+              "CONST-37",
+              "CONST-38",
+              "VALUES_TO_TTTIME-44",
+              "COPY_TTTIME-45",
+              "MULT-48",
+              "ADD-49",
+              "decision_tree_classify-61",
+              "linear_regression_predict-62"
+            ]
+          },
+          "pc0": {
+            "sq_count": 17,
+            "sq_names": [
+              "READ_TTCLOCK-39",
+              "CONST-40",
+              "CONST-41",
+              "MULT-42",
+              "ADD-43",
+              "CONST-47",
+              "VALUES_TO_TTTIME-50",
+              "COPY_TTTIME-51",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "error_estimation-64",
+              "mqtt_publish_pred-65",
+              "pred_sink-66"
+            ]
+          },
+          "edge0": {
+            "sq_count": 5,
+            "sq_names": [
+              "CONST-46",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60",
+              "block_window_average-63"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "mid0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_CONST-38",
+              "eval_pred_ADD-49",
+              "eval_pred_VALUES_TO_TTTIME-44",
+              "eval_pred_linear_regression_predict-62",
+              "eval_pred_decision_tree_classify-61"
+            ],
+            "num_contending": 6,
+            "total_contention_time": 0.09785416666666667
+          },
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_READ_TTCLOCK-39",
+              "eval_pred_CONST-40",
+              "eval_pred_CONST-41",
+              "eval_pred_CONST-47",
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_MULT-42",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54"
+            ],
+            "num_contending": 11,
+            "total_contention_time": 0.051259672619047625
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_pred_CONST-46",
+              "eval_pred_CONST-58"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.006962025316455697
+          }
+        },
+        "effective_parallelism": 1.4030927401219397,
+        "total_sequential_time_sec": 0.31343477724806834,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.2859431688659104,
+        "final_score": 0.22338849620220286,
+        "total_improvements": 7,
+        "improvement_trials": [
+          1,
+          9,
+          24,
+          82,
+          126,
+          163,
+          185
+        ],
+        "first_improvement": 1,
+        "last_improvement": 185,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 13,
+      "seed": 13,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:29.297829",
+      "mapping": {
+        "CONST-37": "mid0",
+        "CONST-38": "mid0",
+        "READ_TTCLOCK-39": "edge0",
+        "CONST-40": "pc0",
+        "CONST-41": "pc0",
+        "MULT-42": "mid0",
+        "ADD-43": "mid0",
+        "VALUES_TO_TTTIME-44": "edge0",
+        "COPY_TTTIME-45": "mid0",
+        "CONST-46": "edge0",
+        "CONST-47": "edge0",
+        "MULT-48": "edge0",
+        "ADD-49": "mid0",
+        "VALUES_TO_TTTIME-50": "pc0",
+        "COPY_TTTIME-51": "pc0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "mid0",
+        "linear_regression_predict-62": "pc0",
+        "block_window_average-63": "pc0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "mid0"
+      },
+      "metrics": {
+        "makespan_sec": 0.21795863971954624,
+        "makespan_ms": 217.95863971954623,
+        "energy_joules": 11.96167772264201,
+        "device_distribution": {
+          "mid0": {
+            "sq_count": 8,
+            "sq_names": [
+              "CONST-37",
+              "CONST-38",
+              "MULT-42",
+              "ADD-43",
+              "COPY_TTTIME-45",
+              "ADD-49",
+              "decision_tree_classify-61",
+              "pred_sink-66"
+            ]
+          },
+          "edge0": {
+            "sq_count": 8,
+            "sq_names": [
+              "READ_TTCLOCK-39",
+              "VALUES_TO_TTTIME-44",
+              "CONST-46",
+              "CONST-47",
+              "MULT-48",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60"
+            ]
+          },
+          "pc0": {
+            "sq_count": 14,
+            "sq_names": [
+              "CONST-40",
+              "CONST-41",
+              "VALUES_TO_TTTIME-50",
+              "COPY_TTTIME-51",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "linear_regression_predict-62",
+              "block_window_average-63",
+              "error_estimation-64",
+              "mqtt_publish_pred-65"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "mid0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_CONST-38"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.0041666666666666675
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_pred_READ_TTCLOCK-39",
+              "eval_pred_CONST-46",
+              "eval_pred_CONST-47",
+              "eval_pred_CONST-58",
+              "eval_pred_MULT-48"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.029344936708860764
+          },
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_CONST-40",
+              "eval_pred_CONST-41",
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54",
+              "eval_pred_block_window_average-63",
+              "eval_pred_linear_regression_predict-62"
+            ],
+            "num_contending": 10,
+            "total_contention_time": 0.07759747023809525
+          }
+        },
+        "effective_parallelism": 1.2474717830939193,
+        "total_sequential_time_sec": 0.2718972529316675,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.33550075844188726,
+        "final_score": 0.21795863971954624,
+        "total_improvements": 7,
+        "improvement_trials": [
+          1,
+          2,
+          7,
+          10,
+          16,
+          196,
+          655
+        ],
+        "first_improvement": 1,
+        "last_improvement": 655,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 14,
+      "seed": 14,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:30.048415",
+      "mapping": {
+        "CONST-37": "edge0",
+        "CONST-38": "edge0",
+        "READ_TTCLOCK-39": "mid0",
+        "CONST-40": "mid0",
+        "CONST-41": "edge0",
+        "MULT-42": "edge0",
+        "ADD-43": "edge0",
+        "VALUES_TO_TTTIME-44": "edge0",
+        "COPY_TTTIME-45": "edge0",
+        "CONST-46": "pc0",
+        "CONST-47": "pc0",
+        "MULT-48": "pc0",
+        "ADD-49": "mid0",
+        "VALUES_TO_TTTIME-50": "edge0",
+        "COPY_TTTIME-51": "mid0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "pc0",
+        "linear_regression_predict-62": "mid0",
+        "block_window_average-63": "pc0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "pc0"
+      },
+      "metrics": {
+        "makespan_sec": 0.20110604419562716,
+        "makespan_ms": 201.10604419562716,
+        "energy_joules": 11.524611862709083,
+        "device_distribution": {
+          "edge0": {
+            "sq_count": 11,
+            "sq_names": [
+              "CONST-37",
+              "CONST-38",
+              "CONST-41",
+              "MULT-42",
+              "ADD-43",
+              "VALUES_TO_TTTIME-44",
+              "COPY_TTTIME-45",
+              "VALUES_TO_TTTIME-50",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60"
+            ]
+          },
+          "mid0": {
+            "sq_count": 5,
+            "sq_names": [
+              "READ_TTCLOCK-39",
+              "CONST-40",
+              "ADD-49",
+              "COPY_TTTIME-51",
+              "linear_regression_predict-62"
+            ]
+          },
+          "pc0": {
+            "sq_count": 14,
+            "sq_names": [
+              "CONST-46",
+              "CONST-47",
+              "MULT-48",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "decision_tree_classify-61",
+              "block_window_average-63",
+              "error_estimation-64",
+              "mqtt_publish_pred-65",
+              "pred_sink-66"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "edge0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_CONST-38",
+              "eval_pred_CONST-41",
+              "eval_pred_CONST-58",
+              "eval_pred_VALUES_TO_TTTIME-44",
+              "eval_pred_VALUES_TO_TTTIME-50",
+              "eval_pred_COPY_TTTIME-45",
+              "eval_pred_pred_data_spout-59"
+            ],
+            "num_contending": 8,
+            "total_contention_time": 0.06968987341772152
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_pred_READ_TTCLOCK-39",
+              "eval_pred_CONST-40"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.011208333333333334
+          },
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_CONST-46",
+              "eval_pred_CONST-47",
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54",
+              "eval_pred_block_window_average-63",
+              "eval_pred_decision_tree_classify-61"
+            ],
+            "num_contending": 10,
+            "total_contention_time": 0.08034747023809526
+          }
+        },
+        "effective_parallelism": 1.3450162211985877,
+        "total_sequential_time_sec": 0.2704908916241986,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.2742423845497287,
+        "final_score": 0.20110604419562716,
+        "total_improvements": 4,
+        "improvement_trials": [
+          1,
+          11,
+          16,
+          17
+        ],
+        "first_improvement": 1,
+        "last_improvement": 17,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 15,
+      "seed": 15,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:30.797517",
+      "mapping": {
+        "CONST-37": "mid0",
+        "CONST-38": "mid0",
+        "READ_TTCLOCK-39": "mid0",
+        "CONST-40": "pc0",
+        "CONST-41": "pc0",
+        "MULT-42": "pc0",
+        "ADD-43": "edge0",
+        "VALUES_TO_TTTIME-44": "edge0",
+        "COPY_TTTIME-45": "edge0",
+        "CONST-46": "mid0",
+        "CONST-47": "mid0",
+        "MULT-48": "pc0",
+        "ADD-49": "mid0",
+        "VALUES_TO_TTTIME-50": "mid0",
+        "COPY_TTTIME-51": "pc0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "pc0",
+        "linear_regression_predict-62": "pc0",
+        "block_window_average-63": "mid0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "pc0"
+      },
+      "metrics": {
+        "makespan_sec": 0.2009343351666393,
+        "makespan_ms": 200.9343351666393,
+        "energy_joules": 11.723475180183682,
+        "device_distribution": {
+          "mid0": {
+            "sq_count": 8,
+            "sq_names": [
+              "CONST-37",
+              "CONST-38",
+              "READ_TTCLOCK-39",
+              "CONST-46",
+              "CONST-47",
+              "ADD-49",
+              "VALUES_TO_TTTIME-50",
+              "block_window_average-63"
+            ]
+          },
+          "pc0": {
+            "sq_count": 16,
+            "sq_names": [
+              "CONST-40",
+              "CONST-41",
+              "MULT-42",
+              "MULT-48",
+              "COPY_TTTIME-51",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "decision_tree_classify-61",
+              "linear_regression_predict-62",
+              "error_estimation-64",
+              "mqtt_publish_pred-65",
+              "pred_sink-66"
+            ]
+          },
+          "edge0": {
+            "sq_count": 6,
+            "sq_names": [
+              "ADD-43",
+              "VALUES_TO_TTTIME-44",
+              "COPY_TTTIME-45",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "mid0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_CONST-38",
+              "eval_pred_CONST-46",
+              "eval_pred_CONST-47",
+              "eval_pred_READ_TTCLOCK-39"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.017458333333333336
+          },
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_CONST-40",
+              "eval_pred_CONST-41",
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54",
+              "eval_pred_linear_regression_predict-62",
+              "eval_pred_decision_tree_classify-61"
+            ],
+            "num_contending": 10,
+            "total_contention_time": 0.07919345238095239
+          }
+        },
+        "effective_parallelism": 1.2878054552625386,
+        "total_sequential_time_sec": 0.25876433297714946,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.3235496376505013,
+        "final_score": 0.2009343351666393,
+        "total_improvements": 11,
+        "improvement_trials": [
+          1,
+          4,
+          12,
+          13,
+          17,
+          26,
+          37,
+          40,
+          149,
+          388,
+          932
+        ],
+        "first_improvement": 1,
+        "last_improvement": 932,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 16,
+      "seed": 16,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:31.545535",
+      "mapping": {
+        "CONST-37": "pc0",
+        "CONST-38": "edge0",
+        "READ_TTCLOCK-39": "mid0",
+        "CONST-40": "mid0",
+        "CONST-41": "edge0",
+        "MULT-42": "edge0",
+        "ADD-43": "mid0",
+        "VALUES_TO_TTTIME-44": "mid0",
+        "COPY_TTTIME-45": "edge0",
+        "CONST-46": "edge0",
+        "CONST-47": "pc0",
+        "MULT-48": "pc0",
+        "ADD-49": "pc0",
+        "VALUES_TO_TTTIME-50": "pc0",
+        "COPY_TTTIME-51": "mid0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "pc0",
+        "linear_regression_predict-62": "pc0",
+        "block_window_average-63": "mid0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "pc0"
+      },
+      "metrics": {
+        "makespan_sec": 0.1895283078734177,
+        "makespan_ms": 189.5283078734177,
+        "energy_joules": 11.85697585179736,
+        "device_distribution": {
+          "pc0": {
+            "sq_count": 16,
+            "sq_names": [
+              "CONST-37",
+              "CONST-47",
+              "MULT-48",
+              "ADD-49",
+              "VALUES_TO_TTTIME-50",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "decision_tree_classify-61",
+              "linear_regression_predict-62",
+              "error_estimation-64",
+              "mqtt_publish_pred-65",
+              "pred_sink-66"
+            ]
+          },
+          "edge0": {
+            "sq_count": 8,
+            "sq_names": [
+              "CONST-38",
+              "CONST-41",
+              "MULT-42",
+              "COPY_TTTIME-45",
+              "CONST-46",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60"
+            ]
+          },
+          "mid0": {
+            "sq_count": 6,
+            "sq_names": [
+              "READ_TTCLOCK-39",
+              "CONST-40",
+              "ADD-43",
+              "VALUES_TO_TTTIME-44",
+              "COPY_TTTIME-51",
+              "block_window_average-63"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_CONST-47",
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54",
+              "eval_pred_linear_regression_predict-62",
+              "eval_pred_decision_tree_classify-61"
+            ],
+            "num_contending": 10,
+            "total_contention_time": 0.07919345238095239
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_pred_CONST-38",
+              "eval_pred_CONST-41",
+              "eval_pred_CONST-46",
+              "eval_pred_CONST-58"
+            ],
+            "num_contending": 4,
+            "total_contention_time": 0.013924050632911394
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_pred_READ_TTCLOCK-39",
+              "eval_pred_CONST-40"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.011208333333333334
+          }
+        },
+        "effective_parallelism": 1.3568871092715795,
+        "total_sequential_time_sec": 0.2571685177954957,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.327994869097704,
+        "final_score": 0.1895283078734177,
+        "total_improvements": 5,
+        "improvement_trials": [
+          1,
+          2,
+          40,
+          44,
+          253
+        ],
+        "first_improvement": 1,
+        "last_improvement": 253,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 17,
+      "seed": 17,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:32.295611",
+      "mapping": {
+        "CONST-37": "edge0",
+        "CONST-38": "mid0",
+        "READ_TTCLOCK-39": "pc0",
+        "CONST-40": "mid0",
+        "CONST-41": "edge0",
+        "MULT-42": "edge0",
+        "ADD-43": "edge0",
+        "VALUES_TO_TTTIME-44": "mid0",
+        "COPY_TTTIME-45": "mid0",
+        "CONST-46": "pc0",
+        "CONST-47": "edge0",
+        "MULT-48": "pc0",
+        "ADD-49": "pc0",
+        "VALUES_TO_TTTIME-50": "pc0",
+        "COPY_TTTIME-51": "pc0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "pc0",
+        "linear_regression_predict-62": "mid0",
+        "block_window_average-63": "pc0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "pc0"
+      },
+      "metrics": {
+        "makespan_sec": 0.1925035140512905,
+        "makespan_ms": 192.5035140512905,
+        "energy_joules": 11.507893688086472,
+        "device_distribution": {
+          "edge0": {
+            "sq_count": 8,
+            "sq_names": [
+              "CONST-37",
+              "CONST-41",
+              "MULT-42",
+              "ADD-43",
+              "CONST-47",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60"
+            ]
+          },
+          "mid0": {
+            "sq_count": 5,
+            "sq_names": [
+              "CONST-38",
+              "CONST-40",
+              "VALUES_TO_TTTIME-44",
+              "COPY_TTTIME-45",
+              "linear_regression_predict-62"
+            ]
+          },
+          "pc0": {
+            "sq_count": 17,
+            "sq_names": [
+              "READ_TTCLOCK-39",
+              "CONST-46",
+              "MULT-48",
+              "ADD-49",
+              "VALUES_TO_TTTIME-50",
+              "COPY_TTTIME-51",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "decision_tree_classify-61",
+              "block_window_average-63",
+              "error_estimation-64",
+              "mqtt_publish_pred-65",
+              "pred_sink-66"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "edge0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_CONST-41",
+              "eval_pred_CONST-47",
+              "eval_pred_CONST-58"
+            ],
+            "num_contending": 4,
+            "total_contention_time": 0.013924050632911394
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_pred_CONST-38",
+              "eval_pred_CONST-40"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.0041666666666666675
+          },
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_READ_TTCLOCK-39",
+              "eval_pred_CONST-46",
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54",
+              "eval_pred_block_window_average-63",
+              "eval_pred_decision_tree_classify-61"
+            ],
+            "num_contending": 10,
+            "total_contention_time": 0.0831138392857143
+          }
+        },
+        "effective_parallelism": 1.2844340983381628,
+        "total_sequential_time_sec": 0.24725807749739714,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.28198295270064117,
+        "final_score": 0.1925035140512905,
+        "total_improvements": 11,
+        "improvement_trials": [
+          1,
+          5,
+          8,
+          22,
+          39,
+          53,
+          63,
+          130,
+          160,
+          354,
+          539
+        ],
+        "first_improvement": 1,
+        "last_improvement": 539,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 18,
+      "seed": 18,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:33.052108",
+      "mapping": {
+        "CONST-37": "mid0",
+        "CONST-38": "edge0",
+        "READ_TTCLOCK-39": "edge0",
+        "CONST-40": "mid0",
+        "CONST-41": "mid0",
+        "MULT-42": "pc0",
+        "ADD-43": "mid0",
+        "VALUES_TO_TTTIME-44": "mid0",
+        "COPY_TTTIME-45": "mid0",
+        "CONST-46": "pc0",
+        "CONST-47": "mid0",
+        "MULT-48": "edge0",
+        "ADD-49": "pc0",
+        "VALUES_TO_TTTIME-50": "pc0",
+        "COPY_TTTIME-51": "mid0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "pc0",
+        "linear_regression_predict-62": "pc0",
+        "block_window_average-63": "mid0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "pc0"
+      },
+      "metrics": {
+        "makespan_sec": 0.21605500776064443,
+        "makespan_ms": 216.05500776064443,
+        "energy_joules": 12.29014782795167,
+        "device_distribution": {
+          "mid0": {
+            "sq_count": 9,
+            "sq_names": [
+              "CONST-37",
+              "CONST-40",
+              "CONST-41",
+              "ADD-43",
+              "VALUES_TO_TTTIME-44",
+              "COPY_TTTIME-45",
+              "CONST-47",
+              "COPY_TTTIME-51",
+              "block_window_average-63"
+            ]
+          },
+          "edge0": {
+            "sq_count": 6,
+            "sq_names": [
+              "CONST-38",
+              "READ_TTCLOCK-39",
+              "MULT-48",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60"
+            ]
+          },
+          "pc0": {
+            "sq_count": 15,
+            "sq_names": [
+              "MULT-42",
+              "CONST-46",
+              "ADD-49",
+              "VALUES_TO_TTTIME-50",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "decision_tree_classify-61",
+              "linear_regression_predict-62",
+              "error_estimation-64",
+              "mqtt_publish_pred-65",
+              "pred_sink-66"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "mid0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_CONST-40",
+              "eval_pred_CONST-41",
+              "eval_pred_CONST-47"
+            ],
+            "num_contending": 4,
+            "total_contention_time": 0.008333333333333335
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_pred_CONST-38",
+              "eval_pred_READ_TTCLOCK-39",
+              "eval_pred_CONST-58"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.022208860759493673
+          },
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_CONST-46",
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54",
+              "eval_pred_linear_regression_predict-62",
+              "eval_pred_decision_tree_classify-61"
+            ],
+            "num_contending": 9,
+            "total_contention_time": 0.07837500000000001
+          }
+        },
+        "effective_parallelism": 1.1956728910086605,
+        "total_sequential_time_sec": 0.2583311157460683,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.28556086334999176,
+        "final_score": 0.21605500776064443,
+        "total_improvements": 9,
+        "improvement_trials": [
+          1,
+          4,
+          6,
+          7,
+          10,
+          168,
+          306,
+          363,
+          368
+        ],
+        "first_improvement": 1,
+        "last_improvement": 368,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 19,
+      "seed": 19,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:33.800654",
+      "mapping": {
+        "CONST-37": "mid0",
+        "CONST-38": "pc0",
+        "READ_TTCLOCK-39": "mid0",
+        "CONST-40": "edge0",
+        "CONST-41": "mid0",
+        "MULT-42": "edge0",
+        "ADD-43": "edge0",
+        "VALUES_TO_TTTIME-44": "edge0",
+        "COPY_TTTIME-45": "edge0",
+        "CONST-46": "mid0",
+        "CONST-47": "edge0",
+        "MULT-48": "edge0",
+        "ADD-49": "mid0",
+        "VALUES_TO_TTTIME-50": "pc0",
+        "COPY_TTTIME-51": "pc0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "pc0",
+        "linear_regression_predict-62": "mid0",
+        "block_window_average-63": "pc0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "pc0"
+      },
+      "metrics": {
+        "makespan_sec": 0.19422367909858074,
+        "makespan_ms": 194.22367909858073,
+        "energy_joules": 11.327786407026469,
+        "device_distribution": {
+          "mid0": {
+            "sq_count": 6,
+            "sq_names": [
+              "CONST-37",
+              "READ_TTCLOCK-39",
+              "CONST-41",
+              "CONST-46",
+              "ADD-49",
+              "linear_regression_predict-62"
+            ]
+          },
+          "pc0": {
+            "sq_count": 14,
+            "sq_names": [
+              "CONST-38",
+              "VALUES_TO_TTTIME-50",
+              "COPY_TTTIME-51",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "decision_tree_classify-61",
+              "block_window_average-63",
+              "error_estimation-64",
+              "mqtt_publish_pred-65",
+              "pred_sink-66"
+            ]
+          },
+          "edge0": {
+            "sq_count": 10,
+            "sq_names": [
+              "CONST-40",
+              "MULT-42",
+              "ADD-43",
+              "VALUES_TO_TTTIME-44",
+              "COPY_TTTIME-45",
+              "CONST-47",
+              "MULT-48",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "mid0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_CONST-41",
+              "eval_pred_CONST-46",
+              "eval_pred_READ_TTCLOCK-39"
+            ],
+            "num_contending": 4,
+            "total_contention_time": 0.015375000000000003
+          },
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_CONST-38",
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54",
+              "eval_pred_block_window_average-63",
+              "eval_pred_decision_tree_classify-61"
+            ],
+            "num_contending": 9,
+            "total_contention_time": 0.07952901785714286
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_pred_CONST-40",
+              "eval_pred_CONST-58",
+              "eval_pred_CONST-47",
+              "eval_pred_MULT-42",
+              "eval_pred_MULT-48"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.017753164556962027
+          }
+        },
+        "effective_parallelism": 1.3492358241716955,
+        "total_sequential_time_sec": 0.2620535457422325,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.3830218484841909,
+        "final_score": 0.19422367909858074,
+        "total_improvements": 7,
+        "improvement_trials": [
+          1,
+          2,
+          14,
+          28,
+          267,
+          320,
+          877
+        ],
+        "first_improvement": 1,
+        "last_improvement": 877,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 20,
+      "seed": 20,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:34.587986",
+      "mapping": {
+        "CONST-37": "edge0",
+        "CONST-38": "edge0",
+        "READ_TTCLOCK-39": "mid0",
+        "CONST-40": "edge0",
+        "CONST-41": "edge0",
+        "MULT-42": "pc0",
+        "ADD-43": "pc0",
+        "VALUES_TO_TTTIME-44": "pc0",
+        "COPY_TTTIME-45": "mid0",
+        "CONST-46": "edge0",
+        "CONST-47": "mid0",
+        "MULT-48": "edge0",
+        "ADD-49": "mid0",
+        "VALUES_TO_TTTIME-50": "edge0",
+        "COPY_TTTIME-51": "edge0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "mid0",
+        "linear_regression_predict-62": "pc0",
+        "block_window_average-63": "pc0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "pc0"
+      },
+      "metrics": {
+        "makespan_sec": 0.20908269080355085,
+        "makespan_ms": 209.08269080355086,
+        "energy_joules": 12.07377988757236,
+        "device_distribution": {
+          "edge0": {
+            "sq_count": 11,
+            "sq_names": [
+              "CONST-37",
+              "CONST-38",
+              "CONST-40",
+              "CONST-41",
+              "CONST-46",
+              "MULT-48",
+              "VALUES_TO_TTTIME-50",
+              "COPY_TTTIME-51",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60"
+            ]
+          },
+          "mid0": {
+            "sq_count": 5,
+            "sq_names": [
+              "READ_TTCLOCK-39",
+              "COPY_TTTIME-45",
+              "CONST-47",
+              "ADD-49",
+              "decision_tree_classify-61"
+            ]
+          },
+          "pc0": {
+            "sq_count": 14,
+            "sq_names": [
+              "MULT-42",
+              "ADD-43",
+              "VALUES_TO_TTTIME-44",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "linear_regression_predict-62",
+              "block_window_average-63",
+              "error_estimation-64",
+              "mqtt_publish_pred-65",
+              "pred_sink-66"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "edge0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_CONST-38",
+              "eval_pred_CONST-40",
+              "eval_pred_CONST-41",
+              "eval_pred_CONST-46",
+              "eval_pred_CONST-58"
+            ],
+            "num_contending": 6,
+            "total_contention_time": 0.02088607594936709
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_pred_READ_TTCLOCK-39",
+              "eval_pred_CONST-47"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.011208333333333334
+          },
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54",
+              "eval_pred_block_window_average-63",
+              "eval_pred_linear_regression_predict-62"
+            ],
+            "num_contending": 8,
+            "total_contention_time": 0.07596056547619048
+          }
+        },
+        "effective_parallelism": 1.2842818285878805,
+        "total_sequential_time_sec": 0.2685211004712587,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.2772910427439312,
+        "final_score": 0.20908269080355085,
+        "total_improvements": 8,
+        "improvement_trials": [
+          1,
+          2,
+          60,
+          79,
+          148,
+          264,
+          423,
+          905
+        ],
+        "first_improvement": 1,
+        "last_improvement": 905,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 21,
+      "seed": 21,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:35.340315",
+      "mapping": {
+        "CONST-37": "pc0",
+        "CONST-38": "edge0",
+        "READ_TTCLOCK-39": "pc0",
+        "CONST-40": "edge0",
+        "CONST-41": "pc0",
+        "MULT-42": "edge0",
+        "ADD-43": "edge0",
+        "VALUES_TO_TTTIME-44": "edge0",
+        "COPY_TTTIME-45": "mid0",
+        "CONST-46": "mid0",
+        "CONST-47": "pc0",
+        "MULT-48": "pc0",
+        "ADD-49": "mid0",
+        "VALUES_TO_TTTIME-50": "mid0",
+        "COPY_TTTIME-51": "pc0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "mid0",
+        "linear_regression_predict-62": "pc0",
+        "block_window_average-63": "pc0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "pc0"
+      },
+      "metrics": {
+        "makespan_sec": 0.2088705940692641,
+        "makespan_ms": 208.8705940692641,
+        "energy_joules": 12.405136229170257,
+        "device_distribution": {
+          "pc0": {
+            "sq_count": 17,
+            "sq_names": [
+              "CONST-37",
+              "READ_TTCLOCK-39",
+              "CONST-41",
+              "CONST-47",
+              "MULT-48",
+              "COPY_TTTIME-51",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "linear_regression_predict-62",
+              "block_window_average-63",
+              "error_estimation-64",
+              "mqtt_publish_pred-65",
+              "pred_sink-66"
+            ]
+          },
+          "edge0": {
+            "sq_count": 8,
+            "sq_names": [
+              "CONST-38",
+              "CONST-40",
+              "MULT-42",
+              "ADD-43",
+              "VALUES_TO_TTTIME-44",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60"
+            ]
+          },
+          "mid0": {
+            "sq_count": 5,
+            "sq_names": [
+              "COPY_TTTIME-45",
+              "CONST-46",
+              "ADD-49",
+              "VALUES_TO_TTTIME-50",
+              "decision_tree_classify-61"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_READ_TTCLOCK-39",
+              "eval_pred_CONST-41",
+              "eval_pred_CONST-47",
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54",
+              "eval_pred_block_window_average-63",
+              "eval_pred_linear_regression_predict-62"
+            ],
+            "num_contending": 12,
+            "total_contention_time": 0.08200074404761906
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_pred_CONST-38",
+              "eval_pred_CONST-58",
+              "eval_pred_CONST-40"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.010443037974683544
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_pred_COPY_TTTIME-45",
+              "eval_pred_ADD-49",
+              "eval_pred_VALUES_TO_TTTIME-50"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.014125000000000002
+          }
+        },
+        "effective_parallelism": 1.229907980316353,
+        "total_sequential_time_sec": 0.25689161049920545,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.27391315902515206,
+        "final_score": 0.2088705940692641,
+        "total_improvements": 7,
+        "improvement_trials": [
+          1,
+          6,
+          10,
+          110,
+          253,
+          519,
+          838
+        ],
+        "first_improvement": 1,
+        "last_improvement": 838,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 22,
+      "seed": 22,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:36.103641",
+      "mapping": {
+        "CONST-37": "pc0",
+        "CONST-38": "mid0",
+        "READ_TTCLOCK-39": "pc0",
+        "CONST-40": "pc0",
+        "CONST-41": "pc0",
+        "MULT-42": "pc0",
+        "ADD-43": "pc0",
+        "VALUES_TO_TTTIME-44": "pc0",
+        "COPY_TTTIME-45": "mid0",
+        "CONST-46": "edge0",
+        "CONST-47": "edge0",
+        "MULT-48": "edge0",
+        "ADD-49": "mid0",
+        "VALUES_TO_TTTIME-50": "edge0",
+        "COPY_TTTIME-51": "edge0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "pc0",
+        "linear_regression_predict-62": "mid0",
+        "block_window_average-63": "pc0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "pc0"
+      },
+      "metrics": {
+        "makespan_sec": 0.1981907798889802,
+        "makespan_ms": 198.19077988898022,
+        "energy_joules": 11.815346217435259,
+        "device_distribution": {
+          "pc0": {
+            "sq_count": 18,
+            "sq_names": [
+              "CONST-37",
+              "READ_TTCLOCK-39",
+              "CONST-40",
+              "CONST-41",
+              "MULT-42",
+              "ADD-43",
+              "VALUES_TO_TTTIME-44",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "decision_tree_classify-61",
+              "block_window_average-63",
+              "error_estimation-64",
+              "mqtt_publish_pred-65",
+              "pred_sink-66"
+            ]
+          },
+          "mid0": {
+            "sq_count": 4,
+            "sq_names": [
+              "CONST-38",
+              "COPY_TTTIME-45",
+              "ADD-49",
+              "linear_regression_predict-62"
+            ]
+          },
+          "edge0": {
+            "sq_count": 8,
+            "sq_names": [
+              "CONST-46",
+              "CONST-47",
+              "MULT-48",
+              "VALUES_TO_TTTIME-50",
+              "COPY_TTTIME-51",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_READ_TTCLOCK-39",
+              "eval_pred_CONST-40",
+              "eval_pred_CONST-41",
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_MULT-42",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54",
+              "eval_pred_block_window_average-63",
+              "eval_pred_decision_tree_classify-61"
+            ],
+            "num_contending": 13,
+            "total_contention_time": 0.08561011904761906
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_pred_CONST-46",
+              "eval_pred_CONST-58",
+              "eval_pred_CONST-47",
+              "eval_pred_VALUES_TO_TTTIME-50",
+              "eval_pred_pred_data_spout-59",
+              "eval_pred_COPY_TTTIME-51"
+            ],
+            "num_contending": 6,
+            "total_contention_time": 0.05451265822784811
+          }
+        },
+        "effective_parallelism": 1.2733155914015097,
+        "total_sequential_time_sec": 0.2523594101046633,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.37008573012526713,
+        "final_score": 0.1981907798889802,
+        "total_improvements": 11,
+        "improvement_trials": [
+          1,
+          2,
+          4,
+          46,
+          48,
+          56,
+          136,
+          190,
+          221,
+          302,
+          452
+        ],
+        "first_improvement": 1,
+        "last_improvement": 452,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 23,
+      "seed": 23,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:36.869551",
+      "mapping": {
+        "CONST-37": "edge0",
+        "CONST-38": "edge0",
+        "READ_TTCLOCK-39": "mid0",
+        "CONST-40": "pc0",
+        "CONST-41": "pc0",
+        "MULT-42": "edge0",
+        "ADD-43": "edge0",
+        "VALUES_TO_TTTIME-44": "mid0",
+        "COPY_TTTIME-45": "mid0",
+        "CONST-46": "mid0",
+        "CONST-47": "mid0",
+        "MULT-48": "edge0",
+        "ADD-49": "edge0",
+        "VALUES_TO_TTTIME-50": "mid0",
+        "COPY_TTTIME-51": "pc0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "pc0",
+        "linear_regression_predict-62": "pc0",
+        "block_window_average-63": "pc0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "pc0"
+      },
+      "metrics": {
+        "makespan_sec": 0.21255519426028827,
+        "makespan_ms": 212.55519426028826,
+        "energy_joules": 11.303860760229384,
+        "device_distribution": {
+          "edge0": {
+            "sq_count": 9,
+            "sq_names": [
+              "CONST-37",
+              "CONST-38",
+              "MULT-42",
+              "ADD-43",
+              "MULT-48",
+              "ADD-49",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60"
+            ]
+          },
+          "mid0": {
+            "sq_count": 6,
+            "sq_names": [
+              "READ_TTCLOCK-39",
+              "VALUES_TO_TTTIME-44",
+              "COPY_TTTIME-45",
+              "CONST-46",
+              "CONST-47",
+              "VALUES_TO_TTTIME-50"
+            ]
+          },
+          "pc0": {
+            "sq_count": 15,
+            "sq_names": [
+              "CONST-40",
+              "CONST-41",
+              "COPY_TTTIME-51",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "decision_tree_classify-61",
+              "linear_regression_predict-62",
+              "block_window_average-63",
+              "error_estimation-64",
+              "mqtt_publish_pred-65",
+              "pred_sink-66"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "edge0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_CONST-38",
+              "eval_pred_CONST-58",
+              "eval_pred_MULT-48"
+            ],
+            "num_contending": 4,
+            "total_contention_time": 0.014098101265822786
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_pred_READ_TTCLOCK-39",
+              "eval_pred_CONST-46",
+              "eval_pred_CONST-47"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.013291666666666669
+          },
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_CONST-40",
+              "eval_pred_CONST-41",
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54",
+              "eval_pred_block_window_average-63",
+              "eval_pred_decision_tree_classify-61",
+              "eval_pred_linear_regression_predict-62",
+              "eval_pred_error_estimation-64"
+            ],
+            "num_contending": 12,
+            "total_contention_time": 0.10941889880952382
+          }
+        },
+        "effective_parallelism": 1.117040747583874,
+        "total_sequential_time_sec": 0.23743281309934794,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.3800875164939448,
+        "final_score": 0.21255519426028827,
+        "total_improvements": 8,
+        "improvement_trials": [
+          1,
+          2,
+          3,
+          5,
+          33,
+          35,
+          39,
+          990
+        ],
+        "first_improvement": 1,
+        "last_improvement": 990,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 24,
+      "seed": 24,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:37.628245",
+      "mapping": {
+        "CONST-37": "pc0",
+        "CONST-38": "mid0",
+        "READ_TTCLOCK-39": "pc0",
+        "CONST-40": "mid0",
+        "CONST-41": "edge0",
+        "MULT-42": "edge0",
+        "ADD-43": "mid0",
+        "VALUES_TO_TTTIME-44": "mid0",
+        "COPY_TTTIME-45": "mid0",
+        "CONST-46": "mid0",
+        "CONST-47": "mid0",
+        "MULT-48": "mid0",
+        "ADD-49": "pc0",
+        "VALUES_TO_TTTIME-50": "pc0",
+        "COPY_TTTIME-51": "pc0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "pc0",
+        "linear_regression_predict-62": "mid0",
+        "block_window_average-63": "pc0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "pc0"
+      },
+      "metrics": {
+        "makespan_sec": 0.1909101412238479,
+        "makespan_ms": 190.9101412238479,
+        "energy_joules": 11.633247424857473,
+        "device_distribution": {
+          "pc0": {
+            "sq_count": 16,
+            "sq_names": [
+              "CONST-37",
+              "READ_TTCLOCK-39",
+              "ADD-49",
+              "VALUES_TO_TTTIME-50",
+              "COPY_TTTIME-51",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "decision_tree_classify-61",
+              "block_window_average-63",
+              "error_estimation-64",
+              "mqtt_publish_pred-65",
+              "pred_sink-66"
+            ]
+          },
+          "mid0": {
+            "sq_count": 9,
+            "sq_names": [
+              "CONST-38",
+              "CONST-40",
+              "ADD-43",
+              "VALUES_TO_TTTIME-44",
+              "COPY_TTTIME-45",
+              "CONST-46",
+              "CONST-47",
+              "MULT-48",
+              "linear_regression_predict-62"
+            ]
+          },
+          "edge0": {
+            "sq_count": 5,
+            "sq_names": [
+              "CONST-41",
+              "MULT-42",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_READ_TTCLOCK-39",
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54",
+              "eval_pred_block_window_average-63",
+              "eval_pred_decision_tree_classify-61"
+            ],
+            "num_contending": 10,
+            "total_contention_time": 0.0831138392857143
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_pred_CONST-38",
+              "eval_pred_CONST-40",
+              "eval_pred_CONST-46",
+              "eval_pred_CONST-47"
+            ],
+            "num_contending": 4,
+            "total_contention_time": 0.008333333333333335
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_pred_CONST-41",
+              "eval_pred_CONST-58"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.006962025316455697
+          }
+        },
+        "effective_parallelism": 1.2811790861941807,
+        "total_sequential_time_sec": 0.24459008027837142,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.3187705942909748,
+        "final_score": 0.1909101412238479,
+        "total_improvements": 10,
+        "improvement_trials": [
+          1,
+          2,
+          3,
+          10,
+          30,
+          51,
+          60,
+          160,
+          181,
+          856
+        ],
+        "first_improvement": 1,
+        "last_improvement": 856,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 25,
+      "seed": 25,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:38.393973",
+      "mapping": {
+        "CONST-37": "pc0",
+        "CONST-38": "mid0",
+        "READ_TTCLOCK-39": "mid0",
+        "CONST-40": "edge0",
+        "CONST-41": "pc0",
+        "MULT-42": "mid0",
+        "ADD-43": "mid0",
+        "VALUES_TO_TTTIME-44": "edge0",
+        "COPY_TTTIME-45": "mid0",
+        "CONST-46": "edge0",
+        "CONST-47": "pc0",
+        "MULT-48": "mid0",
+        "ADD-49": "mid0",
+        "VALUES_TO_TTTIME-50": "mid0",
+        "COPY_TTTIME-51": "edge0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "pc0",
+        "linear_regression_predict-62": "mid0",
+        "block_window_average-63": "pc0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "pc0"
+      },
+      "metrics": {
+        "makespan_sec": 0.19965317166387198,
+        "makespan_ms": 199.65317166387197,
+        "energy_joules": 11.76756358408987,
+        "device_distribution": {
+          "pc0": {
+            "sq_count": 14,
+            "sq_names": [
+              "CONST-37",
+              "CONST-41",
+              "CONST-47",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "decision_tree_classify-61",
+              "block_window_average-63",
+              "error_estimation-64",
+              "mqtt_publish_pred-65",
+              "pred_sink-66"
+            ]
+          },
+          "mid0": {
+            "sq_count": 9,
+            "sq_names": [
+              "CONST-38",
+              "READ_TTCLOCK-39",
+              "MULT-42",
+              "ADD-43",
+              "COPY_TTTIME-45",
+              "MULT-48",
+              "ADD-49",
+              "VALUES_TO_TTTIME-50",
+              "linear_regression_predict-62"
+            ]
+          },
+          "edge0": {
+            "sq_count": 7,
+            "sq_names": [
+              "CONST-40",
+              "VALUES_TO_TTTIME-44",
+              "CONST-46",
+              "COPY_TTTIME-51",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_CONST-41",
+              "eval_pred_CONST-47",
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54",
+              "eval_pred_block_window_average-63",
+              "eval_pred_decision_tree_classify-61"
+            ],
+            "num_contending": 11,
+            "total_contention_time": 0.08116592261904763
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_pred_CONST-38",
+              "eval_pred_READ_TTCLOCK-39",
+              "eval_pred_MULT-42",
+              "eval_pred_MULT-48",
+              "eval_pred_ADD-43",
+              "eval_pred_ADD-49"
+            ],
+            "num_contending": 6,
+            "total_contention_time": 0.01995833333333334
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_pred_CONST-40",
+              "eval_pred_CONST-58",
+              "eval_pred_CONST-46",
+              "eval_pred_VALUES_TO_TTTIME-44",
+              "eval_pred_COPY_TTTIME-51"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.030389240506329115
+          }
+        },
+        "effective_parallelism": 1.3139796104254908,
+        "total_sequential_time_sec": 0.26234019672310815,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.3244330285767987,
+        "final_score": 0.19965317166387198,
+        "total_improvements": 8,
+        "improvement_trials": [
+          1,
+          2,
+          5,
+          11,
+          12,
+          39,
+          57,
+          116
+        ],
+        "first_improvement": 1,
+        "last_improvement": 116,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 26,
+      "seed": 26,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:39.144541",
+      "mapping": {
+        "CONST-37": "pc0",
+        "CONST-38": "mid0",
+        "READ_TTCLOCK-39": "mid0",
+        "CONST-40": "mid0",
+        "CONST-41": "mid0",
+        "MULT-42": "mid0",
+        "ADD-43": "edge0",
+        "VALUES_TO_TTTIME-44": "mid0",
+        "COPY_TTTIME-45": "edge0",
+        "CONST-46": "edge0",
+        "CONST-47": "edge0",
+        "MULT-48": "mid0",
+        "ADD-49": "mid0",
+        "VALUES_TO_TTTIME-50": "pc0",
+        "COPY_TTTIME-51": "pc0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "mid0",
+        "linear_regression_predict-62": "mid0",
+        "block_window_average-63": "edge0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "pc0"
+      },
+      "metrics": {
+        "makespan_sec": 0.21820019358375803,
+        "makespan_ms": 218.20019358375802,
+        "energy_joules": 12.201924305287525,
+        "device_distribution": {
+          "pc0": {
+            "sq_count": 12,
+            "sq_names": [
+              "CONST-37",
+              "VALUES_TO_TTTIME-50",
+              "COPY_TTTIME-51",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "error_estimation-64",
+              "mqtt_publish_pred-65",
+              "pred_sink-66"
+            ]
+          },
+          "mid0": {
+            "sq_count": 10,
+            "sq_names": [
+              "CONST-38",
+              "READ_TTCLOCK-39",
+              "CONST-40",
+              "CONST-41",
+              "MULT-42",
+              "VALUES_TO_TTTIME-44",
+              "MULT-48",
+              "ADD-49",
+              "decision_tree_classify-61",
+              "linear_regression_predict-62"
+            ]
+          },
+          "edge0": {
+            "sq_count": 8,
+            "sq_names": [
+              "ADD-43",
+              "COPY_TTTIME-45",
+              "CONST-46",
+              "CONST-47",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60",
+              "block_window_average-63"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54"
+            ],
+            "num_contending": 7,
+            "total_contention_time": 0.045178571428571436
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_pred_CONST-38",
+              "eval_pred_CONST-40",
+              "eval_pred_CONST-41",
+              "eval_pred_READ_TTCLOCK-39",
+              "eval_pred_MULT-42",
+              "eval_pred_MULT-48",
+              "eval_pred_linear_regression_predict-62",
+              "eval_pred_decision_tree_classify-61"
+            ],
+            "num_contending": 8,
+            "total_contention_time": 0.10425000000000001
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_pred_CONST-46",
+              "eval_pred_CONST-58",
+              "eval_pred_CONST-47"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.010443037974683544
+          }
+        },
+        "effective_parallelism": 1.506882206426077,
+        "total_sequential_time_sec": 0.3288019891500904,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.2868656222209436,
+        "final_score": 0.21820019358375803,
+        "total_improvements": 9,
+        "improvement_trials": [
+          1,
+          5,
+          31,
+          41,
+          45,
+          55,
+          85,
+          151,
+          700
+        ],
+        "first_improvement": 1,
+        "last_improvement": 700,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 27,
+      "seed": 27,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:39.892747",
+      "mapping": {
+        "CONST-37": "pc0",
+        "CONST-38": "pc0",
+        "READ_TTCLOCK-39": "mid0",
+        "CONST-40": "edge0",
+        "CONST-41": "edge0",
+        "MULT-42": "mid0",
+        "ADD-43": "mid0",
+        "VALUES_TO_TTTIME-44": "mid0",
+        "COPY_TTTIME-45": "mid0",
+        "CONST-46": "pc0",
+        "CONST-47": "mid0",
+        "MULT-48": "pc0",
+        "ADD-49": "pc0",
+        "VALUES_TO_TTTIME-50": "pc0",
+        "COPY_TTTIME-51": "pc0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "mid0",
+        "linear_regression_predict-62": "mid0",
+        "block_window_average-63": "pc0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "pc0"
+      },
+      "metrics": {
+        "makespan_sec": 0.20830056330176996,
+        "makespan_ms": 208.30056330176996,
+        "energy_joules": 11.834330855436573,
+        "device_distribution": {
+          "pc0": {
+            "sq_count": 17,
+            "sq_names": [
+              "CONST-37",
+              "CONST-38",
+              "CONST-46",
+              "MULT-48",
+              "ADD-49",
+              "VALUES_TO_TTTIME-50",
+              "COPY_TTTIME-51",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "block_window_average-63",
+              "error_estimation-64",
+              "mqtt_publish_pred-65",
+              "pred_sink-66"
+            ]
+          },
+          "mid0": {
+            "sq_count": 8,
+            "sq_names": [
+              "READ_TTCLOCK-39",
+              "MULT-42",
+              "ADD-43",
+              "VALUES_TO_TTTIME-44",
+              "COPY_TTTIME-45",
+              "CONST-47",
+              "decision_tree_classify-61",
+              "linear_regression_predict-62"
+            ]
+          },
+          "edge0": {
+            "sq_count": 5,
+            "sq_names": [
+              "CONST-40",
+              "CONST-41",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_CONST-38",
+              "eval_pred_CONST-46",
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54"
+            ],
+            "num_contending": 9,
+            "total_contention_time": 0.0468154761904762
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_pred_READ_TTCLOCK-39",
+              "eval_pred_CONST-47",
+              "eval_pred_MULT-42",
+              "eval_pred_linear_regression_predict-62",
+              "eval_pred_decision_tree_classify-61"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.09789583333333333
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_pred_CONST-40",
+              "eval_pred_CONST-58",
+              "eval_pred_CONST-41"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.010443037974683544
+          }
+        },
+        "effective_parallelism": 1.302481013669401,
+        "total_sequential_time_sec": 0.27130752883719655,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.26895571011485553,
+        "final_score": 0.20830056330176996,
+        "total_improvements": 6,
+        "improvement_trials": [
+          1,
+          16,
+          37,
+          42,
+          233,
+          287
+        ],
+        "first_improvement": 1,
+        "last_improvement": 287,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 28,
+      "seed": 28,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:40.645592",
+      "mapping": {
+        "CONST-37": "mid0",
+        "CONST-38": "pc0",
+        "READ_TTCLOCK-39": "edge0",
+        "CONST-40": "edge0",
+        "CONST-41": "edge0",
+        "MULT-42": "edge0",
+        "ADD-43": "edge0",
+        "VALUES_TO_TTTIME-44": "edge0",
+        "COPY_TTTIME-45": "edge0",
+        "CONST-46": "mid0",
+        "CONST-47": "mid0",
+        "MULT-48": "mid0",
+        "ADD-49": "edge0",
+        "VALUES_TO_TTTIME-50": "edge0",
+        "COPY_TTTIME-51": "pc0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "mid0",
+        "linear_regression_predict-62": "pc0",
+        "block_window_average-63": "pc0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "pc0"
+      },
+      "metrics": {
+        "makespan_sec": 0.21237245954298864,
+        "makespan_ms": 212.37245954298865,
+        "energy_joules": 11.278476863293443,
+        "device_distribution": {
+          "mid0": {
+            "sq_count": 5,
+            "sq_names": [
+              "CONST-37",
+              "CONST-46",
+              "CONST-47",
+              "MULT-48",
+              "decision_tree_classify-61"
+            ]
+          },
+          "pc0": {
+            "sq_count": 13,
+            "sq_names": [
+              "CONST-38",
+              "COPY_TTTIME-51",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "linear_regression_predict-62",
+              "block_window_average-63",
+              "error_estimation-64",
+              "mqtt_publish_pred-65",
+              "pred_sink-66"
+            ]
+          },
+          "edge0": {
+            "sq_count": 12,
+            "sq_names": [
+              "READ_TTCLOCK-39",
+              "CONST-40",
+              "CONST-41",
+              "MULT-42",
+              "ADD-43",
+              "VALUES_TO_TTTIME-44",
+              "COPY_TTTIME-45",
+              "ADD-49",
+              "VALUES_TO_TTTIME-50",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "mid0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_CONST-46",
+              "eval_pred_CONST-47"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.006250000000000001
+          },
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_CONST-38",
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54",
+              "eval_pred_block_window_average-63",
+              "eval_pred_linear_regression_predict-62"
+            ],
+            "num_contending": 9,
+            "total_contention_time": 0.07677901785714286
+          },
+          "edge0": {
+            "contending_sqs": [
+              "eval_pred_READ_TTCLOCK-39",
+              "eval_pred_CONST-40",
+              "eval_pred_CONST-41",
+              "eval_pred_CONST-58",
+              "eval_pred_MULT-42",
+              "eval_pred_ADD-43",
+              "eval_pred_ADD-49",
+              "eval_pred_VALUES_TO_TTTIME-44",
+              "eval_pred_VALUES_TO_TTTIME-50"
+            ],
+            "num_contending": 9,
+            "total_contention_time": 0.06004746835443038
+          }
+        },
+        "effective_parallelism": 1.3166273962650519,
+        "total_sequential_time_sec": 0.2796153984464902,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.30299030232155183,
+        "final_score": 0.21237245954298864,
+        "total_improvements": 3,
+        "improvement_trials": [
+          1,
+          3,
+          12
+        ],
+        "first_improvement": 1,
+        "last_improvement": 12,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 29,
+      "seed": 29,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:41.393499",
+      "mapping": {
+        "CONST-37": "edge0",
+        "CONST-38": "pc0",
+        "READ_TTCLOCK-39": "pc0",
+        "CONST-40": "mid0",
+        "CONST-41": "pc0",
+        "MULT-42": "pc0",
+        "ADD-43": "pc0",
+        "VALUES_TO_TTTIME-44": "pc0",
+        "COPY_TTTIME-45": "edge0",
+        "CONST-46": "edge0",
+        "CONST-47": "edge0",
+        "MULT-48": "edge0",
+        "ADD-49": "edge0",
+        "VALUES_TO_TTTIME-50": "mid0",
+        "COPY_TTTIME-51": "mid0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "mid0",
+        "linear_regression_predict-62": "pc0",
+        "block_window_average-63": "pc0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "pc0"
+      },
+      "metrics": {
+        "makespan_sec": 0.20032649398575264,
+        "makespan_ms": 200.32649398575265,
+        "energy_joules": 11.971879940701191,
+        "device_distribution": {
+          "edge0": {
+            "sq_count": 9,
+            "sq_names": [
+              "CONST-37",
+              "COPY_TTTIME-45",
+              "CONST-46",
+              "CONST-47",
+              "MULT-48",
+              "ADD-49",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60"
+            ]
+          },
+          "pc0": {
+            "sq_count": 17,
+            "sq_names": [
+              "CONST-38",
+              "READ_TTCLOCK-39",
+              "CONST-41",
+              "MULT-42",
+              "ADD-43",
+              "VALUES_TO_TTTIME-44",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "linear_regression_predict-62",
+              "block_window_average-63",
+              "error_estimation-64",
+              "mqtt_publish_pred-65",
+              "pred_sink-66"
+            ]
+          },
+          "mid0": {
+            "sq_count": 4,
+            "sq_names": [
+              "CONST-40",
+              "VALUES_TO_TTTIME-50",
+              "COPY_TTTIME-51",
+              "decision_tree_classify-61"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "edge0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_CONST-46",
+              "eval_pred_CONST-47",
+              "eval_pred_CONST-58"
+            ],
+            "num_contending": 4,
+            "total_contention_time": 0.013924050632911394
+          },
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_CONST-38",
+              "eval_pred_READ_TTCLOCK-39",
+              "eval_pred_CONST-41",
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54",
+              "eval_pred_block_window_average-63",
+              "eval_pred_linear_regression_predict-62"
+            ],
+            "num_contending": 11,
+            "total_contention_time": 0.08118229166666668
+          }
+        },
+        "effective_parallelism": 1.2764583662467783,
+        "total_sequential_time_sec": 0.2557084292289989,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.3242853204149268,
+        "final_score": 0.20032649398575264,
+        "total_improvements": 7,
+        "improvement_trials": [
+          1,
+          2,
+          4,
+          19,
+          55,
+          90,
+          176
+        ],
+        "first_improvement": 1,
+        "last_improvement": 176,
+        "deadline_rejections": null
+      }
+    },
+    {
+      "trial_id": 30,
+      "seed": 30,
+      "strategy": "qpf_makespan",
+      "timestamp": "2026-03-13T01:55:42.141453",
+      "mapping": {
+        "CONST-37": "edge0",
+        "CONST-38": "edge0",
+        "READ_TTCLOCK-39": "mid0",
+        "CONST-40": "mid0",
+        "CONST-41": "edge0",
+        "MULT-42": "edge0",
+        "ADD-43": "edge0",
+        "VALUES_TO_TTTIME-44": "mid0",
+        "COPY_TTTIME-45": "edge0",
+        "CONST-46": "pc0",
+        "CONST-47": "pc0",
+        "MULT-48": "mid0",
+        "ADD-49": "edge0",
+        "VALUES_TO_TTTIME-50": "mid0",
+        "COPY_TTTIME-51": "mid0",
+        "CONST-52": "pc0",
+        "mqtt_subscribe_spout-53": "pc0",
+        "blob_download-54": "pc0",
+        "CONST-55": "pc0",
+        "mqtt_subscribe_spout-56": "pc0",
+        "blob_download-57": "pc0",
+        "CONST-58": "edge0",
+        "pred_data_spout-59": "edge0",
+        "senml_parse_pred-60": "edge0",
+        "decision_tree_classify-61": "pc0",
+        "linear_regression_predict-62": "edge0",
+        "block_window_average-63": "mid0",
+        "error_estimation-64": "pc0",
+        "mqtt_publish_pred-65": "pc0",
+        "pred_sink-66": "pc0"
+      },
+      "metrics": {
+        "makespan_sec": 0.21523718875774014,
+        "makespan_ms": 215.23718875774014,
+        "energy_joules": 11.930529677556363,
+        "device_distribution": {
+          "edge0": {
+            "sq_count": 11,
+            "sq_names": [
+              "CONST-37",
+              "CONST-38",
+              "CONST-41",
+              "MULT-42",
+              "ADD-43",
+              "COPY_TTTIME-45",
+              "ADD-49",
+              "CONST-58",
+              "pred_data_spout-59",
+              "senml_parse_pred-60",
+              "linear_regression_predict-62"
+            ]
+          },
+          "mid0": {
+            "sq_count": 7,
+            "sq_names": [
+              "READ_TTCLOCK-39",
+              "CONST-40",
+              "VALUES_TO_TTTIME-44",
+              "MULT-48",
+              "VALUES_TO_TTTIME-50",
+              "COPY_TTTIME-51",
+              "block_window_average-63"
+            ]
+          },
+          "pc0": {
+            "sq_count": 12,
+            "sq_names": [
+              "CONST-46",
+              "CONST-47",
+              "CONST-52",
+              "mqtt_subscribe_spout-53",
+              "blob_download-54",
+              "CONST-55",
+              "mqtt_subscribe_spout-56",
+              "blob_download-57",
+              "decision_tree_classify-61",
+              "error_estimation-64",
+              "mqtt_publish_pred-65",
+              "pred_sink-66"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "edge0": {
+            "contending_sqs": [
+              "eval_pred_CONST-37",
+              "eval_pred_CONST-38",
+              "eval_pred_CONST-41",
+              "eval_pred_CONST-58",
+              "eval_pred_COPY_TTTIME-45",
+              "eval_pred_ADD-49"
+            ],
+            "num_contending": 6,
+            "total_contention_time": 0.025829113924050635
+          },
+          "mid0": {
+            "contending_sqs": [
+              "eval_pred_READ_TTCLOCK-39",
+              "eval_pred_CONST-40",
+              "eval_pred_VALUES_TO_TTTIME-44",
+              "eval_pred_MULT-48"
+            ],
+            "num_contending": 4,
+            "total_contention_time": 0.020395833333333335
+          },
+          "pc0": {
+            "contending_sqs": [
+              "eval_pred_CONST-46",
+              "eval_pred_CONST-47",
+              "eval_pred_CONST-52",
+              "eval_pred_CONST-55",
+              "eval_pred_mqtt_subscribe_spout-56",
+              "eval_pred_mqtt_subscribe_spout-53",
+              "eval_pred_blob_download-57",
+              "eval_pred_blob_download-54"
+            ],
+            "num_contending": 8,
+            "total_contention_time": 0.045997023809523814
+          }
+        },
+        "effective_parallelism": 1.4455526916817787,
+        "total_sequential_time_sec": 0.3111366975587703,
+        "num_sqs": 30,
+        "num_devices_used": 3
+      },
+      "convergence_summary": {
+        "initial_score": 0.3013498798553345,
+        "final_score": 0.21523718875774014,
+        "total_improvements": 6,
+        "improvement_trials": [
+          1,
+          2,
+          3,
+          6,
+          557,
+          926
+        ],
+        "first_improvement": 1,
+        "last_improvement": 926,
+        "deadline_rejections": null
+      }
+    }
+  ]
+}

@@ -27,7 +27,7 @@ from output_functions import get_applied_output_func
 
 
 def run_application_client(name, self_ip, self_port, rtm_ip, rtm_port, timeout,
-                           log_file_name):
+                           log_file_name, device_type=None):
 
     rtm_address = rtm_ip + ":" + str(rtm_port)
 
@@ -37,6 +37,8 @@ def run_application_client(name, self_ip, self_port, rtm_ip, rtm_port, timeout,
                                               [log_file_name])
 
     ens1 = Ensemble.TTEnsemble(log_file_name, name, output_func)
+    if device_type:
+        ens1.set_device_info(device_type=device_type)
     ens1.setup_queues(is_sim=False)
     ens1.setup_physical_processes(network_ip=self_ip,
                                   rx_network_port=self_port,
@@ -90,6 +92,12 @@ def main():
                         '--debug',
                         action='store_true',
                         help='flag whether to show debug information')
+    parser.add_argument(
+        '--device-type',
+        type=str,
+        default=None,
+        help='device type from device_types.yaml (e.g., raspberry_pi_4, jetson_nano). '
+             'Reports to RuntimeManager for deployment spec verification.')
 
     args = parser.parse_args()
     name = args.name
@@ -100,6 +108,7 @@ def main():
     timeout = args.timeout
     is_debug = args.debug
     log_file_name = args.output
+    device_type = args.device_type
 
     DebugLogger.set_base_logger_info()
     if is_debug:
@@ -107,10 +116,7 @@ def main():
 
     input('\n\n\nHit enter to start\n\n')
     run_application_client(name, ip, port, rtm_ip, rtm_port, timeout,
-                           log_file_name)
-
-    print(f"execution finished. program output written to '{log_file_name}'")
-
+                           log_file_name, device_type=device_type)
 
 if __name__ == '__main__':
     main()

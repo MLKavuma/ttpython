@@ -37,19 +37,23 @@ from output_functions import get_applied_output_func
 
 
 def unpack_graph(filename, runtime_adapter=None):
-    inpickle = open(filename, 'rb')
-    graph = pickle.load(inpickle)
+    with open(filename, 'rb') as inpickle:
+        graph = pickle.load(inpickle)
     # Set up runtime adapter if enabled
     if runtime_adapter == "pending":
         adapter_instance = RuntimeAdapter()
         runtime_adapter = adapter_instance
-    assert isinstance(graph, Graph.TTGraph)
+    # Accept TTGraph (single app) or CombinedGraph (multi-app)
+    is_combined = hasattr(graph, 'is_combined_graph') and graph.is_combined_graph()
+    if not isinstance(graph, Graph.TTGraph) and not is_combined:
+        raise ValueError(
+            f'Pickle must contain a TTGraph or CombinedGraph, got {type(graph)}')
     return graph, runtime_adapter 
 
 
 # TODO: input values should be modifiable by the user.
 # What format should this be in? perhaps JSON? {input: val}
-def send_input_tokens(graph: Graph.TTGraph,
+def send_input_tokens(graph,
                       logger,
                       runtime_manager: RuntimeManager.TTRuntimeManager,
                       inputs: Optional[Dict[str, Any]] = None):
@@ -81,7 +85,10 @@ def run_application_rtm(name,
                         in_jupyter=False,
                         is_multi_app=False,        # New parameter
                         priorities=None,           # New parameter (internal use only)
-                        app_ids=None):             # New parameter
+                        app_ids=None,              # New parameter
+                        strategy='qpf',            # Placement strategy
+                        objective='makespan',      # QPF optimization objective
+                        forced_mapping=None):      # Pre-computed mapping from --mapping
     # Check for runtime adaptation flag
     runtime_adapter = None
     if '--enable-adaptation' in sys.argv:
@@ -113,7 +120,7 @@ def run_application_rtm(name,
                     'to connect... hit enter\n\n', subscription_time, ' ')
 
         if is_multi_app:
-            # Multi-app deployment
+            # Multi-app deployment (separate pickle files)
             graphs = []
             for file_path in pickled_graph_file_paths:
                 graph, runtime_adapter = unpack_graph(file_path, runtime_adapter)
@@ -122,20 +129,34 @@ def run_application_rtm(name,
             print(f"Deploying {len(graphs)} applications: {app_ids}")
             instantiate_graphs_msg = Message(
                 RuntimeMsg.InstantiateAndMapMultipleGraphs,
-                (graphs, priorities, app_ids),  # priorities auto-generated
+                (graphs, priorities, app_ids),
                 Recipient.ProcessRuntimeManager)
             rtm.send_to_runtime(instantiate_graphs_msg)
             
             time.sleep(2)
-            # Send input tokens for each graph
             for graph in graphs:
                 send_input_tokens(graph, logger, rtm)
         else:
-            # Single-app deployment (original behavior)
+            # Single file — could be TTGraph or CombinedGraph
             graph, runtime_adapter = unpack_graph(pickled_graph_file_paths[0], runtime_adapter)
-            instantiate_graph_msg = Message(RuntimeMsg.InstantiateAndMapGraph,
-                                            graph, Recipient.ProcessRuntimeManager)
-            rtm.send_to_runtime(instantiate_graph_msg)
+            
+            is_combined = hasattr(graph, 'is_combined_graph') and graph.is_combined_graph()
+            if is_combined:
+                print(f"Deploying CombinedGraph: {graph.graph_name} "
+                      f"({len(graph.app_ids)} apps)")
+                rtm.instantiate_combined_graph(
+                    graph,
+                    deployment_config={
+                        'strategy': strategy,
+                        'objective': objective,
+                        'trials': 1000
+                    })
+            else:
+                deploy_metadata = {'strategy': strategy, 'objective': objective}
+                instantiate_graph_msg = Message(RuntimeMsg.InstantiateAndMapGraph,
+                                                (graph, forced_mapping, deploy_metadata),
+                                                Recipient.ProcessRuntimeManager)
+                rtm.send_to_runtime(instantiate_graph_msg)
 
             time.sleep(2)
             send_input_tokens(graph, logger, rtm)
@@ -212,9 +233,34 @@ def main():
         default=None,
         help='application IDs for multiple apps. '
              'Must match number of files if provided. Defaults to [app_0, app_1, ...]')
+    parser.add_argument(
+        '--strategy',
+        type=str,
+        choices=['qpf', 'static', 'random', 'trivial'],
+        default='qpf',
+        help='placement strategy (default: qpf)')
+    parser.add_argument(
+        '--objective',
+        type=str,
+        choices=['makespan', 'energy'],
+        default='makespan',
+        help='optimization objective for QPF strategy (default: makespan). '
+             'Ignored for non-QPF strategies.')
+    parser.add_argument(
+        '--mapping',
+        type=str,
+        default=None,
+        help='Path to pre-computed mapping JSON file from runtime_validation.py. '
+             'Deploys this exact placement instead of computing one at runtime.')
+    parser.add_argument(
+        '--run-label',
+        type=str,
+        default=None,
+        help='Label for this run (e.g. eval_etl_qpf_makespan). '
+             'Exported as TTPYTHON_RUN_LABEL env var for structured sink logging.')
 
     args = parser.parse_args()
-    file_paths = args.files  # Changed from args.file to args.files
+    file_paths = args.files
     ip = args.ip
     port = int(args.port)
     timeout = args.timeout
@@ -224,17 +270,30 @@ def main():
     subscription_time = args.sub_time
     in_jupyter = args.jupyter_compat
     app_ids = args.app_ids
+    strategy = args.strategy
+    objective = args.objective
 
-    # get partially applied output function
-    output_func_args = output_list[1:]
-    output_func_name = output_list[0]
-    applied_func = get_applied_output_func(output_func_name, output_func_args)
+    # Load pre-computed mapping if provided
+    forced_mapping = None
+    if args.mapping:
+        import json as _json
+        with open(args.mapping) as _f:
+            mapping_data = _json.load(_f)
+        forced_mapping = mapping_data.get('mapping', {})
+        strategy = mapping_data.get('strategy', strategy)
+        print(f"Using pre-computed mapping from: {args.mapping}")
+        print(f"  Strategy: {strategy}, SQs: {len(forced_mapping)}")
+        for sq, dev in sorted(forced_mapping.items()):
+            print(f"    {sq} -> {dev}")
 
-    run_application_rtm(name, file_paths, ip, port, applied_func, log_file_name,
-                        logger, timeout, subscription_time, in_jupyter, 
-                        is_multi_app, priorities, app_ids)
+    # Export env vars for structured sink logging
+    if args.run_label:
+        os.environ['TTPYTHON_RUN_LABEL'] = args.run_label
+    if args.mapping:
+        os.environ['TTPYTHON_PREDICTED_MS'] = str(
+            mapping_data.get('predicted_makespan_ms', 0))
 
-    logger = DebugLogger.get_logger(name)
+    name = 'runtime_manager'
 
     DebugLogger.set_base_logger_info()
     if debug_level is logging.DEBUG:
@@ -242,8 +301,26 @@ def main():
     elif debug_level is not logging.INFO:
         DebugLogger.set_base_logger_profiling()
 
-    run_application_rtm(name, file_path, ip, port, applied_func, log_file_name,
-                        logger, timeout, subscription_time, in_jupyter)
+    logger = DebugLogger.get_logger(name)
+
+    # get partially applied output function
+    output_func_args = output_list[1:]
+    output_func_name = output_list[0]
+    applied_func = get_applied_output_func(output_func_name, output_func_args)
+
+    # Determine multi-app mode: multiple files = separate apps
+    is_multi_app = len(file_paths) > 1
+    priorities = None
+    if is_multi_app:
+        if app_ids is None:
+            app_ids = [f'app_{i}' for i in range(len(file_paths))]
+        elif len(app_ids) != len(file_paths):
+            parser.error(f"--app-ids count ({len(app_ids)}) must match file count ({len(file_paths)})")
+
+    run_application_rtm(name, file_paths, ip, port, applied_func, log_file_name,
+                        logger, timeout, subscription_time, in_jupyter,
+                        is_multi_app, priorities, app_ids, strategy, objective,
+                        forced_mapping)
 
     print("runtime shutdown. program output using "
           f"output function '{output_func_name}'")

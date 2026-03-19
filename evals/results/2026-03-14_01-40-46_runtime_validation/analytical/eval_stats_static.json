@@ -1,0 +1,113 @@
+{
+  "workload": "eval_stats",
+  "strategy": "static",
+  "aggregate": {
+    "workload": "eval_stats",
+    "strategy": "static",
+    "is_deterministic": true,
+    "num_trials": 1,
+    "makespan_ms": {
+      "mean": 510.9928804326812,
+      "median": 510.9928804326812,
+      "std": 0.0,
+      "min": 510.9928804326812,
+      "max": 510.9928804326812
+    },
+    "energy_joules": {
+      "mean": 10.696452827562716,
+      "median": 10.696452827562716,
+      "std": 0.0,
+      "min": 10.696452827562716,
+      "max": 10.696452827562716
+    },
+    "contention_devices_mean": 1,
+    "effective_parallelism_mean": 0.9980274010879633,
+    "devices_used_mean": 2
+  },
+  "trials": [
+    {
+      "trial_id": 1,
+      "seed": 1,
+      "strategy": "static",
+      "timestamp": "2026-03-14T01:14:08.506683",
+      "mapping": {
+        "CONST-19": "edge0",
+        "READ_TTCLOCK-20": "edge0",
+        "CONST-21": "edge0",
+        "CONST-22": "edge0",
+        "MULT-23": "edge0",
+        "ADD-24": "edge0",
+        "VALUES_TO_TTTIME-25": "edge0",
+        "COPY_TTTIME-26": "edge0",
+        "CONST-27": "edge0",
+        "stats_spout-28": "edge0",
+        "parse_project-29": "edge0",
+        "bloom_filter_check-30": "edge0",
+        "kalman_filter-31": "edge0",
+        "simple_linear_regression-32": "edge0",
+        "second_order_moment-33": "edge0",
+        "distinct_approx_count-34": "edge0",
+        "mqtt_publish_stats-35": "mid0",
+        "stats_sink-36": "mid0"
+      },
+      "metrics": {
+        "makespan_sec": 0.5109928804326812,
+        "makespan_ms": 510.9928804326812,
+        "energy_joules": 10.696452827562716,
+        "device_distribution": {
+          "edge0": {
+            "sq_count": 16,
+            "sq_names": [
+              "CONST-19",
+              "READ_TTCLOCK-20",
+              "CONST-21",
+              "CONST-22",
+              "MULT-23",
+              "ADD-24",
+              "VALUES_TO_TTTIME-25",
+              "COPY_TTTIME-26",
+              "CONST-27",
+              "stats_spout-28",
+              "parse_project-29",
+              "bloom_filter_check-30",
+              "kalman_filter-31",
+              "simple_linear_regression-32",
+              "second_order_moment-33",
+              "distinct_approx_count-34"
+            ]
+          },
+          "mid0": {
+            "sq_count": 2,
+            "sq_names": [
+              "mqtt_publish_stats-35",
+              "stats_sink-36"
+            ]
+          }
+        },
+        "contention_devices": 1,
+        "contention_info": {
+          "edge0": {
+            "contending_sqs": [
+              "eval_stats_CONST-19",
+              "eval_stats_CONST-21",
+              "eval_stats_CONST-22",
+              "eval_stats_CONST-27",
+              "eval_stats_READ_TTCLOCK-20",
+              "eval_stats_MULT-23",
+              "eval_stats_distinct_approx_count-34",
+              "eval_stats_second_order_moment-33",
+              "eval_stats_kalman_filter-31",
+              "eval_stats_simple_linear_regression-32"
+            ],
+            "num_contending": 10,
+            "total_contention_time": 0.3628259493670886
+          }
+        },
+        "effective_parallelism": 0.9980274010879633,
+        "total_sequential_time_sec": 0.5099848964326812,
+        "num_sqs": 18,
+        "num_devices_used": 2
+      }
+    }
+  ]
+}

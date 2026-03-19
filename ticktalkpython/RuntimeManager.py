@@ -137,43 +137,31 @@ class TTRuntimeManager(ABC):
             Recipient.ProcessRuntimeManager)
         self.send_to_runtime(graph_msg)
 
-    def instantiate_and_map_graphs(self, graphs, priorities, app_ids=None):
+    def instantiate_and_map_graphs(self, graphs, app_ids=None):
         '''
         Signal the runtime manager process to instantiate multiple graphs for
-        execution with specified priorities. This enables multi-application
-        deployment where multiple TTGraphs compete for shared device resources.
+        execution. This enables multi-application deployment where multiple
+        TTGraphs share device resources via multitenancy.
 
         :param graphs: List of TTGraph objects representing multiple TTPython programs
-
-        :param priorities: List of integer priorities (higher value = higher priority)
-                          Must have same length as graphs. Used for coordinated placement.
 
         :param app_ids: Optional list of application identifiers (strings).
                        If None, will auto-generate as "app_0", "app_1", etc.
                        Must have same length as graphs if provided.
 
         :type graphs: List[TTGraph]
-        :type priorities: List[int]
         :type app_ids: Optional[List[str]]
         '''
-        # Validate inputs
-        if len(graphs) != len(priorities):
-            raise ValueError(f"Number of graphs ({len(graphs)}) must match "
-                           f"number of priorities ({len(priorities)})")
-        
         if app_ids is not None and len(app_ids) != len(graphs):
             raise ValueError(f"Number of app_ids ({len(app_ids)}) must match "
                            f"number of graphs ({len(graphs)})")
         
-        # Generate app_ids if not provided
         if app_ids is None:
             app_ids = [f"app_{i}" for i in range(len(graphs))]
         
-        # Create message with multi-graph payload
-        # Payload format: (graphs, priorities, app_ids)
         multi_graph_msg = Message(
             RuntimeMsg.InstantiateAndMapMultipleGraphs,
-            (graphs, priorities, app_ids),
+            (graphs, app_ids),
             Recipient.ProcessRuntimeManager)
         self.send_to_runtime(multi_graph_msg)
 
@@ -189,7 +177,7 @@ class TTRuntimeManager(ABC):
         :type graph: TTGraph
         
         :param app_config: Application configuration
-                          {'app_id': str, 'priority': int, 'shareable': bool, 'criticality': str}
+                      {'app_id': str}
         :type app_config: dict
         '''
         deploy_msg = Message(
@@ -221,11 +209,13 @@ class TTRuntimeManager(ABC):
         :type combined_graph: CombinedGraph
         
         :param deployment_config: Optional configuration dict
-                                  {'objective': 'makespan'|'energy', 'trials': int}
+                                  {'strategy': 'qpf'|'static'|...,
+                                   'objective': 'makespan'|'energy',
+                                   'trials': int}
         :type deployment_config: dict
         """
         if deployment_config is None:
-            deployment_config = {'objective': 'makespan', 'trials': 1000}
+            deployment_config = {'strategy': 'qpf', 'objective': 'makespan', 'trials': 1000}
         
         deploy_msg = Message(
             RuntimeMsg.InstantiateAndMapCombinedGraph,
@@ -381,6 +371,7 @@ class TTRuntimeManagerProcess():
         self.deployment_spec = {}            # Design-time: Expected devices from YAML {device_id: DeviceSpec dict}
         self.pending_graphs = {}             # Graphs waiting for devices {graph_name: (graph, mapping, metadata)}
         self.instantiated_graphs = {}
+        self.pending_inputs = {}             # Input tokens waiting for graph deployment {graph_name: (graph, input_dict)}
         self.deployed_port_wiring = {}       # {graph_name: {sq_name: [port_info]}} - frozen at deployment
         self.inactive_sqs = {}               # {graph_name: set(sq_name)} - SQs in graceful degradation
         
@@ -452,10 +443,10 @@ class TTRuntimeManagerProcess():
         }
 
         # ========== MULTI-APPLICATION COORDINATION ==========
-        self.applications = {}               # {app_id: {'graph': TTGraph, 'priority': int, 'mapped_sqs': dict}}
-        self.device_allocations = {}         # {device_id: {'app_id': str, 'shareable': bool, 'sqs': list}}
+        self.applications = {}               # {app_id: {'graph': TTGraph, 'mapped_sqs': dict}}
+        self.device_allocations = {}         # {device_id: {'apps': {app_id: [sq_names]}}}
         self.pending_apps = []               # Apps waiting for resources
-        self.app_configs = {}                # {app_id: {'priority': int, 'shareable': bool, 'criticality': str}}
+        self.app_configs = {}                # {app_id: {'graph': TTGraph}}
         self.app_states = {}                 # {app_id: 'ACTIVE' | 'TERMINATED'}
         
         # ========== RESOURCE LEDGER ==========
@@ -466,9 +457,6 @@ class TTRuntimeManagerProcess():
         self.device_runtime_state = {}       # {device_name: {concurrent_capacity, supports_timeslicing, ...}}
         self.multitenancy_scenarios = {}     # {device_name: {sq_id: {offset, duration}}}
         
-        # Coordination policies
-        self.urgency_weights = {'priority': 0.4, 'criticality': 0.6}
-        self.preemption_threshold = 0.8
 
         # ========== DEVICE PROFILE AND CATALOG INTEGRATION ==========
         # Load only the universal device types catalog at init time.
@@ -597,8 +585,8 @@ class TTRuntimeManagerProcess():
                 char_data = {'criticality': 'normal'}
                 if hasattr(sq, 'criticality'):
                     char_data['criticality'] = sq.criticality
-                if hasattr(sq, 'embedded_characterization'):
-                    char_data.update(sq.embedded_characterization)
+                if hasattr(sq, 'execution_time_estimates'):
+                    char_data['execution_time_estimates'] = sq.execution_time_estimates
                 characterization_data[sq.sq_name] = char_data
             
             self.runtime_adapter = RuntimeAdapter(
@@ -969,8 +957,9 @@ class TTRuntimeManagerProcess():
             self.output_func(msg)
 
         elif msg_type == RuntimeMsg.DeviceHeartbeat:
-            # Handle device heartbeat
-            device_id = msg.payload
+            # Handle device heartbeat - payload is a dict with device status info
+            heartbeat_data = msg.payload
+            device_id = heartbeat_data.get('device_id') if isinstance(heartbeat_data, dict) else heartbeat_data
             self.device_heartbeats[device_id] = time.time()
             self.logger.debug(f"Heartbeat received from {device_id}")
 
@@ -1023,7 +1012,7 @@ class TTRuntimeManagerProcess():
             # Extract strategy from metadata if provided
             requested_strategy = None
             metadata = {}
-            if len(msg.payload) >= 3 and isinstance(msg.payload[2], dict):
+            if isinstance(msg.payload, tuple) and len(msg.payload) >= 3 and isinstance(msg.payload[2], dict):
                 metadata = msg.payload[2]
                 requested_strategy = metadata.get('strategy')
 
@@ -1055,10 +1044,43 @@ class TTRuntimeManagerProcess():
             elif requested_strategy == 'trivial':
                 self.logger.info("Using trivial mapping")
                 mapped_sqs = Mapper.TTMapper.trivial_mapping(graph, available_for_mapping[0])
+            elif requested_strategy == 'qpf' or (requested_strategy is None and self.deployment_spec):
+                # QPF: explicitly requested via CLI, or default when deployment_spec exists
+                objective = metadata.get('objective', 'makespan')
+                self.logger.info(f"Using QPF optimization (objective={objective})")
+                try:
+                    from . import SmartMapper as SM
+                    from .UnifiedGraph import UnifiedPlacementGraph
+                    
+                    applications = {graph.graph_name: {'graph': graph}}
+                    ensembles = {ens.name: ens for ens in available_for_mapping}
+                    
+                    unified = UnifiedPlacementGraph(applications, ensembles)
+                    mapper = SM.SmartMapper(unified)
+                    mapped_sqs = mapper.optimize(objective=objective, trials=1000)
+                    
+                    if not mapped_sqs:
+                        raise ValueError("QPF returned empty mapping")
+                    
+                    requested_strategy = 'qpf'
+                    self.placement_alternatives = getattr(mapper, 'placement_alternatives', {})
+                    self.optimization_objective = objective
+                    self.logger.info(f"QPF optimization complete: {len(mapped_sqs)} SQs mapped")
+                except Exception as e:
+                    self.logger.warning(f"QPF optimization failed ({e}), falling back to static")
+                    mapped_sqs = Mapper.static_mapping(graph, available_for_mapping)
+                    requested_strategy = 'static'
             else:
                 self.logger.info("Using static mapping")
                 mapped_sqs = Mapper.static_mapping(graph, available_for_mapping)
                 requested_strategy = 'static'
+
+            # Populate metadata with resolved strategy for downstream consumers
+            # (pending_graphs, _execute_graph_deployment, RuntimeAdapter)
+            metadata['strategy'] = requested_strategy
+            if requested_strategy == 'qpf':
+                metadata['placement_alternatives'] = getattr(self, 'placement_alternatives', {})
+                metadata['objective'] = getattr(self, 'optimization_objective', 'makespan')
 
             # Check if all required devices have joined
             required_devices = set(mapped_sqs.values())
@@ -1075,6 +1097,29 @@ class TTRuntimeManagerProcess():
             
             mapped_ports = Mapper.generate_mapping(graph, mapped_sqs)
             self.logger.debug(f'Mapped Ports: {mapped_ports}')
+
+            # Single-app contention detection: parallel branches (fork-join)
+            # may place multiple SQs on the same device with overlapping
+            # execution windows. Detect and generate allocation_metadata.
+            app_id = graph.graph_name or 'default'
+            try:
+                from . import SmartMapper as SM
+                contention_mapper = SM.SmartMapper(None)
+                contention_scenarios = contention_mapper.detect_single_app_contention(
+                    graph, mapped_sqs,
+                    device_profile_manager=self.device_profile_manager
+                )
+                if contention_scenarios:
+                    self.multitenancy_scenarios = contention_scenarios
+                    # Attempt concurrent upgrade (uses device_runtime_state)
+                    single_app_mappings = {app_id: mapped_sqs}
+                    self._upgrade_all_devices_to_concurrent_if_possible(single_app_mappings)
+                    self.logger.info(f"Single-app contention analysis: "
+                                   f"{len(contention_scenarios)} devices with contention")
+            except Exception as e:
+                self.logger.warning(f"Single-app contention detection failed: {e}")
+                import traceback
+                self.logger.debug(traceback.format_exc())
 
             # distribute the clocks to each ensemble. This is before sending SQs
             # because the SQ instantiation process often searches for a clock
@@ -1121,15 +1166,19 @@ class TTRuntimeManagerProcess():
                 ensemble_name = mapped_sqs[this_sq.sq_name]
                 self.logger.debug(f'sending SQ {this_sq} to {ensemble_name}')
 
+                # Get allocation metadata (None if SQ has no contention)
+                allocation_metadata = self._get_allocation_metadata(
+                    app_id, this_sq.sq_name, ensemble_name)
+
                 msg_instatiate_sync = Message(
                     SyncMsg.InstantiateSQ, this_sq.generate_runtime_sqsync(),
                     Recipient.ProcessInputTokens)
                 msg_instantiate_execute = Message(ExecuteMsg.InstantiateSQ,
-                                                  (TTSQExecute(this_sq), None),
+                                                  (TTSQExecute(this_sq), allocation_metadata),
                                                   Recipient.ProcessExecute)
                 msg_instantiate_forwarding = Message(
                     NetMsg.InstantiateSQ,
-                    (this_sq.sq_name, mapped_ports[this_sq]),
+                    (this_sq.sq_name, mapped_ports[this_sq], allocation_metadata),
                     Recipient.ProcessNetwork)
 
                 network_payload = (ensemble_name, [
@@ -1179,24 +1228,20 @@ class TTRuntimeManagerProcess():
 
         elif msg_type == RuntimeMsg.InstantiateAndMapMultipleGraphs:
             # Batch deployment of multiple applications
-            graphs, priorities, app_ids = msg.payload
+            graphs, app_ids = msg.payload
             
             self.logger.info(f'Batch deploying {len(graphs)} applications: {app_ids}')
             
             # Build app_configs from inputs
             app_configs = {}
-            for i, (graph, priority, app_id) in enumerate(zip(graphs, priorities, app_ids)):
+            for i, (graph, app_id) in enumerate(zip(graphs, app_ids)):
                 assert isinstance(graph, TTGraph), f'Graph {i} should be a TTGraph'
                 
                 app_configs[app_id] = {
                     'graph': graph,
-                    'priority': priority,
-                    'shareable': False,
-                    'criticality': 'normal',
-                    'hyperperiod': graph.hyperperiod
                 }
                 
-                self.logger.debug(f"App {app_id}: hyperperiod={graph.hyperperiod}ms")
+                self.logger.debug(f"App {app_id}: graph={graph.graph_name}")
             
             # Store for later use
             self.app_configs.update(app_configs)
@@ -1224,7 +1269,7 @@ class TTRuntimeManagerProcess():
                 from .UnifiedGraph import UnifiedPlacementGraph
                 
                 # Build unified graph with available devices
-                unified_apps = {app_id: {'graph': cfg['graph'], 'priority': cfg['priority']} 
+                unified_apps = {app_id: {'graph': cfg['graph']} 
                                for app_id, cfg in app_configs.items()}
                 ensemble_dict = {ens.name: ens for ens in available_ensemble_infos}
                 unified_graph = UnifiedPlacementGraph(unified_apps, ensemble_dict)
@@ -1327,11 +1372,11 @@ class TTRuntimeManagerProcess():
                 self.logger.error("Payload is not a CombinedGraph - use InstantiateAndMapGraph instead")
                 return
             
-            # Load deployment spec from the combined graph
+            # Load deployment spec
             if not self.deployment_spec:
                 self._load_deployment_spec_from_graph(combined_graph)
             
-            # Get available devices
+            # converts those specs into TTEnsembleInfo objects that SmartMapper can work with 
             if self.deployment_spec:
                 available_ensemble_infos = self._spec_to_ensemble_info(self.deployment_spec)
             elif self.connected_ensembles:
@@ -1340,32 +1385,48 @@ class TTRuntimeManagerProcess():
                 self.logger.error("No devices available for CombinedGraph deployment")
                 return
             
-            # Optimize globally using SmartMapper
-            try:
-                from . import SmartMapper as SM
-                
-                mapper = SM.SmartMapper(None)  # UnifiedGraph built internally
-                flat_mapping, app_mappings = mapper.optimize_combined_graph(
-                    combined_graph,
-                    available_ensemble_infos,
-                    objective=deployment_config.get('objective', 'makespan'),
-                    trials=deployment_config.get('trials', 1000),
-                    device_profile_manager=self.device_profile_manager
-                )
-                
-                deployment_strategy = 'qpf_combined'
-                
-                # Retrieve multitenancy scenarios
-                if hasattr(mapper, 'multitenancy_scenarios'):
-                    self.multitenancy_scenarios = mapper.multitenancy_scenarios
-                    self.logger.info(f"Retrieved {len(self.multitenancy_scenarios)} multitenancy scenarios")
-                
-            except Exception as e:
-                self.logger.warning(f"CombinedGraph QPF failed ({e}), using static fallback")
-                import traceback
-                self.logger.debug(traceback.format_exc())
-                
-                # Static fallback
+            # Determine strategy and objective from deployment config
+            requested_strategy = deployment_config.get('strategy', 'qpf')
+            objective = deployment_config.get('objective', 'makespan')
+            placement_alternatives = {}
+
+            # CombinedGraph only supports QPF and static strategies
+            if requested_strategy in ('random', 'trivial'):
+                self.logger.warning(
+                    f"Strategy '{requested_strategy}' not supported for CombinedGraph, "
+                    f"falling back to static")
+                requested_strategy = 'static'
+
+            if requested_strategy == 'qpf':
+                # QPF optimization
+                try:
+                    from . import SmartMapper as SM
+                    
+                    mapper = SM.SmartMapper(None)  # UnifiedGraph built internally
+                    flat_mapping, app_mappings = mapper.optimize_combined_graph(
+                        combined_graph,
+                        available_ensemble_infos,
+                        objective=objective,
+                        trials=deployment_config.get('trials', 1000),
+                        device_profile_manager=self.device_profile_manager
+                    )
+                    
+                    deployment_strategy = 'qpf'
+                    placement_alternatives = getattr(mapper, 'placement_alternatives', {})
+                    
+                    # Retrieve multitenancy scenarios
+                    if hasattr(mapper, 'multitenancy_scenarios'):
+                        self.multitenancy_scenarios = mapper.multitenancy_scenarios
+                        self.logger.info(f"Retrieved {len(self.multitenancy_scenarios)} multitenancy scenarios")
+                    
+                except Exception as e:
+                    self.logger.warning(f"CombinedGraph QPF failed ({e}), using static fallback")
+                    import traceback
+                    self.logger.debug(traceback.format_exc())
+                    requested_strategy = 'static'  # Fall through to static below
+
+            if requested_strategy != 'qpf':
+                # Static fallback (explicit or after QPF failure)
                 flat_mapping = {}
                 for sq in combined_graph.sqs:
                     constraints = getattr(sq, 'constraints', []) or []
@@ -1377,7 +1438,7 @@ class TTRuntimeManagerProcess():
                         flat_mapping[sq.sq_name] = RUNTIME_MANAGER_ENSEMBLE_NAME
                 
                 app_mappings = combined_graph.decompose_mapping(flat_mapping)
-                deployment_strategy = 'static_combined'
+                deployment_strategy = 'static'
             
             # Store app configs
             for app_id in combined_graph.app_ids:
@@ -1398,6 +1459,8 @@ class TTRuntimeManagerProcess():
                     'strategy': deployment_strategy,
                     'flat_mapping': flat_mapping,
                     'app_mappings': app_mappings,
+                    'placement_alternatives': placement_alternatives,
+                    'objective': objective,
                 }
                 self.pending_graphs[combined_graph.graph_name] = (combined_graph, flat_mapping, metadata)
                 return
@@ -1405,7 +1468,9 @@ class TTRuntimeManagerProcess():
             # Deploy the combined graph
             self._deploy_combined_graph(
                 combined_graph, flat_mapping, app_mappings,
-                deployment_strategy=deployment_strategy
+                deployment_strategy=deployment_strategy,
+                placement_alternatives=placement_alternatives,
+                optimization_objective=objective
             )
 
         elif msg_type == RuntimeMsg.DeployApp:
@@ -1423,12 +1488,7 @@ class TTRuntimeManagerProcess():
             placed = self._try_place_app(app_id, app_config)
             
             if not placed:
-                # Check if high criticality - will be handled at next interval
-                criticality = app_config.get('criticality', 'normal')
-                if criticality == 'safety_critical':
-                    self.logger.info(f'High-criticality app {app_id} queued for preemption at next interval')
-                else:
-                    self.logger.info(f'App {app_id} queued, waiting for resources')
+                self.logger.info(f'App {app_id} queued, waiting for resources')
                 
                 self.pending_apps.append({
                     'app_id': app_id,
@@ -1449,14 +1509,25 @@ class TTRuntimeManagerProcess():
             # a dictionary whose keys are input-arc symbols and values are
             # initial token values.
             graph = msg.payload[0]
-            assert isinstance(graph, TTGraph)
+            is_combined = hasattr(graph, 'is_combined_graph') and graph.is_combined_graph()
+            assert isinstance(graph, TTGraph) or is_combined, (
+                f'Graph should be a TTGraph or CombinedGraph, got {type(graph)}')
             input_dict = msg.payload[1]
             graph_name = graph.graph_name
 
             graph_data = self.instantiated_graphs.get(graph_name)
             if graph_data is None:
-                self.logger.error(f"Graph {graph_name} not found in instantiated_graphs")
-                return
+                if graph_name in self.pending_graphs:
+                    self.pending_inputs[graph_name] = (graph, input_dict)
+                    self.logger.info(
+                        f"Graph '{graph_name}' not yet deployed — "
+                        f"queuing input tokens for delivery after deployment")
+                    return
+                else:
+                    self.logger.error(
+                        f"Graph {graph_name} not found in instantiated_graphs "
+                        f"or pending_graphs")
+                    return
             _, mapping = graph_data
 
             self.logger.info(
@@ -1561,8 +1632,13 @@ class TTRuntimeManagerProcess():
 
             # Get current mapping from all instantiated graphs and perform adaptation
             for graph_name, (graph, current_mapping) in self.instantiated_graphs.items():
-                # Check if failed device has any tasks from this graph
-                affected_sqs = [sq for sq, device in current_mapping.items() if device == failed_device]
+                # Filter synthetic SQs — no runtime representation, cannot migrate
+                synthetic_sqs = {'SUPER_TRIGGER', 'BARRIER_JOIN'}
+                adaptable_mapping = {sq: dev for sq, dev in current_mapping.items()
+                                    if sq not in synthetic_sqs}
+
+                # Check if failed device has any real tasks from this graph
+                affected_sqs = [sq for sq, device in adaptable_mapping.items() if device == failed_device]
                 
                 if not affected_sqs:
                     continue
@@ -1572,7 +1648,7 @@ class TTRuntimeManagerProcess():
                 # Call RuntimeAdapter's on_device_failure
                 new_mapping = self.runtime_adapter.on_device_failure(
                     failed_device=failed_device,
-                    current_mapping=current_mapping,
+                    current_mapping=adaptable_mapping,
                     available_topology=self.connected_ensembles,
                     device_states=self.device_states
                 )
@@ -1586,8 +1662,12 @@ class TTRuntimeManagerProcess():
                 # Redistribute SQs to new devices
                 self._redistribute_sqs_after_failure(failed_device, new_mapping)
                 
-                # Update stored mapping
-                self.instantiated_graphs[graph_name] = (graph, dict(new_mapping))
+                # Merge synthetic SQs back for structural metadata
+                full_mapping = dict(new_mapping)
+                for sq, dev in current_mapping.items():
+                    if sq in synthetic_sqs:
+                        full_mapping[sq] = dev
+                self.instantiated_graphs[graph_name] = (graph, full_mapping)
             
             self.logger.info(f"Successfully handled {failed_device} failure")
 
@@ -1621,7 +1701,6 @@ class TTRuntimeManagerProcess():
         # Check coordination (pending apps, preemption) at coordination intervals
         if current_time - self.last_coordination_check >= self.coordination_interval:
             self._process_pending_apps()
-            self._check_pending_high_criticality()
             self.last_coordination_check = current_time
 
     def _validate_qpf_mapping(self, graph, qpf_mapping):
@@ -1693,18 +1772,22 @@ class TTRuntimeManagerProcess():
                 self.logger.warning(f"SQ '{sq_name}' not found in graph")
                 return None
             
-            # Check constraints if they exist
+            # Check constraints using TTPython's own Query system
             if hasattr(sq, 'constraints') and sq.constraints:
-                for constraint_key, constraint_value in sq.constraints.items():
-                    if constraint_key == 'has_gpu' and constraint_value:
-                        if not device_spec.get('has_gpu', False):
-                            self.logger.warning(
-                                f"SQ '{sq_name}' requires GPU but device '{device_name}' "
-                                f"(type: {device_spec['type']}) has no GPU"
-                            )
-                            return None
-                    
-                    # Add more constraint checks as needed
+                from .Query import TTQuery, QueryOp, TTEnsembleInfo
+                device_spec_obj = self.deployment_spec[device_name]
+                components = device_spec_obj.get('components', {}) if isinstance(device_spec_obj, dict) else {}
+                ens_info = TTEnsembleInfo(
+                    name=device_name,
+                    address="127.0.0.1:5000",
+                    components=components
+                )
+                query = TTQuery(sq.constraints, QueryOp.AND)
+                if not query.test(ens_info):
+                    self.logger.warning(
+                        f"SQ '{sq_name}' constraints not satisfied by device '{device_name}'"
+                    )
+                    return None
             
             validated_mapping[sq_name] = device_name
         
@@ -1768,7 +1851,7 @@ class TTRuntimeManagerProcess():
         # Collect identifying information from ensemble
         id_components = [
             ensemble_info.name,                                    # Human-assigned name
-            ensemble_info.network_address or 'no-network-addr',   # IP address
+            str(ensemble_info.address) if ensemble_info.address else 'no-network-addr',
             str(ensemble_info.components.get('type', 'unknown')), # Device type from catalog
             str(ensemble_info.components.get('mac_address', platform.node())), # Hardware identifier
             str(ensemble_info.components.get('serial_number', 'no-serial'))    # Hardware serial if available
@@ -1800,7 +1883,7 @@ class TTRuntimeManagerProcess():
                 'join_time': current_time,
                 'last_heartbeat_time': current_time,
                 'device_type': ensemble_info.components.get('type', 'unknown'),
-                'network_address': ensemble_info.network_address,
+                'network_address': str(ensemble_info.address) if ensemble_info.address else None,
                 'reliability_score': 1.0,  # 1.0 = perfect, 0.0 = completely unreliable
                 'failure_timestamps': []   # Full history of failure times
             }
@@ -2171,7 +2254,7 @@ class TTRuntimeManagerProcess():
             
         # Sort by criticality and benefit
         sorted_candidates = sorted(migration_candidates, 
-                                key=lambda x: (x['criticality_priority'], x['benefit']), 
+                                key=lambda x: (x['criticality_order'], x['benefit']), 
                                 reverse=True)
 
         # Migrate one task at a time with monitoring
@@ -2195,19 +2278,31 @@ class TTRuntimeManagerProcess():
         """
         Enhanced device joining with deployment spec validation.
         
-        This handles both:
-        1. Pre-declared devices (in deployment.yaml) that are now physically connecting
-        2. Dynamic devices (not in deployment.yaml) joining at runtime
+        This handles three cases:
+        1. The RuntimeManager itself joining (coordinator, not a worker device)
+        2. Pre-declared devices (in deployment.yaml) that are now physically connecting
+        3. Dynamic devices (not in deployment.yaml) joining at runtime
         """
         device_name = ensemble_info.name
         
-        # Check if this device was pre-declared in deployment spec
+        # Case 1: RuntimeManager self-join — coordinator, not a worker device.
+        # Just add to routing table. The RTM never gets SQs mapped to it and
+        # its ensemble uses the original Component list (not the enhanced dict),
+        # so it must not go through device validation.
+        if device_name == RUNTIME_MANAGER_ENSEMBLE_NAME:
+            self.logger.info(f"RuntimeManager '{device_name}' joining (coordinator)")
+            self.connected_ensembles[device_name] = ensemble_info
+            self._add_to_routing_table(ensemble_info)
+            return True
+        
+        # Case 2: Pre-declared device from deployment.yaml
         if device_name in self.deployment_spec:
             self.logger.info(f"Pre-declared device '{device_name}' physically connecting")
             return self._handle_predeclared_device_joining(ensemble_info)
-        else:
-            self.logger.info(f"Dynamic device '{device_name}' joining (not in deployment spec)")
-            return self._handle_dynamic_device_joining(ensemble_info)
+        
+        # Case 3: Dynamic device joining at runtime
+        self.logger.info(f"Dynamic device '{device_name}' joining (not in deployment spec)")
+        return self._handle_dynamic_device_joining(ensemble_info)
 
     def _handle_predeclared_device_joining(self, ensemble_info):
         """
@@ -2241,6 +2336,23 @@ class TTRuntimeManagerProcess():
         
         # Add to routing table
         self._add_to_routing_table(ensemble_info)
+        
+        # Initialize device runtime state for multitenancy
+        device_components = ensemble_info.components or {}
+        concurrent_capacity = device_components.get('concurrent_capacity',
+                             device_components.get('cpu_cores', 1))
+        supports_timeslicing = device_components.get('supports_timeslicing', True)
+        
+        self.device_runtime_state[device_name] = {
+            'concurrent_capacity': concurrent_capacity,
+            'supports_timeslicing': supports_timeslicing,
+            'allocated_slots': {},
+            'available_slots': concurrent_capacity
+        }
+        
+        self.logger.info(f"Device '{device_name}' multitenancy: "
+                        f"{concurrent_capacity} concurrent slots, "
+                        f"timeslicing={'enabled' if supports_timeslicing else 'disabled'}")
         
         # Send welcome message with timing config
         self._send_device_welcome(ensemble_info)
@@ -2381,8 +2493,30 @@ class TTRuntimeManagerProcess():
             # Remove from pending
             del self.pending_graphs[graph_name]
             
-            # Execute the graph (same logic as InstantiateAndMapGraph continuation)
-            self._execute_graph_deployment(graph, mapped_sqs, metadata)
+            # Route to correct deployment method based on graph type
+            is_combined = hasattr(graph, 'is_combined_graph') and graph.is_combined_graph()
+            if is_combined:
+                app_mappings = metadata.get('app_mappings', {})
+                deployment_strategy = metadata.get('strategy', 'qpf')
+                self._deploy_combined_graph(
+                    graph, mapped_sqs, app_mappings,
+                    deployment_strategy=deployment_strategy,
+                    placement_alternatives=metadata.get('placement_alternatives', {}),
+                    optimization_objective=metadata.get('objective', 'makespan')
+                )
+            else:
+                self._execute_graph_deployment(graph, mapped_sqs, metadata)
+            
+            # Replay any input tokens that arrived before deployment completed
+            if graph_name in self.pending_inputs:
+                queued_graph, queued_inputs = self.pending_inputs.pop(graph_name)
+                self.logger.info(
+                    f"Replaying queued input tokens for '{graph_name}'")
+                replay_msg = Message(
+                    RuntimeMsg.ExecuteGraphOnInputs,
+                    (queued_graph, queued_inputs),
+                    Recipient.ProcessRuntimeManager)
+                self.handle_message(replay_msg)
 
     def _execute_graph_deployment(self, graph, mapped_sqs, metadata):
         """
@@ -2392,6 +2526,26 @@ class TTRuntimeManagerProcess():
         """
         mapped_ports = Mapper.generate_mapping(graph, mapped_sqs)
         self.logger.debug(f'Mapped Ports: {mapped_ports}')
+
+        # Single-app contention detection (same as InstantiateAndMapGraph path)
+        app_id = graph.graph_name or 'default'
+        try:
+            from . import SmartMapper as SM
+            contention_mapper = SM.SmartMapper(None)
+            contention_scenarios = contention_mapper.detect_single_app_contention(
+                graph, mapped_sqs,
+                device_profile_manager=self.device_profile_manager
+            )
+            if contention_scenarios:
+                self.multitenancy_scenarios = contention_scenarios
+                single_app_mappings = {app_id: mapped_sqs}
+                self._upgrade_all_devices_to_concurrent_if_possible(single_app_mappings)
+                self.logger.info(f"Pending graph contention analysis: "
+                               f"{len(contention_scenarios)} devices with contention")
+        except Exception as e:
+            self.logger.warning(f"Contention detection failed for pending graph: {e}")
+            import traceback
+            self.logger.debug(traceback.format_exc())
 
         # Distribute clocks to each ensemble
         for ens_name in list(self.connected_ensembles.keys()):
@@ -2430,15 +2584,19 @@ class TTRuntimeManagerProcess():
             ensemble_name = mapped_sqs[this_sq.sq_name]
             self.logger.debug(f'sending SQ {this_sq} to {ensemble_name}')
 
+            # Get allocation metadata (None if SQ has no contention)
+            allocation_metadata = self._get_allocation_metadata(
+                app_id, this_sq.sq_name, ensemble_name)
+
             msg_instatiate_sync = Message(
                 SyncMsg.InstantiateSQ, this_sq.generate_runtime_sqsync(),
                 Recipient.ProcessInputTokens)
             msg_instantiate_execute = Message(ExecuteMsg.InstantiateSQ,
-                                            (TTSQExecute(this_sq), None),
+                                            (TTSQExecute(this_sq), allocation_metadata),
                                             Recipient.ProcessExecute)
             msg_instantiate_forwarding = Message(
                 NetMsg.InstantiateSQ,
-                (this_sq.sq_name, mapped_ports[this_sq]),
+                (this_sq.sq_name, mapped_ports[this_sq], allocation_metadata),
                 Recipient.ProcessNetwork)
 
             network_payload = (ensemble_name, [
@@ -2916,11 +3074,21 @@ class TTRuntimeManagerProcess():
     
             # Trigger adaptation for each failed device
             for graph_name, (graph, mapping) in self.instantiated_graphs.items():
+                # Filter synthetic SQs — no runtime representation, cannot migrate
+                synthetic_sqs = {'SUPER_TRIGGER', 'BARRIER_JOIN'}
+                adaptable_mapping = {sq: dev for sq, dev in mapping.items()
+                                    if sq not in synthetic_sqs}
+                
                 new_mapping = self.runtime_adapter.on_device_failure(
-                    device_id, mapping, self.connected_ensembles, self.device_states
+                    device_id, adaptable_mapping, self.connected_ensembles, self.device_states
                 )
                 if new_mapping:
-                    self.instantiated_graphs[graph_name] = (graph, new_mapping)
+                    # Merge synthetic SQs back for structural metadata
+                    full_mapping = dict(new_mapping)
+                    for sq, dev in mapping.items():
+                        if sq in synthetic_sqs:
+                            full_mapping[sq] = dev
+                    self.instantiated_graphs[graph_name] = (graph, full_mapping)
                     self.logger.info(f"Adapted graph {graph_name} after {device_id} failure")
 
     def _try_place_app(self, app_id, app_config):
@@ -2935,11 +3103,7 @@ class TTRuntimeManagerProcess():
             return False
         
         # Filter available ensembles
-        available = Mapper._filter_available_ensembles(
-            list(self.connected_ensembles.values()),
-            self.device_allocations,
-            app_config.get('shareable', False)
-        )
+        available = list(self.connected_ensembles.values())
         
         if not available:
             return False
@@ -2949,7 +3113,7 @@ class TTRuntimeManagerProcess():
             from . import SmartMapper as SM
             from .UnifiedGraph import UnifiedPlacementGraph
             
-            unified_apps = {app_id: {'graph': graph, 'priority': app_config.get('priority', 0)}}
+            unified_apps = {app_id: {'graph': graph}}
             ensemble_dict = {ens.name: ens for ens in available}
             unified_graph = UnifiedPlacementGraph(unified_apps, ensemble_dict)
             
@@ -3028,7 +3192,6 @@ class TTRuntimeManagerProcess():
         # Store in applications registry
         self.applications[app_id] = {
             'graph': graph,
-            'priority': app_config.get('priority', 0),
             'mapped_sqs': mapping
         }
         
@@ -3127,7 +3290,9 @@ class TTRuntimeManagerProcess():
         self.logger.info(f"App '{app_id}' deployed and ACTIVE")
 
     def _deploy_combined_graph(self, combined_graph, flat_mapping, app_mappings,
-                               deployment_strategy: str = 'qpf_combined'):
+                               deployment_strategy: str = 'qpf',
+                               placement_alternatives: Optional[Dict] = None,
+                               optimization_objective: str = 'makespan'):
         """
         Deploy a CombinedGraph with multitenancy handling.
         
@@ -3135,6 +3300,8 @@ class TTRuntimeManagerProcess():
         :param flat_mapping: {prefixed_sq_name: device} mapping
         :param app_mappings: {app_id: {original_sq_name: device}} for multitenancy
         :param deployment_strategy: Strategy used for mapping
+        :param placement_alternatives: QPF-computed ranked alternatives per task
+        :param optimization_objective: 'makespan' or 'energy'
         """
         self.logger.info(f'Deploying CombinedGraph {combined_graph.graph_name} '
                         f'with {len(flat_mapping)} SQs using {deployment_strategy}')
@@ -3152,7 +3319,6 @@ class TTRuntimeManagerProcess():
             app_mapping = app_mappings.get(app_id, {})
             self.applications[app_id] = {
                 'graph': combined_graph,
-                'priority': combined_graph.subgraph_info[app_id].get('priority', 0),
                 'mapped_sqs': app_mapping,
                 'is_combined': True,
                 'combined_graph_name': combined_graph.graph_name
@@ -3184,6 +3350,12 @@ class TTRuntimeManagerProcess():
         
         for sq in combined_graph.sqs:
             sq_name = sq.sq_name
+            
+            # Skip synthetic SQs — no sq_sync/sq_execute representation
+            if sq_name in ('SUPER_TRIGGER', 'BARRIER_JOIN'):
+                self.logger.debug(f"Skipping synthetic SQ: {sq_name}")
+                continue
+            
             device_name = flat_mapping[sq_name]
             
             # Determine app_id for this SQ (for allocation metadata)
@@ -3193,11 +3365,6 @@ class TTRuntimeManagerProcess():
             # Generate runtime representations
             sq_sync = sq.generate_runtime_sqsync() if hasattr(sq, 'generate_runtime_sqsync') else None
             sq_execute = TTSQExecute(sq) if not isinstance(sq, type(combined_graph.super_trigger)) else None
-            
-            # Skip synthetic SQs for actual deployment (they're coordination points)
-            if sq_name in ['SUPER_TRIGGER', 'BARRIER_JOIN', 'SUPER_RESULT']:
-                self.logger.debug(f"Skipping synthetic SQ: {sq_name}")
-                continue
             
             # Get allocation metadata for multitenancy
             allocation_metadata = self._get_allocation_metadata(
@@ -3225,7 +3392,7 @@ class TTRuntimeManagerProcess():
             self.logger.debug(f'Deployed SQ {sq_name} to {device_name}')
             self.input_network_func(network_msg)
         
-        # Store deployment artifacts
+        # Store deployment artifacts (full mapping for token routing)
         self.instantiated_graphs[combined_graph.graph_name] = (combined_graph, flat_mapping)
         self.deployed_port_wiring[combined_graph.graph_name] = {
             sq.sq_name: mapped_ports[sq] for sq in combined_graph.sqs
@@ -3233,10 +3400,26 @@ class TTRuntimeManagerProcess():
         
         self.deployment_metadata[combined_graph.graph_name] = {
             'strategy': deployment_strategy,
+            'placement_alternatives': placement_alternatives or {},
+            'objective': optimization_objective,
             'app_ids': combined_graph.app_ids,
             'app_mappings': app_mappings,
             'is_combined': True
         }
+        
+        # Filter synthetic SQs — RuntimeAdapter cannot migrate them
+        synthetic_sqs = {'SUPER_TRIGGER', 'BARRIER_JOIN'}
+        real_mapping = {sq: dev for sq, dev in flat_mapping.items()
+                       if sq not in synthetic_sqs}
+        
+        # Configure RuntimeAdapter (real SQs only)
+        self._configure_runtime_adapter(
+            graph=combined_graph,
+            mapping=real_mapping,
+            strategy=deployment_strategy,
+            placement_alternatives=placement_alternatives or {},
+            optimization_objective=optimization_objective
+        )
         
         # Mark all sub-apps as ACTIVE
         for app_id in combined_graph.app_ids:
@@ -3286,13 +3469,13 @@ class TTRuntimeManagerProcess():
                 core_slot = 0 # tracks which core index to assign next
                 upgraded_scenarios = {} # new schedule replacing time-slicing
                 
-                for sq_id, allocation in device_scenarios.items(): # Iterates over all SQs currently assigned to this device
+                for sq_id, allocation in device_scenarios.items():
                     upgraded_scenarios[sq_id] = {
                         'mode': 'concurrent',
                         'core_slot': core_slot,
-                        'duration': allocation['duration']  # Preserve for monitoring purposes
+                        'total_duration': allocation.get('total_duration', 0),
                     }
-                    core_slot += 1 # moves to the next core
+                    core_slot += 1
                 
                 # Replace scenarios with upgraded version
                 self.multitenancy_scenarios[device_name] = upgraded_scenarios
@@ -3334,8 +3517,8 @@ class TTRuntimeManagerProcess():
         device_scenarios = self.multitenancy_scenarios[device_name]
         
         if sq_id not in device_scenarios:
-            # This SQ not in scenarios (shouldn't happen, but handle gracefully)
-            self.logger.warning(f"SQ '{sq_id}' not found in scenarios for device '{device_name}'")
+            # SQ not contending — runs unconstrained (normal with sparse scheduling)
+            self.logger.debug(f"SQ '{sq_id}' not in contention scenarios for device '{device_name}' — runs unconstrained")
             return None
         
         allocation = device_scenarios[sq_id]
@@ -3343,9 +3526,8 @@ class TTRuntimeManagerProcess():
         # Return complete allocation metadata
         return {
             'mode': allocation.get('mode', 'timesliced'),
-            'core_slot': allocation.get('core_slot'),       # Present if concurrent
-            'offset': allocation.get('offset'),             # Present if timesliced
-            'duration': allocation.get('duration'),
+            'core_slot': allocation.get('core_slot'),           # Present if concurrent
+            'total_duration': allocation.get('total_duration'),
             'device': device_name
         }
     
@@ -3359,13 +3541,17 @@ class TTRuntimeManagerProcess():
         
         self.logger.info(f'Terminating app {app_id}')
         
-        # Release device allocations
-        devices_to_release = []
+        # Release this app's allocations from each device
+        empty_devices = []
         for device_id, alloc in self.device_allocations.items():
-            if alloc.get('app_id') == app_id:
-                devices_to_release.append(device_id)
+            apps = alloc.get('apps', {})
+            if app_id in apps:
+                del apps[app_id]
+            if not apps:
+                empty_devices.append(device_id)
         
-        for device_id in devices_to_release:
+        # Remove device entries with no remaining apps
+        for device_id in empty_devices:
             del self.device_allocations[device_id]
         
         # Remove from applications
@@ -3373,7 +3559,7 @@ class TTRuntimeManagerProcess():
         if app_id in self.app_configs:
             del self.app_configs[app_id]
         
-        self.logger.info(f'App {app_id} terminated, released {len(devices_to_release)} devices')
+        self.logger.info(f'App {app_id} terminated, released {len(empty_devices)} devices')
         
         # Try to place pending apps
         self._process_pending_apps()
@@ -3384,10 +3570,7 @@ class TTRuntimeManagerProcess():
         """
         if not self.pending_apps:
             return
-        
-        # Sort by priority
-        self.pending_apps.sort(key=lambda x: x['config'].get('priority', 999))
-        
+               
         placed = []
         for pending in self.pending_apps:
             app_id = pending['app_id']
@@ -3400,33 +3583,6 @@ class TTRuntimeManagerProcess():
         for p in placed:
             self.pending_apps.remove(p)
     
-    def _check_pending_high_criticality(self):
-        """
-        Check for high-criticality pending apps and handle preemption.
-        Called at coordination intervals.
-        """
-        for pending in self.pending_apps:
-            criticality = pending['config'].get('criticality', 'normal')
-            
-            if criticality == 'safety_critical':
-                app_id = pending['app_id']
-                self.logger.warning(f'High-criticality app {app_id} needs resources - initiating preemption')
-                
-                # Find lowest priority running app to preempt
-                lowest_priority_app = None
-                lowest_priority = -1
-                
-                for running_app_id, app_data in self.applications.items():
-                    priority = app_data.get('priority', 0)
-                    if priority > lowest_priority:  # Higher number = lower priority
-                        lowest_priority = priority
-                        lowest_priority_app = running_app_id
-                
-                if lowest_priority_app and lowest_priority > pending['config'].get('priority', 999):
-                    self.logger.info(f'Preempting {lowest_priority_app} for {app_id}')
-                    self._terminate_app(lowest_priority_app)
-                    # The termination will trigger _process_pending_apps
-
     @staticmethod
     def generate_end_message():
         return Message(RuntimeMsg.EndExecution, None, Recipient.ProcessRuntimeManager)

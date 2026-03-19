@@ -149,10 +149,6 @@ class UnifiedPlacementGraph:
     
     This graph is the INPUT to coordinators in Phase 2, which will analyze it
     and select which nodes to "activate" (actual placements).
-    
-    Phase 1 Purpose: Build the data structure that represents possibilities.
-    Phase 2 Purpose: Coordinators will use this to make smart placement decisions.
-    Phase 3 Purpose: Coordination wrapper will use priorities to order placements.
     """
     
     def __init__(self, applications: Dict[str, Dict], ensembles: Dict[str, Any]):
@@ -160,7 +156,7 @@ class UnifiedPlacementGraph:
         Construct the unified placement graph from applications and devices.
         
         :param applications: Dictionary of application metadata
-                            Format: {app_id: {'graph': TTGraph, 'priority': int}}
+                            Format: {app_id: {'graph': TTGraph}}
         :type applications: Dict[str, Dict]
         
         :param ensembles: Dictionary of available ensembles
@@ -322,10 +318,8 @@ class UnifiedPlacementGraph:
         for app_id in self.applications:
             app_nodes = self.get_nodes_for_app(app_id)
             app_edges = self.get_edges_for_app(app_id)
-            priority = self.applications[app_id]['priority']
-            
             summary_lines.append(
-                f"  {app_id} (priority={priority}): "
+                f"  {app_id}: "
                 f"{len(app_nodes)} nodes, {len(app_edges)} edges"
             )
         

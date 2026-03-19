@@ -24,6 +24,7 @@ import multiprocess as mp
 import pickle
 import reprlib
 import os
+import time
 
 from abc import ABC
 from abc import abstractmethod
@@ -41,6 +42,29 @@ from .TTToken import TTToken
 
 # TODO: remove these top level debuggers
 logger = DebugLogger.get_logger('engine')
+
+
+def _log_sq_timing(sq_name, start, end, mode, core_slot):
+    import json as _json
+    run_label = os.environ.get('TTPYTHON_RUN_LABEL', '')
+    if not run_label:
+        return
+    entry = {
+        'sq_name': sq_name,
+        'start': start,
+        'end': end,
+        'execution_ms': (end - start) * 1000,
+        'mode': mode,
+        'core_slot': core_slot,
+        'pid': os.getpid(),
+        'timestamp': time.time(),
+    }
+    log_file = f'sq_timing_{run_label}.jsonl'
+    try:
+        with open(log_file, 'a') as f:
+            f.write(_json.dumps(entry) + '\n')
+    except:
+        pass
 
 
 class EngineOutput:
@@ -268,7 +292,7 @@ class PoolJob:
         return f"PoolJob: {self.job_id}"
 
 
-def assign_func(func_name, func, state, in_queue, out_queue, core_slot=None):
+def assign_func(func_name, func, state, in_queue, out_queue, core_slot=None, mode=None):
     # Pin this process to a specific core if multitenancy requires it
     if core_slot is not None and hasattr(os, 'sched_setaffinity'):
         try:
@@ -286,11 +310,16 @@ def assign_func(func_name, func, state, in_queue, out_queue, core_slot=None):
     exec(func, namespace)
     func = namespace[func_name]
     logger.debug(f'pid {os.getpid()} is assigned to {func_name}')
+    _mode = mode or ('concurrent' if core_slot is not None else 'persistent')
     while 1:
         closure: TTSQClosure = in_queue.get()
+        _t0 = time.perf_counter()
         output = func(*closure.args, **closure.kwargs)
+        _t1 = time.perf_counter()
+        _log_sq_timing(func_name, _t0, _t1, _mode, core_slot)
         out_queue.put(
-            TTSQOutput(closure.job_id, closure.func_name, None, output))
+            TTSQOutput(closure.job_id, closure.func_name,
+                       namespace['sq_state'], output))
 
 
 class PersistentPool:
@@ -307,7 +336,7 @@ class PersistentPool:
             self.queue = queue
             self.process = process
 
-    def reserve_process(self, func_name, uniq_id, func, core_slot=None):
+    def reserve_process(self, func_name, uniq_id, func, core_slot=None, mode=None):
         # TODO: when saving state across device shutdown, enable env to be non
         # empty
         env = {}
@@ -315,7 +344,7 @@ class PersistentPool:
         p_queue = mp.Queue()
         p = mp.Process(target=assign_func,
                        args=(func_name, func, env, p_queue,
-                             self._finished_jobs, core_slot))
+                             self._finished_jobs, core_slot, mode))
         p.start()
         self.workers[uniq_id] = self.WorkerInfo(p_queue, p)
         return j
@@ -351,7 +380,10 @@ class SharedProcessEngine:
         code = self.sq_code[closure.sq_name]
         exec(code, closure.namespace)
         func = closure.namespace[closure.func_name]
+        _t0 = time.perf_counter()
         output = func(*closure.args, **closure.kwargs)
+        _t1 = time.perf_counter()
+        _log_sq_timing(closure.func_name, _t0, _t1, 'shared_process', None)
         return TTSQOutput(closure.job_id, closure.func_name,
                           closure.namespace['sq_state'], output)
 
@@ -384,7 +416,10 @@ class SharedThreadEngine:
                 pass  # Best-effort; thread may not support affinity on all OSes
 
         func = closure.namespace[closure.func_name]
+        _t0 = time.perf_counter()
         output = func(*closure.args, **closure.kwargs)
+        _t1 = time.perf_counter()
+        _log_sq_timing(closure.func_name, _t0, _t1, 'concurrent', closure.core_slot)
         return TTSQOutput(closure.job_id, closure.func_name,
                           closure.namespace['sq_state'], output)
 
@@ -425,15 +460,33 @@ class TTExecutingEngine(Engine):
             return alloc.get('core_slot')
         return None
 
+    def _is_timesliced(self, sq_name):
+        """Return True if SQ is in timesliced mode (needs process isolation)."""
+        alloc = self.sq_allocations.get(sq_name)
+        return alloc is not None and alloc.get('mode') == 'timesliced'
+
     def add_sq(self, sq_ex: SQExecute.TTSQExecute):
         self.sq_executes[sq_ex.sq_name] = sq_ex
 
-        # reserve a process for persistent SQs
-        if sq_ex.is_persistent:
+        # Route to PersistentPool if:
+        # 1. SQ is persistent (original behavior), OR
+        # 2. SQ is timesliced (needs dedicated OS process for CFS interleaving)
+        use_dedicated_process = sq_ex.is_persistent or self._is_timesliced(sq_ex.sq_name)
+
+        if use_dedicated_process:
             core_slot = self._get_core_slot(sq_ex.sq_name)
+            if self._is_timesliced(sq_ex.sq_name):
+                _sq_mode = 'timesliced'
+            elif core_slot is not None:
+                _sq_mode = 'concurrent'
+            else:
+                _sq_mode = 'persistent'
             self.persistent_pool.reserve_process(sq_ex.function_name,
                                                  sq_ex.sq_name, sq_ex.code,
-                                                 core_slot=core_slot)
+                                                 core_slot=core_slot, mode=_sq_mode)
+            if self._is_timesliced(sq_ex.sq_name):
+                logger.info(f'SQ {sq_ex.sq_name} spawned as dedicated process '
+                            f'(timesliced mode — OS CFS handles interleaving)')
 
     def submit_job(self, ex_ctx: TTExecutionContext):
         execute_time = self.root_clock.now()
@@ -463,10 +516,13 @@ class TTExecutingEngine(Engine):
             metadata = TTSQMetadata(sq_ex, ex_ctx, execute_time)
             core_slot = self._get_core_slot(sq_ex.sq_name)
 
-            if sq_ex.is_persistent:
-                logger.debug('found persistent execution with func_name '
-                             f'{sq_ex.function_name} for sq {sq_ex.sq_name}')
-                # Persistent processes are already pinned at creation time
+            # Route to PersistentPool if persistent OR timesliced
+            use_persistent = sq_ex.is_persistent or self._is_timesliced(sq_ex.sq_name)
+
+            if use_persistent:
+                logger.debug('Dispatching %s via PersistentPool (persistent=%s, timesliced=%s)',
+                             sq_ex.sq_name, sq_ex.is_persistent,
+                             self._is_timesliced(sq_ex.sq_name))
                 job = self.persistent_pool.apply_async(sq_ex.sq_name,
                                                        sq_ex.function_name,
                                                        ex_ctx.inputs,

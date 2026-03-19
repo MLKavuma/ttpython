@@ -1,0 +1,2681 @@
+{
+  "workload": "eval_train",
+  "strategy": "random",
+  "aggregate": {
+    "workload": "eval_train",
+    "strategy": "random",
+    "is_deterministic": false,
+    "num_trials": 30,
+    "makespan_ms": {
+      "mean": 483.9943319729958,
+      "median": 484.9812275443038,
+      "std": 4.220456390007072,
+      "min": 477.4906137721519,
+      "max": 492.46835443037975
+    },
+    "energy_joules": {
+      "mean": 9.861804293940928,
+      "median": 9.861403888607596,
+      "std": 0.004752623533051505,
+      "min": 9.849367088607595,
+      "max": 9.873438224607595
+    },
+    "contention_devices_mean": 1.9,
+    "effective_parallelism_mean": 1.0175833488508672,
+    "devices_used_mean": 2.7
+  },
+  "trials": [
+    {
+      "trial_id": 1,
+      "seed": 1,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.467355",
+      "mapping": {
+        "CONST-67": "device_a",
+        "READ_TTCLOCK-68": "device_c",
+        "CONST-69": "device_a",
+        "CONST-70": "device_b",
+        "CONST-75": "device_a",
+        "COPY_TTTIME-74": "device_a",
+        "VALUES_TO_TTTIME-73": "device_c",
+        "ADD-72": "device_c",
+        "MULT-71": "device_b",
+        "train_timer_spout-76": "device_a",
+        "azure_table_range_query-77": "device_a",
+        "linear_regression_train-78": "device_a",
+        "annotate_dt_class-79": "device_a",
+        "azure_blob_upload-81": "device_a",
+        "decision_tree_train-80": "device_a",
+        "mqtt_publish_train-82": "device_a",
+        "train_sink-83": "device_a"
+      },
+      "metrics": {
+        "makespan_sec": 0.4774906137721519,
+        "makespan_ms": 477.4906137721519,
+        "energy_joules": 9.861403888607596,
+        "device_distribution": {
+          "device_a": {
+            "sq_count": 12,
+            "sq_names": [
+              "CONST-67",
+              "CONST-69",
+              "CONST-75",
+              "COPY_TTTIME-74",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          },
+          "device_c": {
+            "sq_count": 3,
+            "sq_names": [
+              "READ_TTCLOCK-68",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72"
+            ]
+          },
+          "device_b": {
+            "sq_count": 2,
+            "sq_names": [
+              "CONST-70",
+              "MULT-71"
+            ]
+          }
+        },
+        "contention_devices": 1,
+        "contention_info": {
+          "device_a": {
+            "contending_sqs": [
+              "eval_train_CONST-67",
+              "eval_train_CONST-75",
+              "eval_train_CONST-69",
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 6,
+            "total_contention_time": 0.2934493670886076
+          }
+        },
+        "effective_parallelism": 1.0313676127367288,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 3
+      }
+    },
+    {
+      "trial_id": 2,
+      "seed": 2,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.473736",
+      "mapping": {
+        "CONST-67": "device_a",
+        "READ_TTCLOCK-68": "device_a",
+        "CONST-69": "device_a",
+        "CONST-70": "device_b",
+        "CONST-75": "device_a",
+        "COPY_TTTIME-74": "device_a",
+        "VALUES_TO_TTTIME-73": "device_a",
+        "ADD-72": "device_a",
+        "MULT-71": "device_c",
+        "train_timer_spout-76": "device_a",
+        "azure_table_range_query-77": "device_a",
+        "linear_regression_train-78": "device_a",
+        "annotate_dt_class-79": "device_a",
+        "azure_blob_upload-81": "device_a",
+        "decision_tree_train-80": "device_a",
+        "mqtt_publish_train-82": "device_a",
+        "train_sink-83": "device_a"
+      },
+      "metrics": {
+        "makespan_sec": 0.4881451685063291,
+        "makespan_ms": 488.1451685063291,
+        "energy_joules": 9.861401424607594,
+        "device_distribution": {
+          "device_a": {
+            "sq_count": 15,
+            "sq_names": [
+              "CONST-67",
+              "READ_TTCLOCK-68",
+              "CONST-69",
+              "CONST-75",
+              "COPY_TTTIME-74",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          },
+          "device_b": {
+            "sq_count": 1,
+            "sq_names": [
+              "CONST-70"
+            ]
+          },
+          "device_c": {
+            "sq_count": 1,
+            "sq_names": [
+              "MULT-71"
+            ]
+          }
+        },
+        "contention_devices": 1,
+        "contention_info": {
+          "device_a": {
+            "contending_sqs": [
+              "eval_train_CONST-67",
+              "eval_train_CONST-69",
+              "eval_train_CONST-75",
+              "eval_train_READ_TTCLOCK-68",
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 7,
+            "total_contention_time": 0.3086962025316456
+          }
+        },
+        "effective_parallelism": 1.008856352992859,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 3
+      }
+    },
+    {
+      "trial_id": 3,
+      "seed": 3,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.479614",
+      "mapping": {
+        "CONST-67": "device_a",
+        "READ_TTCLOCK-68": "device_c",
+        "CONST-69": "device_c",
+        "CONST-70": "device_a",
+        "CONST-75": "device_b",
+        "COPY_TTTIME-74": "device_a",
+        "VALUES_TO_TTTIME-73": "device_c",
+        "ADD-72": "device_c",
+        "MULT-71": "device_c",
+        "train_timer_spout-76": "device_b",
+        "azure_table_range_query-77": "device_b",
+        "linear_regression_train-78": "device_b",
+        "annotate_dt_class-79": "device_b",
+        "azure_blob_upload-81": "device_b",
+        "decision_tree_train-80": "device_b",
+        "mqtt_publish_train-82": "device_b",
+        "train_sink-83": "device_b"
+      },
+      "metrics": {
+        "makespan_sec": 0.4849812275443038,
+        "makespan_ms": 484.9812275443038,
+        "energy_joules": 9.861403888607596,
+        "device_distribution": {
+          "device_a": {
+            "sq_count": 3,
+            "sq_names": [
+              "CONST-67",
+              "CONST-70",
+              "COPY_TTTIME-74"
+            ]
+          },
+          "device_c": {
+            "sq_count": 5,
+            "sq_names": [
+              "READ_TTCLOCK-68",
+              "CONST-69",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72",
+              "MULT-71"
+            ]
+          },
+          "device_b": {
+            "sq_count": 9,
+            "sq_names": [
+              "CONST-75",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "device_a": {
+            "contending_sqs": [
+              "eval_train_CONST-67",
+              "eval_train_CONST-70"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.006962025316455697
+          },
+          "device_c": {
+            "contending_sqs": [
+              "eval_train_READ_TTCLOCK-68",
+              "eval_train_CONST-69",
+              "eval_train_MULT-71"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.022382911392405065
+          },
+          "device_b": {
+            "contending_sqs": [
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.28300632911392404
+          }
+        },
+        "effective_parallelism": 1.0154379725664577,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 3
+      }
+    },
+    {
+      "trial_id": 4,
+      "seed": 4,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.485382",
+      "mapping": {
+        "CONST-67": "device_a",
+        "READ_TTCLOCK-68": "device_b",
+        "CONST-69": "device_a",
+        "CONST-70": "device_c",
+        "CONST-75": "device_b",
+        "COPY_TTTIME-74": "device_a",
+        "VALUES_TO_TTTIME-73": "device_b",
+        "ADD-72": "device_b",
+        "MULT-71": "device_b",
+        "train_timer_spout-76": "device_a",
+        "azure_table_range_query-77": "device_a",
+        "linear_regression_train-78": "device_a",
+        "annotate_dt_class-79": "device_a",
+        "azure_blob_upload-81": "device_a",
+        "decision_tree_train-80": "device_a",
+        "mqtt_publish_train-82": "device_a",
+        "train_sink-83": "device_a"
+      },
+      "metrics": {
+        "makespan_sec": 0.4839779555443038,
+        "makespan_ms": 483.97795554430377,
+        "energy_joules": 9.865412048607595,
+        "device_distribution": {
+          "device_a": {
+            "sq_count": 11,
+            "sq_names": [
+              "CONST-67",
+              "CONST-69",
+              "COPY_TTTIME-74",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          },
+          "device_b": {
+            "sq_count": 5,
+            "sq_names": [
+              "READ_TTCLOCK-68",
+              "CONST-75",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72",
+              "MULT-71"
+            ]
+          },
+          "device_c": {
+            "sq_count": 1,
+            "sq_names": [
+              "CONST-70"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "device_a": {
+            "contending_sqs": [
+              "eval_train_CONST-67",
+              "eval_train_CONST-69",
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.28996835443037977
+          },
+          "device_b": {
+            "contending_sqs": [
+              "eval_train_READ_TTCLOCK-68",
+              "eval_train_CONST-75",
+              "eval_train_MULT-71"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.022382911392405065
+          }
+        },
+        "effective_parallelism": 1.0175429454767775,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 3
+      }
+    },
+    {
+      "trial_id": 5,
+      "seed": 5,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.491606",
+      "mapping": {
+        "CONST-67": "device_c",
+        "READ_TTCLOCK-68": "device_b",
+        "CONST-69": "device_c",
+        "CONST-70": "device_b",
+        "CONST-75": "device_c",
+        "COPY_TTTIME-74": "device_c",
+        "VALUES_TO_TTTIME-73": "device_b",
+        "ADD-72": "device_b",
+        "MULT-71": "device_c",
+        "train_timer_spout-76": "device_c",
+        "azure_table_range_query-77": "device_c",
+        "linear_regression_train-78": "device_c",
+        "annotate_dt_class-79": "device_c",
+        "azure_blob_upload-81": "device_c",
+        "decision_tree_train-80": "device_c",
+        "mqtt_publish_train-82": "device_c",
+        "train_sink-83": "device_c"
+      },
+      "metrics": {
+        "makespan_sec": 0.48598388354430383,
+        "makespan_ms": 485.9838835443038,
+        "energy_joules": 9.861403888607596,
+        "device_distribution": {
+          "device_c": {
+            "sq_count": 13,
+            "sq_names": [
+              "CONST-67",
+              "CONST-69",
+              "CONST-75",
+              "COPY_TTTIME-74",
+              "MULT-71",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          },
+          "device_b": {
+            "sq_count": 4,
+            "sq_names": [
+              "READ_TTCLOCK-68",
+              "CONST-70",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "device_c": {
+            "contending_sqs": [
+              "eval_train_CONST-67",
+              "eval_train_CONST-75",
+              "eval_train_CONST-69",
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 6,
+            "total_contention_time": 0.2934493670886076
+          },
+          "device_b": {
+            "contending_sqs": [
+              "eval_train_READ_TTCLOCK-68",
+              "eval_train_CONST-70"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.018727848101265824
+          }
+        },
+        "effective_parallelism": 1.0133429751595553,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 2
+      }
+    },
+    {
+      "trial_id": 6,
+      "seed": 6,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.497987",
+      "mapping": {
+        "CONST-67": "device_c",
+        "READ_TTCLOCK-68": "device_a",
+        "CONST-69": "device_b",
+        "CONST-70": "device_b",
+        "CONST-75": "device_a",
+        "COPY_TTTIME-74": "device_c",
+        "VALUES_TO_TTTIME-73": "device_a",
+        "ADD-72": "device_a",
+        "MULT-71": "device_b",
+        "train_timer_spout-76": "device_a",
+        "azure_table_range_query-77": "device_a",
+        "linear_regression_train-78": "device_a",
+        "annotate_dt_class-79": "device_a",
+        "azure_blob_upload-81": "device_a",
+        "decision_tree_train-80": "device_a",
+        "mqtt_publish_train-82": "device_a",
+        "train_sink-83": "device_a"
+      },
+      "metrics": {
+        "makespan_sec": 0.4816584427341772,
+        "makespan_ms": 481.6584427341772,
+        "energy_joules": 9.861406352607595,
+        "device_distribution": {
+          "device_c": {
+            "sq_count": 2,
+            "sq_names": [
+              "CONST-67",
+              "COPY_TTTIME-74"
+            ]
+          },
+          "device_a": {
+            "sq_count": 12,
+            "sq_names": [
+              "READ_TTCLOCK-68",
+              "CONST-75",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          },
+          "device_b": {
+            "sq_count": 3,
+            "sq_names": [
+              "CONST-69",
+              "CONST-70",
+              "MULT-71"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "device_a": {
+            "contending_sqs": [
+              "eval_train_READ_TTCLOCK-68",
+              "eval_train_CONST-75",
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.30173417721518986
+          },
+          "device_b": {
+            "contending_sqs": [
+              "eval_train_CONST-69",
+              "eval_train_CONST-70"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.006962025316455697
+          }
+        },
+        "effective_parallelism": 1.022443106436252,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 3
+      }
+    },
+    {
+      "trial_id": 7,
+      "seed": 7,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.503933",
+      "mapping": {
+        "CONST-67": "device_b",
+        "READ_TTCLOCK-68": "device_a",
+        "CONST-69": "device_b",
+        "CONST-70": "device_c",
+        "CONST-75": "device_a",
+        "COPY_TTTIME-74": "device_b",
+        "VALUES_TO_TTTIME-73": "device_a",
+        "ADD-72": "device_a",
+        "MULT-71": "device_a",
+        "train_timer_spout-76": "device_c",
+        "azure_table_range_query-77": "device_c",
+        "linear_regression_train-78": "device_c",
+        "annotate_dt_class-79": "device_c",
+        "azure_blob_upload-81": "device_c",
+        "decision_tree_train-80": "device_c",
+        "mqtt_publish_train-82": "device_c",
+        "train_sink-83": "device_c"
+      },
+      "metrics": {
+        "makespan_sec": 0.4849812275443038,
+        "makespan_ms": 484.9812275443038,
+        "energy_joules": 9.869425136607594,
+        "device_distribution": {
+          "device_b": {
+            "sq_count": 3,
+            "sq_names": [
+              "CONST-67",
+              "CONST-69",
+              "COPY_TTTIME-74"
+            ]
+          },
+          "device_a": {
+            "sq_count": 5,
+            "sq_names": [
+              "READ_TTCLOCK-68",
+              "CONST-75",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72",
+              "MULT-71"
+            ]
+          },
+          "device_c": {
+            "sq_count": 9,
+            "sq_names": [
+              "CONST-70",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "device_b": {
+            "contending_sqs": [
+              "eval_train_CONST-67",
+              "eval_train_CONST-69"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.006962025316455697
+          },
+          "device_a": {
+            "contending_sqs": [
+              "eval_train_READ_TTCLOCK-68",
+              "eval_train_CONST-75",
+              "eval_train_MULT-71"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.022382911392405065
+          },
+          "device_c": {
+            "contending_sqs": [
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.28300632911392404
+          }
+        },
+        "effective_parallelism": 1.0154379725664577,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 3
+      }
+    },
+    {
+      "trial_id": 8,
+      "seed": 8,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.510035",
+      "mapping": {
+        "CONST-67": "device_a",
+        "READ_TTCLOCK-68": "device_b",
+        "CONST-69": "device_b",
+        "CONST-70": "device_a",
+        "CONST-75": "device_a",
+        "COPY_TTTIME-74": "device_a",
+        "VALUES_TO_TTTIME-73": "device_b",
+        "ADD-72": "device_b",
+        "MULT-71": "device_c",
+        "train_timer_spout-76": "device_a",
+        "azure_table_range_query-77": "device_a",
+        "linear_regression_train-78": "device_a",
+        "annotate_dt_class-79": "device_a",
+        "azure_blob_upload-81": "device_a",
+        "decision_tree_train-80": "device_a",
+        "mqtt_publish_train-82": "device_a",
+        "train_sink-83": "device_a"
+      },
+      "metrics": {
+        "makespan_sec": 0.48598388354430383,
+        "makespan_ms": 485.9838835443038,
+        "energy_joules": 9.865414512607595,
+        "device_distribution": {
+          "device_a": {
+            "sq_count": 12,
+            "sq_names": [
+              "CONST-67",
+              "CONST-70",
+              "CONST-75",
+              "COPY_TTTIME-74",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          },
+          "device_b": {
+            "sq_count": 4,
+            "sq_names": [
+              "READ_TTCLOCK-68",
+              "CONST-69",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72"
+            ]
+          },
+          "device_c": {
+            "sq_count": 1,
+            "sq_names": [
+              "MULT-71"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "device_a": {
+            "contending_sqs": [
+              "eval_train_CONST-67",
+              "eval_train_CONST-75",
+              "eval_train_CONST-70",
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 6,
+            "total_contention_time": 0.2934493670886076
+          },
+          "device_b": {
+            "contending_sqs": [
+              "eval_train_READ_TTCLOCK-68",
+              "eval_train_CONST-69"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.018727848101265824
+          }
+        },
+        "effective_parallelism": 1.0133429751595553,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 3
+      }
+    },
+    {
+      "trial_id": 9,
+      "seed": 9,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.516052",
+      "mapping": {
+        "CONST-67": "device_b",
+        "READ_TTCLOCK-68": "device_c",
+        "CONST-69": "device_b",
+        "CONST-70": "device_b",
+        "CONST-75": "device_a",
+        "COPY_TTTIME-74": "device_b",
+        "VALUES_TO_TTTIME-73": "device_c",
+        "ADD-72": "device_c",
+        "MULT-71": "device_b",
+        "train_timer_spout-76": "device_a",
+        "azure_table_range_query-77": "device_a",
+        "linear_regression_train-78": "device_a",
+        "annotate_dt_class-79": "device_a",
+        "azure_blob_upload-81": "device_a",
+        "decision_tree_train-80": "device_a",
+        "mqtt_publish_train-82": "device_a",
+        "train_sink-83": "device_a"
+      },
+      "metrics": {
+        "makespan_sec": 0.47849388577215185,
+        "makespan_ms": 478.4938857721518,
+        "energy_joules": 9.861406352607595,
+        "device_distribution": {
+          "device_b": {
+            "sq_count": 5,
+            "sq_names": [
+              "CONST-67",
+              "CONST-69",
+              "CONST-70",
+              "COPY_TTTIME-74",
+              "MULT-71"
+            ]
+          },
+          "device_c": {
+            "sq_count": 3,
+            "sq_names": [
+              "READ_TTCLOCK-68",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72"
+            ]
+          },
+          "device_a": {
+            "sq_count": 9,
+            "sq_names": [
+              "CONST-75",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "device_b": {
+            "contending_sqs": [
+              "eval_train_CONST-67",
+              "eval_train_CONST-70",
+              "eval_train_CONST-69"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.010443037974683544
+          },
+          "device_a": {
+            "contending_sqs": [
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.28300632911392404
+          }
+        },
+        "effective_parallelism": 1.0292051143677146,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 3
+      }
+    },
+    {
+      "trial_id": 10,
+      "seed": 10,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.522500",
+      "mapping": {
+        "CONST-67": "device_c",
+        "READ_TTCLOCK-68": "device_a",
+        "CONST-69": "device_b",
+        "CONST-70": "device_b",
+        "CONST-75": "device_c",
+        "COPY_TTTIME-74": "device_c",
+        "VALUES_TO_TTTIME-73": "device_a",
+        "ADD-72": "device_a",
+        "MULT-71": "device_b",
+        "train_timer_spout-76": "device_c",
+        "azure_table_range_query-77": "device_c",
+        "linear_regression_train-78": "device_c",
+        "annotate_dt_class-79": "device_c",
+        "azure_blob_upload-81": "device_c",
+        "decision_tree_train-80": "device_c",
+        "mqtt_publish_train-82": "device_c",
+        "train_sink-83": "device_c"
+      },
+      "metrics": {
+        "makespan_sec": 0.4774906137721519,
+        "makespan_ms": 477.4906137721519,
+        "energy_joules": 9.857393264607595,
+        "device_distribution": {
+          "device_c": {
+            "sq_count": 11,
+            "sq_names": [
+              "CONST-67",
+              "CONST-75",
+              "COPY_TTTIME-74",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          },
+          "device_a": {
+            "sq_count": 3,
+            "sq_names": [
+              "READ_TTCLOCK-68",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72"
+            ]
+          },
+          "device_b": {
+            "sq_count": 3,
+            "sq_names": [
+              "CONST-69",
+              "CONST-70",
+              "MULT-71"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "device_c": {
+            "contending_sqs": [
+              "eval_train_CONST-67",
+              "eval_train_CONST-75",
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.28996835443037977
+          },
+          "device_b": {
+            "contending_sqs": [
+              "eval_train_CONST-69",
+              "eval_train_CONST-70"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.006962025316455697
+          }
+        },
+        "effective_parallelism": 1.0313676127367288,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 3
+      }
+    },
+    {
+      "trial_id": 11,
+      "seed": 11,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.528706",
+      "mapping": {
+        "CONST-67": "device_b",
+        "READ_TTCLOCK-68": "device_c",
+        "CONST-69": "device_b",
+        "CONST-70": "device_b",
+        "CONST-75": "device_c",
+        "COPY_TTTIME-74": "device_b",
+        "VALUES_TO_TTTIME-73": "device_c",
+        "ADD-72": "device_c",
+        "MULT-71": "device_b",
+        "train_timer_spout-76": "device_c",
+        "azure_table_range_query-77": "device_c",
+        "linear_regression_train-78": "device_c",
+        "annotate_dt_class-79": "device_c",
+        "azure_blob_upload-81": "device_c",
+        "decision_tree_train-80": "device_c",
+        "mqtt_publish_train-82": "device_c",
+        "train_sink-83": "device_c"
+      },
+      "metrics": {
+        "makespan_sec": 0.4816584427341772,
+        "makespan_ms": 481.6584427341772,
+        "energy_joules": 9.861406352607595,
+        "device_distribution": {
+          "device_b": {
+            "sq_count": 5,
+            "sq_names": [
+              "CONST-67",
+              "CONST-69",
+              "CONST-70",
+              "COPY_TTTIME-74",
+              "MULT-71"
+            ]
+          },
+          "device_c": {
+            "sq_count": 12,
+            "sq_names": [
+              "READ_TTCLOCK-68",
+              "CONST-75",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "device_b": {
+            "contending_sqs": [
+              "eval_train_CONST-67",
+              "eval_train_CONST-70",
+              "eval_train_CONST-69"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.010443037974683544
+          },
+          "device_c": {
+            "contending_sqs": [
+              "eval_train_READ_TTCLOCK-68",
+              "eval_train_CONST-75",
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.30173417721518986
+          }
+        },
+        "effective_parallelism": 1.022443106436252,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 2
+      }
+    },
+    {
+      "trial_id": 12,
+      "seed": 12,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.535099",
+      "mapping": {
+        "CONST-67": "device_b",
+        "READ_TTCLOCK-68": "device_b",
+        "CONST-69": "device_c",
+        "CONST-70": "device_c",
+        "CONST-75": "device_c",
+        "COPY_TTTIME-74": "device_b",
+        "VALUES_TO_TTTIME-73": "device_b",
+        "ADD-72": "device_b",
+        "MULT-71": "device_c",
+        "train_timer_spout-76": "device_b",
+        "azure_table_range_query-77": "device_b",
+        "linear_regression_train-78": "device_b",
+        "annotate_dt_class-79": "device_b",
+        "azure_blob_upload-81": "device_b",
+        "decision_tree_train-80": "device_b",
+        "mqtt_publish_train-82": "device_b",
+        "train_sink-83": "device_b"
+      },
+      "metrics": {
+        "makespan_sec": 0.4796518987341772,
+        "makespan_ms": 479.65189873417717,
+        "energy_joules": 9.857390800607595,
+        "device_distribution": {
+          "device_b": {
+            "sq_count": 13,
+            "sq_names": [
+              "CONST-67",
+              "READ_TTCLOCK-68",
+              "COPY_TTTIME-74",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          },
+          "device_c": {
+            "sq_count": 4,
+            "sq_names": [
+              "CONST-69",
+              "CONST-70",
+              "CONST-75",
+              "MULT-71"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "device_b": {
+            "contending_sqs": [
+              "eval_train_CONST-67",
+              "eval_train_READ_TTCLOCK-68",
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.30173417721518986
+          },
+          "device_c": {
+            "contending_sqs": [
+              "eval_train_CONST-69",
+              "eval_train_CONST-75",
+              "eval_train_CONST-70"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.010443037974683544
+          }
+        },
+        "effective_parallelism": 1.0267203272415386,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 2
+      }
+    },
+    {
+      "trial_id": 13,
+      "seed": 13,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.541075",
+      "mapping": {
+        "CONST-67": "device_b",
+        "READ_TTCLOCK-68": "device_b",
+        "CONST-69": "device_c",
+        "CONST-70": "device_c",
+        "CONST-75": "device_a",
+        "COPY_TTTIME-74": "device_b",
+        "VALUES_TO_TTTIME-73": "device_b",
+        "ADD-72": "device_b",
+        "MULT-71": "device_c",
+        "train_timer_spout-76": "device_c",
+        "azure_table_range_query-77": "device_c",
+        "linear_regression_train-78": "device_c",
+        "annotate_dt_class-79": "device_c",
+        "azure_blob_upload-81": "device_c",
+        "decision_tree_train-80": "device_c",
+        "mqtt_publish_train-82": "device_c",
+        "train_sink-83": "device_c"
+      },
+      "metrics": {
+        "makespan_sec": 0.48065517073417724,
+        "makespan_ms": 480.65517073417726,
+        "energy_joules": 9.861403888607596,
+        "device_distribution": {
+          "device_b": {
+            "sq_count": 5,
+            "sq_names": [
+              "CONST-67",
+              "READ_TTCLOCK-68",
+              "COPY_TTTIME-74",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72"
+            ]
+          },
+          "device_c": {
+            "sq_count": 11,
+            "sq_names": [
+              "CONST-69",
+              "CONST-70",
+              "MULT-71",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          },
+          "device_a": {
+            "sq_count": 1,
+            "sq_names": [
+              "CONST-75"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "device_b": {
+            "contending_sqs": [
+              "eval_train_CONST-67",
+              "eval_train_READ_TTCLOCK-68"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.018727848101265824
+          },
+          "device_c": {
+            "contending_sqs": [
+              "eval_train_CONST-69",
+              "eval_train_CONST-70",
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.28996835443037977
+          }
+        },
+        "effective_parallelism": 1.0245772529153456,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 3
+      }
+    },
+    {
+      "trial_id": 14,
+      "seed": 14,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.547040",
+      "mapping": {
+        "CONST-67": "device_a",
+        "READ_TTCLOCK-68": "device_c",
+        "CONST-69": "device_c",
+        "CONST-70": "device_c",
+        "CONST-75": "device_c",
+        "COPY_TTTIME-74": "device_a",
+        "VALUES_TO_TTTIME-73": "device_c",
+        "ADD-72": "device_c",
+        "MULT-71": "device_c",
+        "train_timer_spout-76": "device_a",
+        "azure_table_range_query-77": "device_a",
+        "linear_regression_train-78": "device_a",
+        "annotate_dt_class-79": "device_a",
+        "azure_blob_upload-81": "device_a",
+        "decision_tree_train-80": "device_a",
+        "mqtt_publish_train-82": "device_a",
+        "train_sink-83": "device_a"
+      },
+      "metrics": {
+        "makespan_sec": 0.4903070694683544,
+        "makespan_ms": 490.30706946835437,
+        "energy_joules": 9.857390800607595,
+        "device_distribution": {
+          "device_a": {
+            "sq_count": 10,
+            "sq_names": [
+              "CONST-67",
+              "COPY_TTTIME-74",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          },
+          "device_c": {
+            "sq_count": 7,
+            "sq_names": [
+              "READ_TTCLOCK-68",
+              "CONST-69",
+              "CONST-70",
+              "CONST-75",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72",
+              "MULT-71"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "device_a": {
+            "contending_sqs": [
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.28300632911392404
+          },
+          "device_c": {
+            "contending_sqs": [
+              "eval_train_READ_TTCLOCK-68",
+              "eval_train_CONST-69",
+              "eval_train_CONST-70",
+              "eval_train_CONST-75",
+              "eval_train_MULT-71"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.029344936708860764
+          }
+        },
+        "effective_parallelism": 1.0044080232503456,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 2
+      }
+    },
+    {
+      "trial_id": 15,
+      "seed": 15,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.552804",
+      "mapping": {
+        "CONST-67": "device_a",
+        "READ_TTCLOCK-68": "device_a",
+        "CONST-69": "device_c",
+        "CONST-70": "device_c",
+        "CONST-75": "device_a",
+        "COPY_TTTIME-74": "device_a",
+        "VALUES_TO_TTTIME-73": "device_a",
+        "ADD-72": "device_a",
+        "MULT-71": "device_c",
+        "train_timer_spout-76": "device_a",
+        "azure_table_range_query-77": "device_a",
+        "linear_regression_train-78": "device_a",
+        "annotate_dt_class-79": "device_a",
+        "azure_blob_upload-81": "device_a",
+        "decision_tree_train-80": "device_a",
+        "mqtt_publish_train-82": "device_a",
+        "train_sink-83": "device_a"
+      },
+      "metrics": {
+        "makespan_sec": 0.4828164556962025,
+        "makespan_ms": 482.8164556962025,
+        "energy_joules": 9.853380176607596,
+        "device_distribution": {
+          "device_a": {
+            "sq_count": 14,
+            "sq_names": [
+              "CONST-67",
+              "READ_TTCLOCK-68",
+              "CONST-75",
+              "COPY_TTTIME-74",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          },
+          "device_c": {
+            "sq_count": 3,
+            "sq_names": [
+              "CONST-69",
+              "CONST-70",
+              "MULT-71"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "device_a": {
+            "contending_sqs": [
+              "eval_train_CONST-67",
+              "eval_train_READ_TTCLOCK-68",
+              "eval_train_CONST-75",
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 6,
+            "total_contention_time": 0.3052151898734177
+          },
+          "device_c": {
+            "contending_sqs": [
+              "eval_train_CONST-69",
+              "eval_train_CONST-70"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.006962025316455697
+          }
+        },
+        "effective_parallelism": 1.0199908238841187,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 2
+      }
+    },
+    {
+      "trial_id": 16,
+      "seed": 16,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.558527",
+      "mapping": {
+        "CONST-67": "device_b",
+        "READ_TTCLOCK-68": "device_b",
+        "CONST-69": "device_b",
+        "CONST-70": "device_b",
+        "CONST-75": "device_b",
+        "COPY_TTTIME-74": "device_b",
+        "VALUES_TO_TTTIME-73": "device_b",
+        "ADD-72": "device_b",
+        "MULT-71": "device_b",
+        "train_timer_spout-76": "device_b",
+        "azure_table_range_query-77": "device_b",
+        "linear_regression_train-78": "device_b",
+        "annotate_dt_class-79": "device_b",
+        "azure_blob_upload-81": "device_b",
+        "decision_tree_train-80": "device_b",
+        "mqtt_publish_train-82": "device_b",
+        "train_sink-83": "device_b"
+      },
+      "metrics": {
+        "makespan_sec": 0.49246835443037973,
+        "makespan_ms": 492.46835443037975,
+        "energy_joules": 9.849367088607595,
+        "device_distribution": {
+          "device_b": {
+            "sq_count": 17,
+            "sq_names": [
+              "CONST-67",
+              "READ_TTCLOCK-68",
+              "CONST-69",
+              "CONST-70",
+              "CONST-75",
+              "COPY_TTTIME-74",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72",
+              "MULT-71",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          }
+        },
+        "contention_devices": 1,
+        "contention_info": {
+          "device_b": {
+            "contending_sqs": [
+              "eval_train_CONST-67",
+              "eval_train_CONST-69",
+              "eval_train_CONST-70",
+              "eval_train_CONST-75",
+              "eval_train_READ_TTCLOCK-68",
+              "eval_train_MULT-71",
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 9,
+            "total_contention_time": 0.31583227848101264
+          }
+        },
+        "effective_parallelism": 1.0,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 1
+      }
+    },
+    {
+      "trial_id": 17,
+      "seed": 17,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.564640",
+      "mapping": {
+        "CONST-67": "device_c",
+        "READ_TTCLOCK-68": "device_b",
+        "CONST-69": "device_b",
+        "CONST-70": "device_b",
+        "CONST-75": "device_b",
+        "COPY_TTTIME-74": "device_c",
+        "VALUES_TO_TTTIME-73": "device_b",
+        "ADD-72": "device_b",
+        "MULT-71": "device_b",
+        "train_timer_spout-76": "device_a",
+        "azure_table_range_query-77": "device_a",
+        "linear_regression_train-78": "device_a",
+        "annotate_dt_class-79": "device_a",
+        "azure_blob_upload-81": "device_a",
+        "decision_tree_train-80": "device_a",
+        "mqtt_publish_train-82": "device_a",
+        "train_sink-83": "device_a"
+      },
+      "metrics": {
+        "makespan_sec": 0.49131034146835445,
+        "makespan_ms": 491.31034146835447,
+        "energy_joules": 9.861403888607596,
+        "device_distribution": {
+          "device_c": {
+            "sq_count": 2,
+            "sq_names": [
+              "CONST-67",
+              "COPY_TTTIME-74"
+            ]
+          },
+          "device_b": {
+            "sq_count": 7,
+            "sq_names": [
+              "READ_TTCLOCK-68",
+              "CONST-69",
+              "CONST-70",
+              "CONST-75",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72",
+              "MULT-71"
+            ]
+          },
+          "device_a": {
+            "sq_count": 8,
+            "sq_names": [
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "device_b": {
+            "contending_sqs": [
+              "eval_train_READ_TTCLOCK-68",
+              "eval_train_CONST-69",
+              "eval_train_CONST-70",
+              "eval_train_CONST-75",
+              "eval_train_MULT-71"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.029344936708860764
+          },
+          "device_a": {
+            "contending_sqs": [
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.28300632911392404
+          }
+        },
+        "effective_parallelism": 1.0023569887793617,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 3
+      }
+    },
+    {
+      "trial_id": 18,
+      "seed": 18,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.570564",
+      "mapping": {
+        "CONST-67": "device_a",
+        "READ_TTCLOCK-68": "device_a",
+        "CONST-69": "device_c",
+        "CONST-70": "device_b",
+        "CONST-75": "device_b",
+        "COPY_TTTIME-74": "device_a",
+        "VALUES_TO_TTTIME-73": "device_a",
+        "ADD-72": "device_a",
+        "MULT-71": "device_a",
+        "train_timer_spout-76": "device_a",
+        "azure_table_range_query-77": "device_a",
+        "linear_regression_train-78": "device_a",
+        "annotate_dt_class-79": "device_a",
+        "azure_blob_upload-81": "device_a",
+        "decision_tree_train-80": "device_a",
+        "mqtt_publish_train-82": "device_a",
+        "train_sink-83": "device_a"
+      },
+      "metrics": {
+        "makespan_sec": 0.4829746835443038,
+        "makespan_ms": 482.9746835443038,
+        "energy_joules": 9.861398960607595,
+        "device_distribution": {
+          "device_a": {
+            "sq_count": 14,
+            "sq_names": [
+              "CONST-67",
+              "READ_TTCLOCK-68",
+              "COPY_TTTIME-74",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72",
+              "MULT-71",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          },
+          "device_c": {
+            "sq_count": 1,
+            "sq_names": [
+              "CONST-69"
+            ]
+          },
+          "device_b": {
+            "sq_count": 2,
+            "sq_names": [
+              "CONST-70",
+              "CONST-75"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "device_a": {
+            "contending_sqs": [
+              "eval_train_CONST-67",
+              "eval_train_READ_TTCLOCK-68",
+              "eval_train_MULT-71",
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 6,
+            "total_contention_time": 0.3053892405063291
+          },
+          "device_b": {
+            "contending_sqs": [
+              "eval_train_CONST-70",
+              "eval_train_CONST-75"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.006962025316455697
+          }
+        },
+        "effective_parallelism": 1.0196566636089635,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 3
+      }
+    },
+    {
+      "trial_id": 19,
+      "seed": 19,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.576674",
+      "mapping": {
+        "CONST-67": "device_c",
+        "READ_TTCLOCK-68": "device_a",
+        "CONST-69": "device_c",
+        "CONST-70": "device_a",
+        "CONST-75": "device_c",
+        "COPY_TTTIME-74": "device_c",
+        "VALUES_TO_TTTIME-73": "device_a",
+        "ADD-72": "device_a",
+        "MULT-71": "device_a",
+        "train_timer_spout-76": "device_c",
+        "azure_table_range_query-77": "device_c",
+        "linear_regression_train-78": "device_c",
+        "annotate_dt_class-79": "device_c",
+        "azure_blob_upload-81": "device_c",
+        "decision_tree_train-80": "device_c",
+        "mqtt_publish_train-82": "device_c",
+        "train_sink-83": "device_c"
+      },
+      "metrics": {
+        "makespan_sec": 0.4839779555443038,
+        "makespan_ms": 483.97795554430377,
+        "energy_joules": 9.857390800607595,
+        "device_distribution": {
+          "device_c": {
+            "sq_count": 12,
+            "sq_names": [
+              "CONST-67",
+              "CONST-69",
+              "CONST-75",
+              "COPY_TTTIME-74",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          },
+          "device_a": {
+            "sq_count": 5,
+            "sq_names": [
+              "READ_TTCLOCK-68",
+              "CONST-70",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72",
+              "MULT-71"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "device_c": {
+            "contending_sqs": [
+              "eval_train_CONST-67",
+              "eval_train_CONST-75",
+              "eval_train_CONST-69",
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 6,
+            "total_contention_time": 0.2934493670886076
+          },
+          "device_a": {
+            "contending_sqs": [
+              "eval_train_READ_TTCLOCK-68",
+              "eval_train_CONST-70",
+              "eval_train_MULT-71"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.022382911392405065
+          }
+        },
+        "effective_parallelism": 1.0175429454767775,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 2
+      }
+    },
+    {
+      "trial_id": 20,
+      "seed": 20,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.582797",
+      "mapping": {
+        "CONST-67": "device_c",
+        "READ_TTCLOCK-68": "device_c",
+        "CONST-69": "device_a",
+        "CONST-70": "device_b",
+        "CONST-75": "device_c",
+        "COPY_TTTIME-74": "device_c",
+        "VALUES_TO_TTTIME-73": "device_c",
+        "ADD-72": "device_c",
+        "MULT-71": "device_c",
+        "train_timer_spout-76": "device_c",
+        "azure_table_range_query-77": "device_c",
+        "linear_regression_train-78": "device_c",
+        "annotate_dt_class-79": "device_c",
+        "azure_blob_upload-81": "device_c",
+        "decision_tree_train-80": "device_c",
+        "mqtt_publish_train-82": "device_c",
+        "train_sink-83": "device_c"
+      },
+      "metrics": {
+        "makespan_sec": 0.4861392405063291,
+        "makespan_ms": 486.13924050632914,
+        "energy_joules": 9.857388336607595,
+        "device_distribution": {
+          "device_c": {
+            "sq_count": 15,
+            "sq_names": [
+              "CONST-67",
+              "READ_TTCLOCK-68",
+              "CONST-75",
+              "COPY_TTTIME-74",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72",
+              "MULT-71",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          },
+          "device_a": {
+            "sq_count": 1,
+            "sq_names": [
+              "CONST-69"
+            ]
+          },
+          "device_b": {
+            "sq_count": 1,
+            "sq_names": [
+              "CONST-70"
+            ]
+          }
+        },
+        "contention_devices": 1,
+        "contention_info": {
+          "device_c": {
+            "contending_sqs": [
+              "eval_train_CONST-67",
+              "eval_train_READ_TTCLOCK-68",
+              "eval_train_CONST-75",
+              "eval_train_MULT-71",
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 7,
+            "total_contention_time": 0.30887025316455696
+          }
+        },
+        "effective_parallelism": 1.0130191381330556,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 3
+      }
+    },
+    {
+      "trial_id": 21,
+      "seed": 21,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.589034",
+      "mapping": {
+        "CONST-67": "device_a",
+        "READ_TTCLOCK-68": "device_b",
+        "CONST-69": "device_c",
+        "CONST-70": "device_b",
+        "CONST-75": "device_c",
+        "COPY_TTTIME-74": "device_a",
+        "VALUES_TO_TTTIME-73": "device_b",
+        "ADD-72": "device_b",
+        "MULT-71": "device_b",
+        "train_timer_spout-76": "device_b",
+        "azure_table_range_query-77": "device_b",
+        "linear_regression_train-78": "device_b",
+        "annotate_dt_class-79": "device_b",
+        "azure_blob_upload-81": "device_b",
+        "decision_tree_train-80": "device_b",
+        "mqtt_publish_train-82": "device_b",
+        "train_sink-83": "device_b"
+      },
+      "metrics": {
+        "makespan_sec": 0.4849812275443038,
+        "makespan_ms": 484.9812275443038,
+        "energy_joules": 9.865414512607595,
+        "device_distribution": {
+          "device_a": {
+            "sq_count": 2,
+            "sq_names": [
+              "CONST-67",
+              "COPY_TTTIME-74"
+            ]
+          },
+          "device_b": {
+            "sq_count": 13,
+            "sq_names": [
+              "READ_TTCLOCK-68",
+              "CONST-70",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72",
+              "MULT-71",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          },
+          "device_c": {
+            "sq_count": 2,
+            "sq_names": [
+              "CONST-69",
+              "CONST-75"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "device_b": {
+            "contending_sqs": [
+              "eval_train_READ_TTCLOCK-68",
+              "eval_train_CONST-70",
+              "eval_train_MULT-71",
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 6,
+            "total_contention_time": 0.3053892405063291
+          },
+          "device_c": {
+            "contending_sqs": [
+              "eval_train_CONST-69",
+              "eval_train_CONST-75"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.006962025316455697
+          }
+        },
+        "effective_parallelism": 1.0154379725664577,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 3
+      }
+    },
+    {
+      "trial_id": 22,
+      "seed": 22,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.595432",
+      "mapping": {
+        "CONST-67": "device_a",
+        "READ_TTCLOCK-68": "device_a",
+        "CONST-69": "device_a",
+        "CONST-70": "device_c",
+        "CONST-75": "device_b",
+        "COPY_TTTIME-74": "device_a",
+        "VALUES_TO_TTTIME-73": "device_a",
+        "ADD-72": "device_a",
+        "MULT-71": "device_a",
+        "train_timer_spout-76": "device_c",
+        "azure_table_range_query-77": "device_c",
+        "linear_regression_train-78": "device_c",
+        "annotate_dt_class-79": "device_c",
+        "azure_blob_upload-81": "device_c",
+        "decision_tree_train-80": "device_c",
+        "mqtt_publish_train-82": "device_c",
+        "train_sink-83": "device_c"
+      },
+      "metrics": {
+        "makespan_sec": 0.48714251250632906,
+        "makespan_ms": 487.14251250632907,
+        "energy_joules": 9.861401424607594,
+        "device_distribution": {
+          "device_a": {
+            "sq_count": 7,
+            "sq_names": [
+              "CONST-67",
+              "READ_TTCLOCK-68",
+              "CONST-69",
+              "COPY_TTTIME-74",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72",
+              "MULT-71"
+            ]
+          },
+          "device_c": {
+            "sq_count": 9,
+            "sq_names": [
+              "CONST-70",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          },
+          "device_b": {
+            "sq_count": 1,
+            "sq_names": [
+              "CONST-75"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "device_a": {
+            "contending_sqs": [
+              "eval_train_CONST-67",
+              "eval_train_READ_TTCLOCK-68",
+              "eval_train_CONST-69",
+              "eval_train_MULT-71"
+            ],
+            "num_contending": 4,
+            "total_contention_time": 0.025863924050632914
+          },
+          "device_c": {
+            "contending_sqs": [
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.28300632911392404
+          }
+        },
+        "effective_parallelism": 1.0109328210684168,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 3
+      }
+    },
+    {
+      "trial_id": 23,
+      "seed": 23,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.601252",
+      "mapping": {
+        "CONST-67": "device_b",
+        "READ_TTCLOCK-68": "device_a",
+        "CONST-69": "device_a",
+        "CONST-70": "device_c",
+        "CONST-75": "device_b",
+        "COPY_TTTIME-74": "device_b",
+        "VALUES_TO_TTTIME-73": "device_a",
+        "ADD-72": "device_a",
+        "MULT-71": "device_b",
+        "train_timer_spout-76": "device_b",
+        "azure_table_range_query-77": "device_b",
+        "linear_regression_train-78": "device_b",
+        "annotate_dt_class-79": "device_b",
+        "azure_blob_upload-81": "device_b",
+        "decision_tree_train-80": "device_b",
+        "mqtt_publish_train-82": "device_b",
+        "train_sink-83": "device_b"
+      },
+      "metrics": {
+        "makespan_sec": 0.48598388354430383,
+        "makespan_ms": 485.9838835443038,
+        "energy_joules": 9.865414512607595,
+        "device_distribution": {
+          "device_b": {
+            "sq_count": 12,
+            "sq_names": [
+              "CONST-67",
+              "CONST-75",
+              "COPY_TTTIME-74",
+              "MULT-71",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          },
+          "device_a": {
+            "sq_count": 4,
+            "sq_names": [
+              "READ_TTCLOCK-68",
+              "CONST-69",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72"
+            ]
+          },
+          "device_c": {
+            "sq_count": 1,
+            "sq_names": [
+              "CONST-70"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "device_b": {
+            "contending_sqs": [
+              "eval_train_CONST-67",
+              "eval_train_CONST-75",
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.28996835443037977
+          },
+          "device_a": {
+            "contending_sqs": [
+              "eval_train_READ_TTCLOCK-68",
+              "eval_train_CONST-69"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.018727848101265824
+          }
+        },
+        "effective_parallelism": 1.0133429751595553,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 3
+      }
+    },
+    {
+      "trial_id": 24,
+      "seed": 24,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.607767",
+      "mapping": {
+        "CONST-67": "device_c",
+        "READ_TTCLOCK-68": "device_b",
+        "CONST-69": "device_c",
+        "CONST-70": "device_a",
+        "CONST-75": "device_a",
+        "COPY_TTTIME-74": "device_c",
+        "VALUES_TO_TTTIME-73": "device_b",
+        "ADD-72": "device_b",
+        "MULT-71": "device_a",
+        "train_timer_spout-76": "device_a",
+        "azure_table_range_query-77": "device_a",
+        "linear_regression_train-78": "device_a",
+        "annotate_dt_class-79": "device_a",
+        "azure_blob_upload-81": "device_a",
+        "decision_tree_train-80": "device_a",
+        "mqtt_publish_train-82": "device_a",
+        "train_sink-83": "device_a"
+      },
+      "metrics": {
+        "makespan_sec": 0.47849388577215185,
+        "makespan_ms": 478.4938857721518,
+        "energy_joules": 9.865416976607595,
+        "device_distribution": {
+          "device_c": {
+            "sq_count": 3,
+            "sq_names": [
+              "CONST-67",
+              "CONST-69",
+              "COPY_TTTIME-74"
+            ]
+          },
+          "device_b": {
+            "sq_count": 3,
+            "sq_names": [
+              "READ_TTCLOCK-68",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72"
+            ]
+          },
+          "device_a": {
+            "sq_count": 11,
+            "sq_names": [
+              "CONST-70",
+              "CONST-75",
+              "MULT-71",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "device_c": {
+            "contending_sqs": [
+              "eval_train_CONST-67",
+              "eval_train_CONST-69"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.006962025316455697
+          },
+          "device_a": {
+            "contending_sqs": [
+              "eval_train_CONST-70",
+              "eval_train_CONST-75",
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.28996835443037977
+          }
+        },
+        "effective_parallelism": 1.0292051143677146,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 3
+      }
+    },
+    {
+      "trial_id": 25,
+      "seed": 25,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.613865",
+      "mapping": {
+        "CONST-67": "device_b",
+        "READ_TTCLOCK-68": "device_a",
+        "CONST-69": "device_a",
+        "CONST-70": "device_b",
+        "CONST-75": "device_c",
+        "COPY_TTTIME-74": "device_b",
+        "VALUES_TO_TTTIME-73": "device_a",
+        "ADD-72": "device_a",
+        "MULT-71": "device_b",
+        "train_timer_spout-76": "device_a",
+        "azure_table_range_query-77": "device_a",
+        "linear_regression_train-78": "device_a",
+        "annotate_dt_class-79": "device_a",
+        "azure_blob_upload-81": "device_a",
+        "decision_tree_train-80": "device_a",
+        "mqtt_publish_train-82": "device_a",
+        "train_sink-83": "device_a"
+      },
+      "metrics": {
+        "makespan_sec": 0.4869871555443038,
+        "makespan_ms": 486.9871555443038,
+        "energy_joules": 9.869427600607596,
+        "device_distribution": {
+          "device_b": {
+            "sq_count": 4,
+            "sq_names": [
+              "CONST-67",
+              "CONST-70",
+              "COPY_TTTIME-74",
+              "MULT-71"
+            ]
+          },
+          "device_a": {
+            "sq_count": 12,
+            "sq_names": [
+              "READ_TTCLOCK-68",
+              "CONST-69",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          },
+          "device_c": {
+            "sq_count": 1,
+            "sq_names": [
+              "CONST-75"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "device_b": {
+            "contending_sqs": [
+              "eval_train_CONST-67",
+              "eval_train_CONST-70"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.006962025316455697
+          },
+          "device_a": {
+            "contending_sqs": [
+              "eval_train_READ_TTCLOCK-68",
+              "eval_train_CONST-69",
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.30173417721518986
+          }
+        },
+        "effective_parallelism": 1.0112553253687968,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 3
+      }
+    },
+    {
+      "trial_id": 26,
+      "seed": 26,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.620124",
+      "mapping": {
+        "CONST-67": "device_c",
+        "READ_TTCLOCK-68": "device_a",
+        "CONST-69": "device_c",
+        "CONST-70": "device_a",
+        "CONST-75": "device_b",
+        "COPY_TTTIME-74": "device_c",
+        "VALUES_TO_TTTIME-73": "device_a",
+        "ADD-72": "device_a",
+        "MULT-71": "device_c",
+        "train_timer_spout-76": "device_c",
+        "azure_table_range_query-77": "device_c",
+        "linear_regression_train-78": "device_c",
+        "annotate_dt_class-79": "device_c",
+        "azure_blob_upload-81": "device_c",
+        "decision_tree_train-80": "device_c",
+        "mqtt_publish_train-82": "device_c",
+        "train_sink-83": "device_c"
+      },
+      "metrics": {
+        "makespan_sec": 0.48598388354430383,
+        "makespan_ms": 485.9838835443038,
+        "energy_joules": 9.865414512607595,
+        "device_distribution": {
+          "device_c": {
+            "sq_count": 12,
+            "sq_names": [
+              "CONST-67",
+              "CONST-69",
+              "COPY_TTTIME-74",
+              "MULT-71",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          },
+          "device_a": {
+            "sq_count": 4,
+            "sq_names": [
+              "READ_TTCLOCK-68",
+              "CONST-70",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72"
+            ]
+          },
+          "device_b": {
+            "sq_count": 1,
+            "sq_names": [
+              "CONST-75"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "device_c": {
+            "contending_sqs": [
+              "eval_train_CONST-67",
+              "eval_train_CONST-69",
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.28996835443037977
+          },
+          "device_a": {
+            "contending_sqs": [
+              "eval_train_READ_TTCLOCK-68",
+              "eval_train_CONST-70"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.018727848101265824
+          }
+        },
+        "effective_parallelism": 1.0133429751595553,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 3
+      }
+    },
+    {
+      "trial_id": 27,
+      "seed": 27,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.626451",
+      "mapping": {
+        "CONST-67": "device_c",
+        "READ_TTCLOCK-68": "device_b",
+        "CONST-69": "device_c",
+        "CONST-70": "device_b",
+        "CONST-75": "device_b",
+        "COPY_TTTIME-74": "device_c",
+        "VALUES_TO_TTTIME-73": "device_b",
+        "ADD-72": "device_b",
+        "MULT-71": "device_a",
+        "train_timer_spout-76": "device_a",
+        "azure_table_range_query-77": "device_a",
+        "linear_regression_train-78": "device_a",
+        "annotate_dt_class-79": "device_a",
+        "azure_blob_upload-81": "device_a",
+        "decision_tree_train-80": "device_a",
+        "mqtt_publish_train-82": "device_a",
+        "train_sink-83": "device_a"
+      },
+      "metrics": {
+        "makespan_sec": 0.4869871555443038,
+        "makespan_ms": 486.9871555443038,
+        "energy_joules": 9.873438224607595,
+        "device_distribution": {
+          "device_c": {
+            "sq_count": 3,
+            "sq_names": [
+              "CONST-67",
+              "CONST-69",
+              "COPY_TTTIME-74"
+            ]
+          },
+          "device_b": {
+            "sq_count": 5,
+            "sq_names": [
+              "READ_TTCLOCK-68",
+              "CONST-70",
+              "CONST-75",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72"
+            ]
+          },
+          "device_a": {
+            "sq_count": 9,
+            "sq_names": [
+              "MULT-71",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          }
+        },
+        "contention_devices": 3,
+        "contention_info": {
+          "device_c": {
+            "contending_sqs": [
+              "eval_train_CONST-67",
+              "eval_train_CONST-69"
+            ],
+            "num_contending": 2,
+            "total_contention_time": 0.006962025316455697
+          },
+          "device_b": {
+            "contending_sqs": [
+              "eval_train_READ_TTCLOCK-68",
+              "eval_train_CONST-70",
+              "eval_train_CONST-75"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.022208860759493673
+          },
+          "device_a": {
+            "contending_sqs": [
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 3,
+            "total_contention_time": 0.28300632911392404
+          }
+        },
+        "effective_parallelism": 1.0112553253687968,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 3
+      }
+    },
+    {
+      "trial_id": 28,
+      "seed": 28,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.632260",
+      "mapping": {
+        "CONST-67": "device_a",
+        "READ_TTCLOCK-68": "device_c",
+        "CONST-69": "device_a",
+        "CONST-70": "device_c",
+        "CONST-75": "device_c",
+        "COPY_TTTIME-74": "device_a",
+        "VALUES_TO_TTTIME-73": "device_c",
+        "ADD-72": "device_c",
+        "MULT-71": "device_c",
+        "train_timer_spout-76": "device_a",
+        "azure_table_range_query-77": "device_a",
+        "linear_regression_train-78": "device_a",
+        "annotate_dt_class-79": "device_a",
+        "azure_blob_upload-81": "device_a",
+        "decision_tree_train-80": "device_a",
+        "mqtt_publish_train-82": "device_a",
+        "train_sink-83": "device_a"
+      },
+      "metrics": {
+        "makespan_sec": 0.48714251250632906,
+        "makespan_ms": 487.14251250632907,
+        "energy_joules": 9.861401424607594,
+        "device_distribution": {
+          "device_a": {
+            "sq_count": 11,
+            "sq_names": [
+              "CONST-67",
+              "CONST-69",
+              "COPY_TTTIME-74",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          },
+          "device_c": {
+            "sq_count": 6,
+            "sq_names": [
+              "READ_TTCLOCK-68",
+              "CONST-70",
+              "CONST-75",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72",
+              "MULT-71"
+            ]
+          }
+        },
+        "contention_devices": 2,
+        "contention_info": {
+          "device_a": {
+            "contending_sqs": [
+              "eval_train_CONST-67",
+              "eval_train_CONST-69",
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 5,
+            "total_contention_time": 0.28996835443037977
+          },
+          "device_c": {
+            "contending_sqs": [
+              "eval_train_READ_TTCLOCK-68",
+              "eval_train_CONST-70",
+              "eval_train_CONST-75",
+              "eval_train_MULT-71"
+            ],
+            "num_contending": 4,
+            "total_contention_time": 0.025863924050632914
+          }
+        },
+        "effective_parallelism": 1.0109328210684168,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 2
+      }
+    },
+    {
+      "trial_id": 29,
+      "seed": 29,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.638571",
+      "mapping": {
+        "CONST-67": "device_c",
+        "READ_TTCLOCK-68": "device_a",
+        "CONST-69": "device_b",
+        "CONST-70": "device_c",
+        "CONST-75": "device_c",
+        "COPY_TTTIME-74": "device_c",
+        "VALUES_TO_TTTIME-73": "device_a",
+        "ADD-72": "device_a",
+        "MULT-71": "device_b",
+        "train_timer_spout-76": "device_c",
+        "azure_table_range_query-77": "device_c",
+        "linear_regression_train-78": "device_c",
+        "annotate_dt_class-79": "device_c",
+        "azure_blob_upload-81": "device_c",
+        "decision_tree_train-80": "device_c",
+        "mqtt_publish_train-82": "device_c",
+        "train_sink-83": "device_c"
+      },
+      "metrics": {
+        "makespan_sec": 0.4774906137721519,
+        "makespan_ms": 477.4906137721519,
+        "energy_joules": 9.861403888607596,
+        "device_distribution": {
+          "device_c": {
+            "sq_count": 12,
+            "sq_names": [
+              "CONST-67",
+              "CONST-70",
+              "CONST-75",
+              "COPY_TTTIME-74",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          },
+          "device_a": {
+            "sq_count": 3,
+            "sq_names": [
+              "READ_TTCLOCK-68",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72"
+            ]
+          },
+          "device_b": {
+            "sq_count": 2,
+            "sq_names": [
+              "CONST-69",
+              "MULT-71"
+            ]
+          }
+        },
+        "contention_devices": 1,
+        "contention_info": {
+          "device_c": {
+            "contending_sqs": [
+              "eval_train_CONST-67",
+              "eval_train_CONST-75",
+              "eval_train_CONST-70",
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 6,
+            "total_contention_time": 0.2934493670886076
+          }
+        },
+        "effective_parallelism": 1.0313676127367288,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 3
+      }
+    },
+    {
+      "trial_id": 30,
+      "seed": 30,
+      "strategy": "random",
+      "timestamp": "2026-03-13T02:04:52.644541",
+      "mapping": {
+        "CONST-67": "device_c",
+        "READ_TTCLOCK-68": "device_b",
+        "CONST-69": "device_c",
+        "CONST-70": "device_a",
+        "CONST-75": "device_c",
+        "COPY_TTTIME-74": "device_c",
+        "VALUES_TO_TTTIME-73": "device_b",
+        "ADD-72": "device_b",
+        "MULT-71": "device_c",
+        "train_timer_spout-76": "device_c",
+        "azure_table_range_query-77": "device_c",
+        "linear_regression_train-78": "device_c",
+        "annotate_dt_class-79": "device_c",
+        "azure_blob_upload-81": "device_c",
+        "decision_tree_train-80": "device_c",
+        "mqtt_publish_train-82": "device_c",
+        "train_sink-83": "device_c"
+      },
+      "metrics": {
+        "makespan_sec": 0.4774906137721519,
+        "makespan_ms": 477.4906137721519,
+        "energy_joules": 9.861403888607596,
+        "device_distribution": {
+          "device_c": {
+            "sq_count": 13,
+            "sq_names": [
+              "CONST-67",
+              "CONST-69",
+              "CONST-75",
+              "COPY_TTTIME-74",
+              "MULT-71",
+              "train_timer_spout-76",
+              "azure_table_range_query-77",
+              "linear_regression_train-78",
+              "annotate_dt_class-79",
+              "azure_blob_upload-81",
+              "decision_tree_train-80",
+              "mqtt_publish_train-82",
+              "train_sink-83"
+            ]
+          },
+          "device_b": {
+            "sq_count": 3,
+            "sq_names": [
+              "READ_TTCLOCK-68",
+              "VALUES_TO_TTTIME-73",
+              "ADD-72"
+            ]
+          },
+          "device_a": {
+            "sq_count": 1,
+            "sq_names": [
+              "CONST-70"
+            ]
+          }
+        },
+        "contention_devices": 1,
+        "contention_info": {
+          "device_c": {
+            "contending_sqs": [
+              "eval_train_CONST-67",
+              "eval_train_CONST-75",
+              "eval_train_CONST-69",
+              "eval_train_linear_regression_train-78",
+              "eval_train_annotate_dt_class-79",
+              "eval_train_decision_tree_train-80"
+            ],
+            "num_contending": 6,
+            "total_contention_time": 0.2934493670886076
+          }
+        },
+        "effective_parallelism": 1.0313676127367288,
+        "total_sequential_time_sec": 0.49246835443037973,
+        "num_sqs": 17,
+        "num_devices_used": 3
+      }
+    }
+  ]
+}

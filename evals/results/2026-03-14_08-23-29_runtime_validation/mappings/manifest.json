@@ -1,0 +1,262 @@
+{
+  "extracted_at": "2026-03-14T07:00:47.081766",
+  "source_dir": "evals/results/2026-03-14_06-54-56_placement_quality",
+  "runs": [
+    {
+      "run_id": "eval_etl_qpf_makespan",
+      "workload": "eval_etl",
+      "strategy": "qpf_makespan",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_etl_qpf_makespan.json",
+      "predicted_makespan_ms": 290.6842202884215,
+      "num_sqs": 19
+    },
+    {
+      "run_id": "eval_etl_static",
+      "workload": "eval_etl",
+      "strategy": "static",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_etl_static.json",
+      "predicted_makespan_ms": 442.08644519217495,
+      "num_sqs": 19
+    },
+    {
+      "run_id": "eval_etl_random",
+      "workload": "eval_etl",
+      "strategy": "random",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_etl_random.json",
+      "predicted_makespan_ms": 288.93339447640966,
+      "num_sqs": 19
+    },
+    {
+      "run_id": "eval_etl_greedy",
+      "workload": "eval_etl",
+      "strategy": "greedy",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_etl_greedy.json",
+      "predicted_makespan_ms": 287.7182314915163,
+      "num_sqs": 19
+    },
+    {
+      "run_id": "eval_stats_qpf_makespan",
+      "workload": "eval_stats",
+      "strategy": "qpf_makespan",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_stats_qpf_makespan.json",
+      "predicted_makespan_ms": 265.74228140642623,
+      "num_sqs": 18
+    },
+    {
+      "run_id": "eval_stats_static",
+      "workload": "eval_stats",
+      "strategy": "static",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_stats_static.json",
+      "predicted_makespan_ms": 510.9928804326812,
+      "num_sqs": 18
+    },
+    {
+      "run_id": "eval_stats_random",
+      "workload": "eval_stats",
+      "strategy": "random",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_stats_random.json",
+      "predicted_makespan_ms": 334.4447581127733,
+      "num_sqs": 18
+    },
+    {
+      "run_id": "eval_stats_greedy",
+      "workload": "eval_stats",
+      "strategy": "greedy",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_stats_greedy.json",
+      "predicted_makespan_ms": 352.6583069022354,
+      "num_sqs": 18
+    },
+    {
+      "run_id": "eval_pred_qpf_makespan",
+      "workload": "eval_pred",
+      "strategy": "qpf_makespan",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_pred_qpf_makespan.json",
+      "predicted_makespan_ms": 231.2458011311608,
+      "num_sqs": 30
+    },
+    {
+      "run_id": "eval_pred_static",
+      "workload": "eval_pred",
+      "strategy": "static",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_pred_static.json",
+      "predicted_makespan_ms": 452.08289649712316,
+      "num_sqs": 30
+    },
+    {
+      "run_id": "eval_pred_random",
+      "workload": "eval_pred",
+      "strategy": "random",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_pred_random.json",
+      "predicted_makespan_ms": 332.5075197690669,
+      "num_sqs": 30
+    },
+    {
+      "run_id": "eval_pred_greedy",
+      "workload": "eval_pred",
+      "strategy": "greedy",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_pred_greedy.json",
+      "predicted_makespan_ms": 325.8865248226951,
+      "num_sqs": 30
+    },
+    {
+      "run_id": "eval_train_qpf_makespan",
+      "workload": "eval_train",
+      "strategy": "qpf_makespan",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_train_qpf_makespan.json",
+      "predicted_makespan_ms": 224.14435473887818,
+      "num_sqs": 17
+    },
+    {
+      "run_id": "eval_train_static",
+      "workload": "eval_train",
+      "strategy": "static",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_train_static.json",
+      "predicted_makespan_ms": 418.0051004901697,
+      "num_sqs": 17
+    },
+    {
+      "run_id": "eval_train_random",
+      "workload": "eval_train",
+      "strategy": "random",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_train_random.json",
+      "predicted_makespan_ms": 311.49021265822785,
+      "num_sqs": 17
+    },
+    {
+      "run_id": "eval_train_greedy",
+      "workload": "eval_train",
+      "strategy": "greedy",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_train_greedy.json",
+      "predicted_makespan_ms": 282.4645390070922,
+      "num_sqs": 17
+    },
+    {
+      "run_id": "eval_city_qpf_makespan",
+      "workload": "eval_city",
+      "strategy": "qpf_makespan",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_city_qpf_makespan.json",
+      "predicted_makespan_ms": 314.9805061662137,
+      "num_sqs": 55
+    },
+    {
+      "run_id": "eval_city_static",
+      "workload": "eval_city",
+      "strategy": "static",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_city_static.json",
+      "predicted_makespan_ms": 712.1041326668467,
+      "num_sqs": 55
+    },
+    {
+      "run_id": "eval_city_random",
+      "workload": "eval_city",
+      "strategy": "random",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_city_random.json",
+      "predicted_makespan_ms": 562.9844764495592,
+      "num_sqs": 55
+    },
+    {
+      "run_id": "eval_city_greedy",
+      "workload": "eval_city",
+      "strategy": "greedy",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_city_greedy.json",
+      "predicted_makespan_ms": 447.19835079773776,
+      "num_sqs": 55
+    },
+    {
+      "run_id": "eval_taxi_qpf_makespan",
+      "workload": "eval_taxi",
+      "strategy": "qpf_makespan",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_taxi_qpf_makespan.json",
+      "predicted_makespan_ms": 240.35331652614477,
+      "num_sqs": 44
+    },
+    {
+      "run_id": "eval_taxi_static",
+      "workload": "eval_taxi",
+      "strategy": "static",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_taxi_static.json",
+      "predicted_makespan_ms": 406.66385061136555,
+      "num_sqs": 44
+    },
+    {
+      "run_id": "eval_taxi_random",
+      "workload": "eval_taxi",
+      "strategy": "random",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_taxi_random.json",
+      "predicted_makespan_ms": 314.95612174913686,
+      "num_sqs": 44
+    },
+    {
+      "run_id": "eval_taxi_greedy",
+      "workload": "eval_taxi",
+      "strategy": "greedy",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_taxi_greedy.json",
+      "predicted_makespan_ms": 298.05210786749245,
+      "num_sqs": 44
+    },
+    {
+      "run_id": "eval_grid_qpf_makespan",
+      "workload": "eval_grid",
+      "strategy": "qpf_makespan",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_grid_qpf_makespan.json",
+      "predicted_makespan_ms": 253.4118614852646,
+      "num_sqs": 47
+    },
+    {
+      "run_id": "eval_grid_static",
+      "workload": "eval_grid",
+      "strategy": "static",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_grid_static.json",
+      "predicted_makespan_ms": 552.0082638771886,
+      "num_sqs": 47
+    },
+    {
+      "run_id": "eval_grid_random",
+      "workload": "eval_grid",
+      "strategy": "random",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_grid_random.json",
+      "predicted_makespan_ms": 376.14930356731855,
+      "num_sqs": 47
+    },
+    {
+      "run_id": "eval_grid_greedy",
+      "workload": "eval_grid",
+      "strategy": "greedy",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_grid_greedy.json",
+      "predicted_makespan_ms": 360.34876824993256,
+      "num_sqs": 47
+    },
+    {
+      "run_id": "eval_fit_qpf_makespan",
+      "workload": "eval_fit",
+      "strategy": "qpf_makespan",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_fit_qpf_makespan.json",
+      "predicted_makespan_ms": 265.08966143727605,
+      "num_sqs": 51
+    },
+    {
+      "run_id": "eval_fit_static",
+      "workload": "eval_fit",
+      "strategy": "static",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_fit_static.json",
+      "predicted_makespan_ms": 609.809233443577,
+      "num_sqs": 51
+    },
+    {
+      "run_id": "eval_fit_random",
+      "workload": "eval_fit",
+      "strategy": "random",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_fit_random.json",
+      "predicted_makespan_ms": 420.2402126582276,
+      "num_sqs": 51
+    },
+    {
+      "run_id": "eval_fit_greedy",
+      "workload": "eval_fit",
+      "strategy": "greedy",
+      "mapping_file": "evals/runtime_mappings/mapping_eval_fit_greedy.json",
+      "predicted_makespan_ms": 396.6159376547265,
+      "num_sqs": 51
+    }
+  ]
+}

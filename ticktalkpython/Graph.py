@@ -87,6 +87,41 @@ class TTGraph:
                 ipp_to_sq[ipp.data_name].add((sq, port_num))
 
         return ipp_to_sq
+    
+    def get_dag(self):
+        """
+        Build and cache a networkx DiGraph representing the dataflow DAG.
+        
+        Nodes carry the SQ object as an attribute. Edges represent
+        dataflow dependencies derived from output/input port matching
+        (opp.data_name → ipp.data_name).
+        
+        Cached on first call — subsequent calls return the same graph.
+        
+        :return: networkx.DiGraph with SQ names as nodes
+        """
+        if hasattr(self, '_cached_dag') and self._cached_dag is not None:
+            return self._cached_dag
+        
+        import networkx as nx
+        
+        G = nx.DiGraph()
+        sqs_list = self.sqs if isinstance(self.sqs, list) else list(self.sqs.values())
+        
+        for sq in sqs_list:
+            G.add_node(sq.sq_name, sq=sq)
+        
+        ipp_to_sq = self.get_ipp_to_sq_dict()
+        for sq in sqs_list:
+            for opp in sq.opps:
+                data_name = opp.data_name
+                if data_name in ipp_to_sq:
+                    for dest_sq, port_num in ipp_to_sq[data_name]:
+                        if dest_sq.sq_name != sq.sq_name:
+                            G.add_edge(sq.sq_name, dest_sq.sq_name)
+        
+        self._cached_dag = G
+        return G
 
     def source_var_names(self):
         '''

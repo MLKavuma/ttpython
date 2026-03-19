@@ -151,6 +151,14 @@ class TTInputTokenProcess():
         self.input_network_func = input_network_func
         self.sim_process = sim_process
 
+        # Provide queue-like interface for sim mode so that
+        # find_sq_and_sync can use .put() uniformly.
+        # In phy mode, run_phy overwrites these with real mp.Queue objects.
+        from ticktalkpython.ExecuteProcess import _QueueAdapter
+        self.execute_queue = _QueueAdapter(input_execute_func)
+        if input_network_func is not None:
+            self.ntwk_queue = _QueueAdapter(input_network_func)
+
 
     def input_msg(self, message):
         '''

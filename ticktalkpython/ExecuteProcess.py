@@ -67,6 +67,15 @@ logger = DebugLogger.get_logger('executeProcess')
 import os
 
 
+class _QueueAdapter:
+    """Wraps a callback function to provide a queue-like .put() interface,
+    allowing send_tokens() to work uniformly across sim and phy modes."""
+    def __init__(self, func):
+        self._func = func
+    def put(self, item):
+        self._func(item)
+
+
 class EPConnectors:
 
     def __init__(self, itp_queue, ntwk_queue):
@@ -81,8 +90,8 @@ class EPConnectors:
 
         :type ntwk_func: function
         '''
-        self.itp_queue = itp_queue
-        self.ntwk_queue = ntwk_queue
+        self.itp_queue = itp_queue if hasattr(itp_queue, 'put') else _QueueAdapter(itp_queue)
+        self.ntwk_queue = ntwk_queue if hasattr(ntwk_queue, 'put') else _QueueAdapter(ntwk_queue)
 
 
 class TTExecuteProcess(ABC):
@@ -446,14 +455,12 @@ class TTEPSim(TTExecuteProcess):
             mode = alloc.get('mode')
             if mode == 'concurrent':
                 self.logger.debug(
-                    '[SIM] SQ %s would pin to core %d',
+                    '[SIM] SQ %s pinned to core %d',
                     ex_ctx.sq_name, alloc.get('core_slot', 0))
             elif mode == 'timesliced':
                 self.logger.debug(
-                    '[SIM] SQ %s time slot [%s-%sms]',
-                    ex_ctx.sq_name,
-                    alloc.get('offset', 0),
-                    alloc.get('offset', 0) + alloc.get('duration', 0))
+                    '[SIM] SQ %s using process isolation (OS CFS interleaving)',
+                    ex_ctx.sq_name)
 
         engine_output = self.engine.submit_job(ex_ctx)
         self.send_tokens(engine_output)
@@ -542,19 +549,11 @@ class TTEPPhy(TTExecuteProcess):
                     ex_ctx.sq_name, alloc.get('core_slot', 0))
 
             elif mode == 'timesliced':
-                # Wait until this SQ's time slot within the hyperperiod
-                import time
-                offset_ms = alloc.get('offset', 0)
-                duration_ms = alloc.get('duration', 0)
-                if self.root_clock is not None:
-                    current_ms = (self.root_clock.now() / 1000000.0) * 1000
-                    time_in_period = current_ms % (offset_ms + duration_ms + 1)
-                    if time_in_period < offset_ms:
-                        wait_s = (offset_ms - time_in_period) / 1000.0
-                        time.sleep(wait_s)
-                        self.logger.debug(
-                            'SQ %s waited %.2fms for time slot [%s-%sms]',
-                            ex_ctx.sq_name, wait_s * 1000,
-                            offset_ms, offset_ms + duration_ms)
+                # Process isolation: SQ has its own dedicated OS process
+                # in PersistentPool. CFS handles interleaving — no
+                # sleep-based enforcement needed.
+                self.logger.debug(
+                    'SQ %s dispatching to dedicated process (CFS interleaving)',
+                    ex_ctx.sq_name)
 
         return self.engine.submit_job(ex_ctx)

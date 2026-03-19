@@ -55,22 +55,17 @@ def blob_download(mqtt_notification):
     time.sleep(exec_time_ms / 1000)
     analytic_type = notification.get('analytic_type', 'unknown')
     version = notification.get('version', 0)
+    if sq_state.get('model_provider') is None:
+        from riotbench_provider import get_model_provider
+        sq_state['model_provider'] = get_model_provider('TAXI')
     if analytic_type == 'decision_tree':
-        model_data = {
-            'type': 'decision_tree',
-            'version': version,
-            'thresholds': [random.uniform(20, 80) for _ in range(5)],
-            'classes': ['good', 'average', 'poor'],
-            'analytic_type': 'DT',
-        }
+        model_data = sq_state['model_provider'].get_dt_model()
+        model_data['version'] = version
+        model_data['analytic_type'] = 'DT'
     else:
-        model_data = {
-            'type': 'linear_regression',
-            'version': version,
-            'coefficients': [random.uniform(-1, 1) for _ in range(4)],
-            'intercept': random.uniform(-10, 10),
-            'analytic_type': 'MLR',
-        }
+        model_data = sq_state['model_provider'].get_lr_model()
+        model_data['version'] = version
+        model_data['analytic_type'] = 'MLR'
     return [model_data, arrival_time, time.time()]
 
 @SQify
@@ -88,13 +83,19 @@ def senml_parse_pred(raw_data):
         sq_state['device_type'] = os.environ.get('TTPYTHON_DEVICE_TYPE', 'raspberry_pi_3')
     exec_time_ms = sq_state['provider'].get_execution_time(sq_state['device_type'])
     time.sleep(exec_time_ms / 1000)
-    readings = message.get('e', [])
-    features = [r.get('v', 0) for r in readings]
+    from riotbench_provider import parse_senml_message, get_dataset_config
+    p = parse_senml_message(message, 'TAXI')
+    dt_feature_names = get_dataset_config('TAXI')['dt_features']
+    reading_map = {}
+    for r in p['readings']:
+        if 'v' in r:
+            reading_map[r['n']] = r['v']
+    features = [reading_map.get(f, 0.0) for f in dt_feature_names]
     parsed = {
-        'sensor_id': message.get('bn', 'unknown'),
-        'timestamp': message.get('bt', 0),
+        'sensor_id': p['sensor_id'],
+        'timestamp': p['timestamp'],
         'features': features,
-        'raw_readings': readings,
+        'raw_readings': p['readings'],
     }
     return [parsed, arrival_time, time.time()]
 
@@ -112,33 +113,35 @@ def decision_tree_classify(parsed_data, model_data):
         from riotbench_provider import get_task_provider
         sq_state['provider'] = get_task_provider('decision_tree_classify')
         sq_state['device_type'] = os.environ.get('TTPYTHON_DEVICE_TYPE', 'raspberry_pi_3')
+        from riotbench_provider import get_dataset_config
+        cfg = get_dataset_config('TAXI')
         sq_state['current_model'] = {
-            'thresholds': [30, 50, 70],
-            'classes': ['good', 'average', 'poor'],
+            'thresholds': [10.0, 18.5],
+            'classes': cfg['dt_classes'],
+            'feature_index': 2,
         }
     if model.get('type') == 'decision_tree':
         sq_state['current_model'] = model
     exec_time_ms = sq_state['provider'].get_execution_time(sq_state['device_type'])
     time.sleep(exec_time_ms / 1000)
     features = parsed.get('features', [])
-    thresholds = sq_state['current_model'].get('thresholds', [30, 50, 70])
-    classes = sq_state['current_model'].get('classes', ['good', 'average', 'poor'])
-    avg_feature = sum(features) / len(features) if features else 0
-    if avg_feature < thresholds[0]:
-        predicted_class = classes[0]
-        confidence = 0.9
-    elif avg_feature < thresholds[1] if len(thresholds) > 1 else 50:
-        predicted_class = classes[1] if len(classes) > 1 else 'average'
-        confidence = 0.7
-    else:
-        predicted_class = classes[2] if len(classes) > 2 else 'poor'
-        confidence = 0.8
+    thresholds = sq_state['current_model'].get('thresholds', [10.0, 18.5])
+    classes = sq_state['current_model'].get('classes', ['Bad', 'Good', 'VeryGood'])
+    feat_idx = sq_state['current_model'].get('feature_index', 2)
+    classify_val = features[feat_idx] if feat_idx < len(features) else 0
+    predicted_class = classes[-1]
+    confidence = 0.8
+    for ti, thr in enumerate(thresholds):
+        if classify_val < thr:
+            predicted_class = classes[ti]
+            confidence = 0.9 - (ti * 0.1)
+            break
     result = {
         'sensor_id': parsed.get('sensor_id', 'unknown'),
         'timestamp': parsed.get('timestamp', 0),
         'classification': predicted_class,
         'confidence': confidence,
-        'avg_feature': avg_feature,
+        'avg_feature': sum(features) / len(features) if features else 0,
         'analytic_type': 'DT',
     }
     return [result, arrival_time, time.time()]
@@ -283,16 +286,28 @@ def mqtt_publish_pred(error_result, dt_result):
 
 @SQify
 def pred_sink(mqtt_data):
-    import os, time
+    import os, time, json
     data = mqtt_data[0]
     arrival_time = mqtt_data[1]
     completion_time = time.time()
-    outfile = os.environ.get('TTPYTHON_OUTPUT_FILE', '/tmp/eval_pred_output.txt')
     latency_ms = (completion_time - arrival_time) * 1000
-    with open(outfile, 'a') as f:
-        f.write(str(data.get('sensor_id', 'N/A')) + '\n')
+    run_label = os.environ.get('TTPYTHON_RUN_LABEL', '')
+    predicted_ms = float(os.environ.get('TTPYTHON_PREDICTED_MS', '0'))
+    log_entry = {
+        'timestamp': completion_time,
+        'arrival_time': arrival_time,
+        'latency_ms': latency_ms,
+        'workload': 'eval_pred',
+        'run_label': run_label,
+        'predicted_ms': predicted_ms,
+    }
+    log_dir = os.environ.get('TTPYTHON_LOG_DIR', '.')
+    log_file = os.path.join(log_dir, 'runtime_log_' + (run_label or 'eval_pred') + '.jsonl')
+    with open(log_file, 'a') as f:
+        f.write(json.dumps(log_entry) + '\n')
     print('PRED done, latency=' + str(latency_ms) + 'ms')
     return 1
+
 
 @GRAPHify
 def eval_pred(trigger):
@@ -307,22 +322,30 @@ def eval_pred(trigger):
         model_stop_time = start_time + (10000000 * 10)
         model_sampling_time = VALUES_TO_TTTIME(start_time, model_stop_time)
         model_window = COPY_TTTIME(A_2, model_sampling_time)
-        with TTConstraint(name="cloud"):
+
+        # Model retrieval from cloud: needs blob storage and MQTT broker
+        with TTConstraint(components=["storage", "mqtt_broker"]):
             dt_analytic = 'decision_tree'
             dt_mqtt_notification = mqtt_subscribe_spout(model_window, dt_analytic, TTClock=root_clock, TTPeriod=10000000, TTPhase=0, TTDataIntervalWidth=5000000)
             dt_model = blob_download(dt_mqtt_notification)
             lr_analytic = 'linear_regression'
             lr_mqtt_notification = mqtt_subscribe_spout(model_window, lr_analytic, TTClock=root_clock, TTPeriod=10000000, TTPhase=2500000, TTDataIntervalWidth=5000000)
             lr_model = blob_download(lr_mqtt_notification)
-        with TTConstraint(name="edge0"):
+
+        # Sensor data ingestion: needs sensor hardware
+        with TTConstraint(components=["sensor_interface"]):
             workload = 'TAXI'
             data_stream = pred_data_spout(sample_window, workload, TTClock=root_clock, TTPeriod=200000, TTPhase=0, TTDataIntervalWidth=100000)
             parsed = senml_parse_pred(data_stream)
-        with TTConstraint(name="edge1"):
+
+        # Prediction and analysis: needs compute
+        with TTConstraint(components=["compute"]):
             dt_result = decision_tree_classify(parsed, dt_model)
             lr_result = linear_regression_predict(parsed, lr_model)
             bwa_result = block_window_average(parsed)
-        with TTConstraint(name="edge2"):
             error_result = error_estimation(lr_result, bwa_result)
+
+        # Publishing: needs MQTT broker access
+        with TTConstraint(components=["mqtt_broker"]):
             published = mqtt_publish_pred(error_result, dt_result)
             result = pred_sink(published)
